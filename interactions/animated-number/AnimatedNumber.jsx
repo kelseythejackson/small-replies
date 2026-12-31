@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useState } from 'react';
 import { createAnimatedNumber } from './animated-number.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-export const AnimatedNumber = forwardRef(function AnimatedNumber({ value, format, className = '', ...props }, forwardedRef) {
+export const AnimatedNumber = /* @__PURE__ */ forwardRef(function AnimatedNumber({ value, format, className = '', ...props }, forwardedRef) {
   const [initial] = useState(value);
   const [node, api] = useEnhancer(createAnimatedNumber, { value: initial, format });
   const ref = useMergedRefs(node, forwardedRef);

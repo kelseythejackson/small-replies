@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { createToaster } from './toast.js';
 
-const ToastContext = createContext(null);
+const ToastContext = /* @__PURE__ */ createContext(null);
 
 /** Wrap the app once, then call useToast() anywhere inside it. */
 export function ToastProvider({ max, messages, children }) {

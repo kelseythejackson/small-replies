@@ -8,7 +8,7 @@ import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
  * Saves `value` whenever it changes. Keep an object the same between renders
  * (useState or useMemo), because a new object counts as a change.
  */
-export const AutosaveStatus = forwardRef(function AutosaveStatus({ value, save, onError, delay, warnOnLeave, messages, controls, className = '', ...props }, forwardedRef) {
+export const AutosaveStatus = /* @__PURE__ */ forwardRef(function AutosaveStatus({ value, save, onError, delay, warnOnLeave, messages, controls, className = '', ...props }, forwardedRef) {
   const [node, api] = useEnhancer(createAutosaveStatus, { save, onError, delay, warnOnLeave, messages });
   const ref = useMergedRefs(node, forwardedRef);
   const last = useRef(value);

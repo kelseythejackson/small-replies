@@ -8,7 +8,7 @@ import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
  * Pass `controls` a ref and call controls.current.refresh() from a visible
  * refresh button: the gesture alone is not accessible.
  */
-export const PullToRefresh = forwardRef(function PullToRefresh({ onRefresh, onError, threshold, mouse, messages, controls, label, children, className = '', ...props }, forwardedRef) {
+export const PullToRefresh = /* @__PURE__ */ forwardRef(function PullToRefresh({ onRefresh, onError, threshold, mouse, messages, controls, label, children, className = '', ...props }, forwardedRef) {
   const [node, api] = useEnhancer(createPullToRefresh, { onRefresh, onError, threshold, mouse, messages });
   const ref = useMergedRefs(node, forwardedRef);
   useImperativeHandle(controls, () => ({ refresh: () => api.current?.refresh() }), [api]);

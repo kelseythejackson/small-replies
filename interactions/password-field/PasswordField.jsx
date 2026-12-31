@@ -5,7 +5,7 @@ import { createPasswordField } from './password-field.js';
 import { useEnhancer } from '../../react/useEnhancer.js';
 
 /** Works alone or in a ValidatedForm. `ref` and other props go to the input. */
-export const PasswordField = forwardRef(function PasswordField({ label, rules = [], error, reveal = true, messages, ...props }, forwardedRef) {
+export const PasswordField = /* @__PURE__ */ forwardRef(function PasswordField({ label, rules = [], error, reveal = true, messages, ...props }, forwardedRef) {
   const id = useId();
   const [ref, api] = useEnhancer(createPasswordField, { messages }, [JSON.stringify(rules.map(({ pattern }) => pattern)), reveal]);
   useEffect(() => { api.current?.update(); }, [api, props.value]);

@@ -5,7 +5,7 @@ import { createValidatedForm } from './validated-form.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** `error` is the message shown when a browser rule fails. */
-export const Field = forwardRef(function Field({ label, error, ...props }, ref) {
+export const Field = /* @__PURE__ */ forwardRef(function Field({ label, error, ...props }, ref) {
   const id = useId();
   return (
     <div className="reply-field">
@@ -22,7 +22,7 @@ export const Field = forwardRef(function Field({ label, error, ...props }, ref) 
  * If `onSubmit` returns a promise, a LoadingButton with type="submit" shows the progress.
  * Pass `fieldsKey` when fields are added or removed, so they get picked up.
  */
-export const ValidatedForm = forwardRef(function ValidatedForm({ validators = {}, onSubmit, onError, messages, fieldsKey, children, ...props }, forwardedRef) {
+export const ValidatedForm = /* @__PURE__ */ forwardRef(function ValidatedForm({ validators = {}, onSubmit, onError, messages, fieldsKey, children, ...props }, forwardedRef) {
   const [node] = useEnhancer(createValidatedForm, { validators, onSubmit, onError, messages }, [fieldsKey]);
   const ref = useMergedRefs(node, forwardedRef);
   return <form ref={ref} {...props}>{children}</form>;

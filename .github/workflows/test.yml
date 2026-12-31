@@ -25,5 +25,7 @@ jobs:
           cache-dependency-path: '**/package-lock.json'
       - run: npm ci
       - run: npm test
+      - name: Check that unused React components are left out of a bundle
+        run: npm run check:size
       - name: Check that the READMEs match catalog.js
         run: npm run docs && git diff --exit-code
