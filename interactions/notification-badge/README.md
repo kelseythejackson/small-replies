@@ -3,7 +3,7 @@
 
 # Notification badge
 
-Pops once when something new arrives, then stays still.
+Pops once when something new arrives, then stays still. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#notification-badge-specimen).
 
 **When to use:** New messages or tasks behind a button or link. If it can’t wait, use a toast.
 
@@ -14,7 +14,7 @@ Pops once when something new arrives, then stays still.
 | Pop | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
 | Leave at 0 | 150ms (`fast`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -100,7 +100,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createNotificationBadge(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createNotificationBadge(element, options)`. In React, they are props of `<NotificationBadge>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
@@ -108,7 +110,9 @@ Pass these to `createNotificationBadge(element, options)`. The React version tak
 | `max` | `number` | `99` | Shows `99+` above this. Screen readers still get the number. | – |
 | `messages` | `{ label }` | `"3 new"` | `label(count)` returns the words for screen readers. | – |
 
-`createNotificationBadge(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createNotificationBadge(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
@@ -129,5 +133,6 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/notification-badge/notification-badge.css](notification-badge.css)
 - **JavaScript:** [interactions/notification-badge/notification-badge.js](notification-badge.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/notification-badge/NotificationBadge.jsx](NotificationBadge.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/button/Button.jsx](../../interactions/button/Button.jsx)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

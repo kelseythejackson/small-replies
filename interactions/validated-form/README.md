@@ -3,7 +3,7 @@
 
 # Validated form
 
-Points out a mistake once, and confirms the moment it is fixed.
+Points out a mistake once, and confirms the moment it is fixed. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#validated-form-specimen).
 
 **When to use:** Any form with rules.
 
@@ -15,7 +15,7 @@ Points out a mistake once, and confirms the moment it is fixed.
 | Icon | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
 | Shake, first problem only | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -162,7 +162,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createValidatedForm(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createValidatedForm(element, options)`. In React, they are props of `<ValidatedForm>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -171,20 +173,24 @@ Pass these to `createValidatedForm(element, options)`. The React version takes t
 | `onError` | `(error) => void` | logs to the console | Runs when that promise rejects, for your own logging. |
 | `messages` | `{ error }` | `the button's own message` | Shown after the submit button when that promise rejects. |
 
-Put `data-reply-error` on an input to replace the browser's own message for it.
-
 A green tick shows only when it says something: after an error is fixed, or when one of your `validators` passes. A field that is just filled in gets none, and neither does a new value after the server refused one.
 
 A submit button with the loading button markup shows loading, success and failure by itself. It needs no `action`, and one it has is ignored. Any other submit button gets only the failure message. An `errors` entry that matches no field shows after the button.
 
-`createValidatedForm(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createValidatedForm(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `validate()` | Checks every field and returns `true` when all are valid. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+Put `data-reply-error` on an input to replace the browser's own message for it.
+
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -209,3 +215,4 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/loading-button/loading-button.css](../../interactions/loading-button/loading-button.css), [interactions/validated-form/validated-form.css](validated-form.css)
 - **JavaScript:** [interactions/validated-form/validated-form.js](validated-form.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js), [interactions/loading-button/loading-button.js](../../interactions/loading-button/loading-button.js)
 - **React, as well:** [interactions/validated-form/ValidatedForm.jsx](ValidatedForm.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/loading-button/LoadingButton.jsx](../../interactions/loading-button/LoadingButton.jsx)

@@ -3,7 +3,7 @@
 
 # Button
 
-Confirms a button is clickable and that the press registered.
+Confirms a button is clickable and that the press registered. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#button-specimen).
 
 **When to use:** Every button.
 
@@ -15,7 +15,7 @@ Confirms a button is clickable and that the press registered.
 | Release | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
 | Hover color | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -76,7 +76,13 @@ const remove = () => console.log('Deleted');
 
 ## Options
 
-React props:
+### HTML, Vue and Svelte
+
+No options to pass. Add `reply-button--quiet` or `reply-button--danger` to the class, or both.
+
+### React
+
+Props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

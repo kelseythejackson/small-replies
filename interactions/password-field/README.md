@@ -3,7 +3,7 @@
 
 # Password field
 
-Checks off each requirement while people type, and lets them see what they typed.
+Checks off each requirement while people type, and lets them see what they typed. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#password-field-specimen).
 
 **When to use:** Choosing a new password. For signing in, leave out the requirements and keep the Show button.
 
@@ -15,7 +15,7 @@ Checks off each requirement while people type, and lets them see what they typed
 | Color | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Announce after pause | 1000ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -123,24 +123,32 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createPasswordField(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createPasswordField(element, options)`. In React, they are props of `<PasswordField>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `messages` | `{ show, hide, showLabel, hideLabel, shown, hidden, met, unmet, progress, error }` | `"Show", "Hide", "Show password", "Hide password", "Password is visible", "Password is hidden", "met", "not met", "1 of 3 requirements met", "This password doesn’t meet every requirement yet."` | `progress` is a function that takes how many are met and the total. The labels are the names of the button for screen readers, `shown`, `hidden` and `progress` are announced, and `met` and `unmet` are read after each requirement. |
 
-Each `data-reply-rule` is a regular expression that has to match somewhere in the password, so `[0-9]` means it contains a number. The list and the Show button are optional.
+Unmet requirements make the input invalid for the browser, so they stop a plain form too. In a [validated form](../validated-form/README.md), the form shows the message and moves focus. Put rules that need other data, such as "not your email address", in its `validators`.
 
-Unmet requirements make the input invalid for the browser, so they stop a plain form too. In a [validated form](../validated-form/README.md), keep the `reply-field` classes and the error row, and the form shows the message and moves focus. Put rules that need other data, such as "not your email address", in its `validators`.
+### HTML, Vue and Svelte
 
-`createPasswordField(element, options)` returns:
+Methods that `createPasswordField(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `update()` | Checks again after you change the value from code. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+Each `data-reply-rule` is a regular expression that has to match somewhere in the password, so `[0-9]` means it contains a number. The list and the Show button are optional.
+
+In a [validated form](../validated-form/README.md), keep the `reply-field` classes and the error row, or there is no place for the message.
+
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -167,3 +175,4 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/validated-form/validated-form.css](../../interactions/validated-form/validated-form.css), [interactions/password-field/password-field.css](password-field.css)
 - **JavaScript:** [interactions/password-field/password-field.js](password-field.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/password-field/PasswordField.jsx](PasswordField.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/loading-button/loading-button.css](../../interactions/loading-button/loading-button.css), [interactions/loading-button/LoadingButton.jsx](../../interactions/loading-button/LoadingButton.jsx), [interactions/loading-button/loading-button.js](../../interactions/loading-button/loading-button.js), [shared/motion.js](../../shared/motion.js), [interactions/validated-form/ValidatedForm.jsx](../../interactions/validated-form/ValidatedForm.jsx), [interactions/validated-form/validated-form.js](../../interactions/validated-form/validated-form.js)

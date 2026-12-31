@@ -12,7 +12,6 @@
   <link rel="icon" href="landing/share/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="landing/share/favicon.svg" sizes="any" type="image/svg+xml">
   <link rel="apple-touch-icon" href="landing/share/apple-touch-icon.png">
-  <!-- Most sites need full addresses for the images: put your domain in front of each one when you publish. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Small Replies: 29 accessible micro-interactions for the web">
   <meta property="og:description" content="Toggles, toasts, menus and 26 more accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies and no build step.">
@@ -138,7 +137,7 @@
       <p class="lead">No dependencies, and no build step for the plain files. The folder is <code>node_modules/small-replies</code>, or <a href="https://github.com/kelseythejackson/small-replies">download it from GitHub</a>. Needs Chrome 125, Safari 17.5, Firefox 125 or newer.</p>
       <div class="reply-tabs install" id="install-tabs">
         <div class="reply-tabs__list" aria-label="Setup">
-          <button type="button" class="reply-tabs__tab" aria-selected="true">Plain HTML</button>
+          <button type="button" class="reply-tabs__tab" aria-selected="true">HTML</button>
           <button type="button" class="reply-tabs__tab">React</button>
           <button type="button" class="reply-tabs__tab">Vue</button>
           <button type="button" class="reply-tabs__tab">Svelte</button>
@@ -147,7 +146,7 @@
         </div>
         <div class="reply-tabs__panel">
           <p>To try it without installing anything, paste this into an HTML file. It loads the library from the jsDelivr CDN.</p>
-          <div class="code"><pre tabindex="0" aria-label="Plain HTML setup from a CDN"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.6.0/dist/small-replies.min.css"&gt;
+          <div class="code"><pre tabindex="0" aria-label="HTML setup from a CDN"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.6.0/dist/small-replies.min.css"&gt;
 
 &lt;button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft"&gt;Save&lt;/button&gt;
 
@@ -156,7 +155,7 @@
   init();
 &lt;/script&gt;</code></pre></div>
           <p>For a live site, host the files yourself. Install the library with <code>npm install small-replies</code>, and copy <code>node_modules/small-replies</code> to where your site serves its files. Then load two files.</p>
-          <div class="code"><pre tabindex="0" aria-label="Plain HTML setup"><code>&lt;link rel="stylesheet" href="/small-replies/index.css"&gt;
+          <div class="code"><pre tabindex="0" aria-label="HTML setup"><code>&lt;link rel="stylesheet" href="/small-replies/index.css"&gt;
 
 &lt;button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft"&gt;Save&lt;/button&gt;
 

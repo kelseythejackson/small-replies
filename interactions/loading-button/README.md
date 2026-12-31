@@ -3,7 +3,7 @@
 
 # Loading button
 
-Shows an action is running, then whether it worked, in the place people are already looking.
+Shows an action is running, then whether it worked, in the place people are already looking. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#loading-button-specimen).
 
 **When to use:** Actions that take roughly 0.3 to 10 seconds. For longer ones, use a progress bar.
 
@@ -15,7 +15,7 @@ Shows an action is running, then whether it worked, in the place people are alre
 | Wait before spinner | 150ms | – |
 | Spinner turn | 800ms (`loop`) | linear |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -106,7 +106,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createLoadingButton(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createLoadingButton(element, options)`. In React, they are props of `<LoadingButton>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -117,7 +119,9 @@ Pass these to `createLoadingButton(element, options)`. The React version takes t
 | `minDuration` | `number` | `400` | Shortest time the spinner shows once it has appeared, in ms, so it never flashes. |
 | `resetAfter` | `number` | `1600` | How long the success or error icon stays, in ms. |
 
-`createLoadingButton(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createLoadingButton(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |

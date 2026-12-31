@@ -3,7 +3,7 @@
 
 # Reorderable list
 
-Shows what you hold, and opens a gap where it will land.
+Shows what you hold, and opens a gap where it will land. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#reorderable-list-specimen).
 
 **When to use:** Priorities, playlists and steps where order matters. For a list that never needs a custom order, offer sorting instead.
 
@@ -14,7 +14,7 @@ Shows what you hold, and opens a gap where it will land.
 | Others make room | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Settle | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -57,6 +57,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="reorder
 
 ```jsx
 import 'small-replies/styles.css'; // once per app
+import { useState } from 'react';
 import { useReorderableList } from 'small-replies/react';
 
 const [chores, setChores] = useState(initialChores); // [{ id, name }]
@@ -144,24 +145,35 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createReorderableList(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createReorderableList(element, options)`. In React, pass them to `useReorderableList(onMove, { messages })`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `onMove` | `(from, to) => void` | – | Runs after a move. Positions count from 0. Not for React, where the function you give the hook does this. |
-| `mutate` | `(from, to, item) => void or Promise` | moves the element | Changes the order on the page, for Vue and Svelte. Return a promise if that takes a moment. |
+| `onMove` | `(from, to) => void` | – | Runs after a move. Positions count from 0. |
 | `messages` | `{ moved }` | `"Moved to 2 of 3"` | `moved(position, total)` returns what is announced. |
 
 Keep the move buttons. Some people cannot drag, and [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) asks for a way without it. The list has to be vertical, with one item per line.
 
-`createReorderableList(element, options)` returns:
+### HTML, Vue and Svelte
+
+`createReorderableList(element, options)` also takes:
+
+| Option | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `mutate` | `(from, to, item) => void or Promise` | moves the element | Changes the order on the page. Vue and Svelte need it. Return a promise if that takes a moment. |
+
+Methods that `createReorderableList(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `move(from, to)` | Moves an item from code. To go back when saving fails, call `move(to, from)`. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-`useReorderableList(onMove, { messages })` returns `{ ref, move }`. `onMove` has to change the order in your state, and the items need stable keys.
+### React
+
+`useReorderableList(onMove, { messages })` returns `{ ref, move }`. `onMove` has to change the order in your state, so there is no `mutate`. The items need stable keys.
 
 ## Accessibility
 

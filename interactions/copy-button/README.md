@@ -3,7 +3,7 @@
 
 # Copy button
 
-Confirms that something invisible, the clipboard, has changed.
+Confirms that something invisible, the clipboard, has changed. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#copy-button-specimen).
 
 **When to use:** Code, links, keys and IDs.
 
@@ -15,7 +15,7 @@ Confirms that something invisible, the clipboard, has changed.
 | Icon pop | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
 | Resets after | 2000ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -101,7 +101,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createCopyButton(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createCopyButton(element, options)`. In React, they are props of `<CopyButton>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
@@ -111,14 +113,18 @@ Pass these to `createCopyButton(element, options)`. The React version takes the 
 
 To copy the text of another element, leave out `text` and set `data-reply-copy-from` to its selector. It is read at the moment of the click.
 
-`createCopyButton(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createCopyButton(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `copy()` | Copies, as a click does. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

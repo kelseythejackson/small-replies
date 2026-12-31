@@ -3,7 +3,7 @@
 
 # Skeleton
 
-Holds the layout while content loads, and tells loading, empty and broken apart.
+Holds the layout while content loads, and tells loading, empty and broken apart. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#skeleton-specimen).
 
 **When to use:** Content whose shape you know. Loads faster than `delay` never show it.
 
@@ -15,7 +15,7 @@ Holds the layout while content loads, and tells loading, empty and broken apart.
 | Wait before showing | 200ms | – |
 | Shimmer | 1600ms (`loop` × 2) | linear |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -190,11 +190,13 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createSkeleton(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createSkeleton(element, options)`. In React, they are props of `<Skeleton>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `loading` | `boolean` | `true` | Whether to start with the placeholder. |
+| `loading` | `boolean` | `true` | Whether to start with the placeholder. In React it is `false` by default, and changing it switches between the two. |
 | `state` | `'loading' \| 'ready' \| 'empty' \| 'error'` | – | Where to start, instead of `loading`. |
 | `messages` | `{ loaded, empty, error }` | `"Loaded"` | Announced when that state appears. Without `empty` and `error`, the words on the page are announced. Set one to `''` to skip it. |
 | `delay` | `number` | `200` | How long to wait before the shapes appear, in ms. Their space is held from the start. |
@@ -202,7 +204,9 @@ Pass these to `createSkeleton(element, options)`. The React version takes the sa
 
 The parts `empty` and `error` are optional. Say in `empty` how to get the first item, and give `error` a way to try again. An empty result is not an error, so it is never red.
 
-`createSkeleton(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createSkeleton(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
@@ -210,7 +214,9 @@ The parts `empty` and `error` are optional. Say in `empty` how to get the first 
 | `setLoading(isLoading)` | Shows the placeholder (`true`) or the content (`false`). |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -233,5 +239,6 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/skeleton/skeleton.css](skeleton.css)
 - **JavaScript:** [interactions/skeleton/skeleton.js](skeleton.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/skeleton/Skeleton.jsx](Skeleton.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/button/Button.jsx](../../interactions/button/Button.jsx)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

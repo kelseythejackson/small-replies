@@ -3,7 +3,7 @@
 
 # Tooltip
 
-Adds a short explanation to a control.
+Adds a short explanation to a control. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#tooltip-specimen).
 
 **When to use:** Extra help only. Touch users may never see it, so nothing essential goes here.
 
@@ -15,7 +15,7 @@ Adds a short explanation to a control.
 | Hover delay | 400ms | – |
 | Exit | 0ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -89,7 +89,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createTooltip(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createTooltip(element, options)`. In React, they are props of `<Tooltip>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
@@ -97,7 +99,9 @@ Pass these to `createTooltip(element, options)`. The React version takes the sam
 | `placement` | `"top" or "bottom"` | `"top"` | Preferred side. It flips when there is no room. | `data-reply-placement` |
 | `delay` | `number` | `400` | How long to hover before it opens, in ms. It opens at once on keyboard focus, and right after another tooltip. | – |
 
-`createTooltip(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createTooltip(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
@@ -118,5 +122,6 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/tooltip/tooltip.css](tooltip.css)
 - **JavaScript:** [interactions/tooltip/tooltip.js](tooltip.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/tooltip/Tooltip.jsx](Tooltip.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/button/Button.jsx](../../interactions/button/Button.jsx)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

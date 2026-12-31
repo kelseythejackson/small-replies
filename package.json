@@ -17,7 +17,7 @@
     "type": "git",
     "url": "git+https://github.com/kelseythejackson/small-replies.git"
   },
-  "homepage": "https://github.com/kelseythejackson/small-replies#readme",
+  "homepage": "https://kelseythejackson.github.io/small-replies/",
   "bugs": "https://github.com/kelseythejackson/small-replies/issues",
   "type": "module",
   "types": "./types/index.d.ts",
@@ -30,7 +30,8 @@
     "shared",
     "tokens",
     "types",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "UPGRADING.md"
   ],
   "sideEffects": [
     "**/*.css"

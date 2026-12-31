@@ -3,7 +3,7 @@
 
 # Autosave status
 
-Saves while people work, and always says whether their work is safe.
+Saves while people work, and always says whether their work is safe. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#autosave-status-specimen).
 
 **When to use:** Notes, drafts and long forms without a Save button. For a single setting, use a toggle.
 
@@ -14,7 +14,7 @@ Saves while people work, and always says whether their work is safe.
 | Check draw | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Pause before saving | 1000ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -120,7 +120,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createAutosaveStatus(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createAutosaveStatus(element, options)`. In React, they are props of `<AutosaveStatus>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -134,7 +136,9 @@ It shows "Saving…" from the first change, so it never says "Saved" while somet
 
 After a failure, the message stays until a save works. It tries again after the next change, when the connection is back, and with the button. A waiting change is also saved when the page goes to the background, and by `destroy()`.
 
-`createAutosaveStatus(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createAutosaveStatus(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
@@ -142,7 +146,9 @@ After a failure, the message stays until a save works. It tries again after the 
 | `flush()` | Saves now, such as on Ctrl+S or before you go to another page. Resolves to whether everything is saved. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

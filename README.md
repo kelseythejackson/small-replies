@@ -2,7 +2,15 @@
 
 29 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
 
-To try them all first, [run the demo](#working-on-the-library).
+**[Try them all in the live demo](https://kelseythejackson.github.io/small-replies/demo/)**, with the code for each.
+
+## Contents
+
+- **Start:** [Install](#install) · [Browser support](#browser-support) · [Quick start](#quick-start) · [One interaction only](#one-interaction-only)
+- **Choose:** [Interactions](#interactions)
+- **Make it yours:** [Tokens](#tokens) · [Your own CSS](#your-own-css) · [Texts and translation](#texts-and-translation) · [Reduced motion](#reduced-motion) · [Right to left](#right-to-left)
+- **Reference:** [Setup with init()](#setup-with-init) · [Helpers](#helpers) · [TypeScript](#typescript) · [Conventions](#conventions)
+- **Help:** [Troubleshooting](#troubleshooting) · [Upgrading](UPGRADING.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install
 
@@ -14,9 +22,13 @@ This suits most projects. Files you copy instead get no updates.
 
 To copy them, take the folder `node_modules/small-replies` after installing, or [download it from GitHub](https://github.com/kelseythejackson/small-replies). Name it `small-replies`, as the examples do. If you need only one interaction, see [which files to copy](#one-interaction-only).
 
+## Browser support
+
+Chrome 125, Safari 17.5 and Firefox 125, or newer. The limits are `light-dark()` and the Popover API.
+
 ## Quick start
 
-### Plain HTML
+### HTML
 
 To try it without installing anything, paste this into an HTML file. It loads the library from the jsDelivr CDN:
 
@@ -116,65 +128,65 @@ Copy `tokens/`, `shared/` and the interaction's folder, and keep them in the sam
 
 Do something, and see that it happened.
 
-| Interaction | Trigger | Main timing | JavaScript |
+| Interaction | What it does | Trigger | JavaScript |
 | --- | --- | --- | --- |
-| [Button](interactions/button/README.md) | Hover, pointer down, Space | Press: 100ms (`instant`), `out` | CSS only |
-| [Loading button](interactions/loading-button/README.md) | Click | Label and icon swap: 150ms (`fast`), `out` | `createLoadingButton` |
-| [Copy button](interactions/copy-button/README.md) | Click | Label swap: 220ms (`base`), `out` | `createCopyButton` |
-| [Like button](interactions/like-button/README.md) | Click, Enter, Space | Heart pop: 500ms (`slower`), `spring` | `createLikeButton` |
-| [Menu](interactions/menu/README.md) | Click, Enter, Space, Up or Down arrow | Open: 150ms (`fast`), `out` | `createMenu` |
+| [Button](interactions/button/README.md) | Confirms a button is clickable and that the press registered. | Hover, pointer down, Space | CSS only |
+| [Loading button](interactions/loading-button/README.md) | Shows an action is running, then whether it worked, in the place people are already looking. | Click | `createLoadingButton` |
+| [Copy button](interactions/copy-button/README.md) | Confirms that something invisible, the clipboard, has changed. | Click | `createCopyButton` |
+| [Like button](interactions/like-button/README.md) | Gives a small reward for a positive action. | Click, Enter, Space | `createLikeButton` |
+| [Menu](interactions/menu/README.md) | Grows out of its button, which shows what the actions belong to. | Click, Enter, Space, Up or Down arrow | `createMenu` |
 
 ### Inputs
 
 Enter or choose something, and correct it easily.
 
-| Interaction | Trigger | Main timing | JavaScript |
+| Interaction | What it does | Trigger | JavaScript |
 | --- | --- | --- | --- |
-| [Toggle](interactions/toggle/README.md) | Click, Space | Thumb: 220ms (`base`), `spring` | `createToggle` |
-| [Checkbox group](interactions/checkbox-group/README.md) | Click, Space | Check draw: 220ms (`base`), `out` | `createCheckboxGroup` |
-| [Radio group](interactions/radio-group/README.md) | Click, arrow keys | Dot in: 220ms (`base`), `spring` | CSS only |
-| [Segmented control](interactions/segmented-control/README.md) | Click, arrow keys | Highlight slide: 220ms (`base`), `in-out` | `createSegmentedControl` |
-| [Validated form](interactions/validated-form/README.md) | Leaving a changed field; each keystroke once an error shows; submit | Message opens: 220ms (`base`), `out` | `createValidatedForm` |
-| [Character counter](interactions/character-counter/README.md) | Typing | Ring, if you add it: 150ms (`fast`), `out` | `createCharacterCounter` |
-| [Password field](interactions/password-field/README.md) | Typing; click on Show; leaving the field with something missing | Check: 220ms (`base`), `spring` | `createPasswordField` |
-| [File upload](interactions/file-upload/README.md) | File dropped or chosen | File appears: 220ms (`base`), `out` | `createFileUpload` |
+| [Toggle](interactions/toggle/README.md) | Shows a setting is on or off, and that it changed right away. | Click, Space | `createToggle` |
+| [Checkbox group](interactions/checkbox-group/README.md) | Draws the check, so the change is easy to notice in a long list. | Click, Space | `createCheckboxGroup` |
+| [Radio group](interactions/radio-group/README.md) | The dot grows into the choice, and leaves the old one sooner. | Click, arrow keys | CSS only |
+| [Segmented control](interactions/segmented-control/README.md) | One highlight slides to the choice, so it reads as one setting. | Click, arrow keys | `createSegmentedControl` |
+| [Validated form](interactions/validated-form/README.md) | Points out a mistake once, and confirms the moment it is fixed. | Leaving a changed field; each keystroke once an error shows; submit | `createValidatedForm` |
+| [Character counter](interactions/character-counter/README.md) | Stays quiet until people are close to the limit, then shows how much room is left. | Typing | `createCharacterCounter` |
+| [Password field](interactions/password-field/README.md) | Checks off each requirement while people type, and lets them see what they typed. | Typing; click on Show; leaving the field with something missing | `createPasswordField` |
+| [File upload](interactions/file-upload/README.md) | Shows that a file was accepted, and how far along it is. | File dropped or chosen | `createFileUpload` |
 
 ### Status
 
 Know what the app is doing, and how it went.
 
-| Interaction | Trigger | Main timing | JavaScript |
+| Interaction | What it does | Trigger | JavaScript |
 | --- | --- | --- | --- |
-| [Toast](interactions/toast/README.md) | An action completes or fails | Enter: 220ms (`base`), `out` | `createToaster` |
-| [Progress bar](interactions/progress-bar/README.md) | Progress events | Fill: 280ms (`slow`), `out` | `createProgressBar` |
-| [Skeleton](interactions/skeleton/README.md) | Data request starts and ends | Content fade in: 220ms (`base`), `out` | `createSkeleton` |
-| [Pull to refresh](interactions/pull-to-refresh/README.md) | Pull the list down past 64px from its top | Settle: 280ms (`slow`), `out` | `createPullToRefresh` |
-| [Autosave status](interactions/autosave-status/README.md) | A pause in typing | Check draw: 220ms (`base`), `out` | `createAutosaveStatus` |
-| [Connection status](interactions/connection-status/README.md) | Connection lost or back | Open and close: 280ms (`slow`), `out` | `createConnectionStatus` |
-| [Notification badge](interactions/notification-badge/README.md) | Count goes up | Pop: 220ms (`base`), `spring` | `createNotificationBadge` |
+| [Toast](interactions/toast/README.md) | Reports the result of an action without interrupting. | An action completes or fails | `createToaster` |
+| [Progress bar](interactions/progress-bar/README.md) | Shows how far along a long task is. | Progress events | `createProgressBar` |
+| [Skeleton](interactions/skeleton/README.md) | Holds the layout while content loads, and tells loading, empty and broken apart. | Data request starts and ends | `createSkeleton` |
+| [Pull to refresh](interactions/pull-to-refresh/README.md) | Refreshes a feed with a gesture that follows the finger. | Pull the list down past 64px from its top | `createPullToRefresh` |
+| [Autosave status](interactions/autosave-status/README.md) | Saves while people work, and always says whether their work is safe. | A pause in typing | `createAutosaveStatus` |
+| [Connection status](interactions/connection-status/README.md) | Explains why saving fails for as long as it does, then says when it works again. | Connection lost or back | `createConnectionStatus` |
+| [Notification badge](interactions/notification-badge/README.md) | Pops once when something new arrives, then stays still. | Count goes up | `createNotificationBadge` |
 
 ### Reveal
 
 See more without leaving your place.
 
-| Interaction | Trigger | Main timing | JavaScript |
+| Interaction | What it does | Trigger | JavaScript |
 | --- | --- | --- | --- |
-| [Tabs](interactions/tabs/README.md) | Click, arrow keys | Indicator slide: 220ms (`base`), `in-out` | `createTabs` |
-| [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 280ms (`slow`), `in-out` | `createAccordion` |
-| [Tooltip](interactions/tooltip/README.md) | Hover for 400ms, or keyboard focus at once | Enter: 150ms (`fast`), `out` | `createTooltip` |
-| [Dialog](interactions/dialog/README.md) | Click on the button that opens it | Enter: 220ms (`base`), `out` | `createDialog` |
+| [Tabs](interactions/tabs/README.md) | The indicator slides, showing how the new view relates to the last one. | Click, arrow keys | `createTabs` |
+| [Accordion](interactions/accordion/README.md) | Opens a section in place, so people keep their position on the page. | Click, Enter, Space | `createAccordion` |
+| [Tooltip](interactions/tooltip/README.md) | Adds a short explanation to a control. | Hover for 400ms, or keyboard focus at once | `createTooltip` |
+| [Dialog](interactions/dialog/README.md) | Asks for one answer before anything else can happen. | Click on the button that opens it | `createDialog` |
 
 ### Content changes
 
 Notice what’s different, and where it went.
 
-| Interaction | Trigger | Main timing | JavaScript |
+| Interaction | What it does | Trigger | JavaScript |
 | --- | --- | --- | --- |
-| [Animated list](interactions/animated-list/README.md) | Item added, removed or reordered | Enter: 220ms (`base`), `out` | `createAnimatedList` |
-| [Reorderable list](interactions/reorderable-list/README.md) | Drag the handle, or press a move button | Others make room: 220ms (`base`), `out` | `createReorderableList` |
-| [Undo](interactions/undo/README.md) | Item removed | Leave: 150ms (`fast`), `in` | Recipe |
-| [Load more](interactions/load-more/README.md) | Click | New items: 220ms (`base`), `out` | Recipe |
-| [Animated number](interactions/animated-number/README.md) | Value update | Count: 280ms (`slow`), `out` | `createAnimatedNumber` |
+| [Animated list](interactions/animated-list/README.md) | Shows which item came or went, and where the others moved. | Item added, removed or reordered | `createAnimatedList` |
+| [Reorderable list](interactions/reorderable-list/README.md) | Shows what you hold, and opens a gap where it will land. | Drag the handle, or press a move button | `createReorderableList` |
+| [Undo](interactions/undo/README.md) | Removes at once, and leaves time to change your mind. | Item removed | Recipe |
+| [Load more](interactions/load-more/README.md) | Says how much is left, and continues where you stopped reading. | Click | Recipe |
+| [Animated number](interactions/animated-number/README.md) | Counts to the new value, so people notice it changed and in which direction. | Value update | `createAnimatedNumber` |
 
 <!-- list:end -->
 
@@ -197,6 +209,29 @@ All timing, easing and color lives in [tokens/tokens.css](tokens/tokens.css). Ja
 | `--reply-ease-in` | Leaving |
 | `--reply-ease-in-out` | Moving from one place to another |
 | `--reply-ease-spring` | Small playful overshoot |
+
+| Color | For |
+| --- | --- |
+| `--reply-color-text` | Text |
+| `--reply-color-muted` | Secondary text and icons |
+| `--reply-color-surface` | Background of fields, cards, menus and dialogs |
+| `--reply-color-subtle` | Quiet fills, such as tracks, placeholders and hover |
+| `--reply-color-border` | Borders |
+| `--reply-color-accent` | Main buttons, and what is selected or on |
+| `--reply-color-on-accent` | Text and icons on the accent color |
+| `--reply-color-success` | Success |
+| `--reply-color-danger` | Errors, danger buttons and the notification badge |
+| `--reply-color-on-danger` | Text on the danger color |
+| `--reply-color-like` | The heart of a liked item |
+| `--reply-color-focus` | Focus outline |
+
+| Shape and layering | Value | For |
+| --- | --- | --- |
+| `--reply-radius` | 8px | Corners of fields, cards, menus and dialogs |
+| `--reply-shadow` | Two soft shadows | Toasts, menus and dialogs |
+| `--reply-z-toast` | 1000 | `z-index` of toasts and the connection banner |
+
+To change some of them:
 
 ```css
 :root {
@@ -259,10 +294,6 @@ configure({
 
 The names are those of the interactions, in camelCase. The README of each interaction lists its texts. The `messages` of a single interaction win over `configure`. Texts change when an interaction is set up, not afterwards.
 
-## TypeScript
-
-Types come with the package, for `small-replies` and `small-replies/react`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has them too.
-
 ## Reduced motion
 
 `tokens.css` handles the system setting for the whole library: distances and scales become 0, position changes become instant, and spinners pulse. Fades stay. If your app has its own switch, set `<html data-reply-motion="reduce">` or `"full"`.
@@ -273,130 +304,88 @@ Set `dir="rtl"` on `<html>`, or on part of the page, and everything mirrors: the
 
 The texts are in English until you [set your own](#texts-and-translation).
 
+## Setup with init()
+
+`init()` sets up every element on the page whose `data-reply` has one of these values:
+
+<!-- init:start -->
+
+- [`copy-button`](interactions/copy-button/README.md)
+- [`checkbox-group`](interactions/checkbox-group/README.md)
+- [`segmented-control`](interactions/segmented-control/README.md)
+- [`validated-form`](interactions/validated-form/README.md)
+- [`character-counter`](interactions/character-counter/README.md)
+- [`password-field`](interactions/password-field/README.md)
+- [`connection-status`](interactions/connection-status/README.md)
+- [`notification-badge`](interactions/notification-badge/README.md)
+- [`tabs`](interactions/tabs/README.md)
+- [`accordion`](interactions/accordion/README.md)
+- [`tooltip`](interactions/tooltip/README.md)
+- [`reorderable-list`](interactions/reorderable-list/README.md)
+
+<!-- init:end -->
+
+It reads HTML attributes only. To pass a callback, call the `create*()` function instead. The other interactions always need that call, or work with CSS alone: the JavaScript column [above](#interactions) says which.
+
+After you add elements to the page, call `init()` again. It skips those already set up. To look only inside one element, pass it: `init(element)`. It returns a function that removes everything it added.
+
+## Helpers
+
+For motion and announcements of your own that match the library. Import them from `small-replies`:
+
+| Function | What it does |
+| --- | --- |
+| `animate(element, keyframes, options)` | Runs a Web Animation with the tokens: `{ duration: 'base', easing: 'out' }` by default. With reduced motion, only opacity plays. Returns a promise that resolves when it ends. |
+| `duration(name, element)` | A duration token in milliseconds: `duration('fast')` is 150. |
+| `easing(name, element)` | An easing token as a CSS string, such as `easing('out')`. |
+| `prefersReducedMotion()` | `true` when the system, or `data-reply-motion`, asks for reduced motion. |
+| `announce(message, options)` | Tells screen readers something. Pass `{ assertive: true }` for errors only. |
+
+`element` is optional. Pass one to read the tokens that apply there.
+
+## TypeScript
+
+Types come with the package, for `small-replies` and `small-replies/react`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has them too.
+
 ## Conventions
 
-- `interactions/[name]/` holds `name.css`, `name.js`, a React file and a README. Categories live only in the catalog, so regrouping never changes a path.
+- `interactions/[name]/` holds `name.css`, `name.js`, a React file and a README.
 - Each interaction has one name, used for its folder, its `reply-` class, its `create*()` function, its `data-reply` value and its React component. Undo has no code of its own: it is a recipe made of the animated list and the toast. Parts keep their own names, such as `Field` inside `ValidatedForm`, or `createToaster` for the stack that holds toasts.
 - Names are the same everywhere: `onChange` reports a new state, `onError` a failure, and `messages` holds the texts.
 - Tabs and accordion sections are known by a value: `data-value` on the button, or its text. In React it is the `id` of the item.
 - Every `create*()` takes an element and options, and returns methods plus `destroy()`.
 - Setting up an element twice is safe. A second `create*()` call replaces the first, and `init()` skips elements that are already set up.
 - Mistakes are named. A `create*()` call throws an error that says which element or class is missing. `init()` warns in the console instead and sets up the rest.
-- `init()` reads HTML attributes only. To pass a callback, call the `create*()` function.
 - State lives in `aria-*` and `data-*` attributes, so you can style and test against it.
 - React components pass `ref` to their main element: the control for `Toggle`, `Checkbox`, `Field`, `CharacterCounter` and `PasswordField`, the outer element for the rest. `Tooltip` renders nothing itself, so put the `ref` on its child.
 - React components render the markup and reuse the same JavaScript. Toggle and LikeButton are uncontrolled, because they undo themselves when saving fails.
-- The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.
-- READMEs are generated from [catalog.js](catalog.js) with `npm run docs`. The demo runs the same examples.
 
-## Working on the library
+## Troubleshooting
 
-```bash
-git clone https://github.com/kelseythejackson/small-replies.git
-cd small-replies
-npm install
-npm run demo
-```
+Look in the browser console first. A `create*()` call throws an error that names the missing element or class, and `init()` logs a warning.
 
-Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code. The demo needs Python 3. It is not in the npm package.
+**It works, but has no styles.** The CSS is not loaded. With a bundler, import `small-replies/styles.css` once per app. In HTML, open the address of the stylesheet in the browser: if it does not show CSS, the path is wrong. Paths that start with `/`, as in the examples, need a web server, and do not work in a page you open as a file.
 
-To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+**The styles are there, but some look wrong.** A reset or a broad rule of yours probably wins. See [your own CSS](#your-own-css).
 
-```bash
-npm test
-```
+**Nothing happens after `init()`.** Check that `data-reply` has one of [the names it knows](#setup-with-init), and that the element was on the page when you called it. For elements added later, call it again.
 
-`npm test` checks the types against the code. Then it runs every test, plays every interaction with reduced motion, and opens the landing and demo pages, in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only, React 19 in all three. Browsers you do not have are skipped, except Chrome. To add them: `npx playwright-core install webkit firefox`. On a Mac, Chrome sometimes freezes as it starts, so its checks run in Playwright’s Chromium if you have it: `npx playwright-core install chromium`. To run one, use `BROWSER=webkit npm test`. Set `CHROME` to the path of another Chromium browser to use that instead, such as Chrome itself on a Mac. GitHub runs the same checks in all three on every pull request.
+**"Needs an element, but got null".** The selector found nothing. Check it, and call the function after the element is on the page: in `onMounted` in Vue, or with `{@attach}` in Svelte.
 
-- `npm run screenshots` draws the most changed interactions as they were on `main` and as they are now, and shows what looks different in `test/screenshots/index.html`. There are no stored images to update. The moments it compares are in [test/screenshots.js](test/screenshots.js).
-- `npm run build` compiles the React components to `dist/`, and bundles the CSS and the plain JavaScript into one file each for CDNs: `small-replies.min.css` and `small-replies.min.js`. It also runs by itself on `npm install` and `npm pack` in this folder.
-- To release, change the version with `npm version [version] --no-git-tag-version`, update the changelog, and merge to `main`. Then push a tag such as `v0.5.0` from there. GitHub runs all checks and publishes to npm.
-- `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
-- A new interaction needs a scenario in [test/reduced-motion.js](test/reduced-motion.js). The tests fail without one.
-- Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
+**React says "Invalid hook call".** The app probably loads two copies of React. Run `npm ls react` to see them. This also happens when you install the library from a local folder: [install a packed file instead](CONTRIBUTING.md#set-up).
 
-## Upgrading from 0.4
+**`useToast()` needs a `<ToastProvider>`.** Put one `<ToastProvider>` around the app, above every component that calls `useToast()`.
 
-The [changelog](CHANGELOG.md#050) also lists what was added and fixed. Check these first:
+**A path "is not exported".** Only [some paths](UPGRADING.md#upgrading-from-04) of the package can be imported.
 
-- A dialog that contains fields no longer closes on a press outside it. Set `closeOnBackdrop: true` to bring that back.
-- An animated number shows the decimals of the value it counts to, up to 3, instead of rounding. Pass `format` to round. It counts in 280ms instead of 500ms.
-- In a menu, the item under the pointer takes focus, and there is no hover style anymore. Move your own hover styles to `.reply-menu__item:focus`.
-- Pull to refresh shows its result for 600ms instead of a second.
-- A character counter shows the count only near the limit. `warnAt` is now a tenth of `max`, at least 5, instead of always 20. To show the count all the time, set `warnAt` to the same number as `max`. In React, the ring needs the `ring` prop.
-- A validated form shows the green tick only after an error is fixed or one of your `validators` passes, not on every filled field.
-- Copy and loading buttons no longer shake on an error. The color, icon and message stay.
-- Only these paths can be imported from the package. Anything else fails with an error that the path is not exported:
+**Colors are missing, or menus and tooltips do not open.** The browser may be too old. See [browser support](#browser-support).
 
-| Path | What it is |
-| --- | --- |
-| `small-replies` | The plain JavaScript |
-| `small-replies/react` | The React components. Use this instead of the `.jsx` files. |
-| `small-replies/styles.css` | All the CSS. Use this instead of `small-replies/index.css`. |
-| `small-replies/tokens/tokens.css`, `small-replies/shared/base.css` | What every interaction needs, if you import the CSS one by one |
-| `small-replies/interactions/[name]/[name].js` and `.css` | One interaction |
+Still stuck? [Open an issue](https://github.com/kelseythejackson/small-replies/issues).
 
-The import paths do not affect files you copy into your source, or load by URL. The other changes do.
+## Upgrading
 
-## Upgrading from 0.3
+[UPGRADING.md](UPGRADING.md) says what to check and change for each version. The [changelog](CHANGELOG.md) lists everything that changed.
 
-See the [changelog](CHANGELOG.md). Check these first:
+## Contributing
 
-- A loading button that submits a validated form no longer runs its own `action`. Move that work to the form's `onSubmit`.
-- A validated form whose `onSubmit` returns a promise ignores further submits until it settles.
-- The library is in a cascade layer, so your resets and element rules now win over it. See [your own CSS](#your-own-css).
-- Some options have new names. The old ones do nothing, and TypeScript reports them:
-
-| Interaction | 0.3 | 0.4 |
-| --- | --- | --- |
-| Like button | `onToggle`, `errorMessage` | `onChange`, `messages.error` |
-| Toggle | `errorMessage` | `messages.error` |
-| Copy button | `copiedMessage`, `errorMessage` | `messages.copied`, `messages.error` |
-| Progress bar | `completeMessage` | `messages.complete` |
-| Skeleton | `loadedMessage` | `messages.loaded` |
-| Toaster, `ToastProvider` | `label` | `messages.label` |
-| Accordion | `onToggle(index, open)` | `onChange(value, open, index)` |
-| Tabs | `onChange(index)` | `onChange(value, index)` |
-| CSS | `var(--reply-move-base)` | `calc(var(--reply-duration-base) * var(--reply-move))` |
-
-## Upgrading from 0.2
-
-Version 0.3 renamed the library to Small Replies and its prefix from `mi-` to `reply-`. The old names no longer work.
-
-| What | 0.2 | 0.3 |
-| --- | --- | --- |
-| Package | `micro-interactions` | `small-replies` |
-| Classes | `mi-toggle` | `reply-toggle` |
-| HTML attributes | `data-mi="tooltip"`, `data-mi-text` | `data-reply="tooltip"`, `data-reply-text` |
-| CSS variables | `--mi-duration-base` | `--reply-duration-base` |
-| Attributes read in JavaScript | `dataset.miText` | `dataset.replyText` |
-
-Only the prefix changed. JavaScript functions, options and React components keep their names.
-
-## Upgrading from 0.1
-
-Version 0.2 moved every folder and settled on one name per interaction. The old names no longer work. This section uses the 0.2 names, so change `mi-` to `reply-` afterwards.
-
-Every folder moved from its category to `interactions/`, so `feedback/toast/toast.js` is now `interactions/toast/toast.js`. Names in the package's own `index.js`, `react` and `styles.css` entry points stay the same unless listed here.
-
-| Interaction | Folder | CSS class | JavaScript | `data-mi` |
-| --- | --- | --- | --- | --- |
-| Button | `button-press` → `button` | – | – | – |
-| Toggle | `toggle-switch` → `toggle` | – | – | – |
-| Checkbox group | `checkbox` → `checkbox-group` | – | – | – |
-| Validated form | `field-validation` → `validated-form` | – | – | `form` → `validated-form` |
-| Animated number | `number-change` → `animated-number` | `mi-number` → `mi-animated-number` | `createNumber` → `createAnimatedNumber` | – |
-| Copy button | – | `mi-copy` → `mi-copy-button` | – | `copy` → `copy-button` |
-| Like button | – | `mi-like` → `mi-like-button` | – | – |
-| Character counter | – | `mi-counter` → `mi-character-counter` | – | `counter` → `character-counter` |
-| Progress bar | – | `mi-progress` → `mi-progress-bar`, `mi-progress__bar` → `mi-progress-bar__fill` | `createProgress` → `createProgressBar` | – |
-| Pull to refresh | – | `mi-ptr` → `mi-pull-to-refresh` | – | – |
-| Animated list | – | `mi-list` → `mi-animated-list` | – | – |
-
-- Parts of a class change with it: `mi-copy__icon` is now `mi-copy-button__icon`.
-- React component names did not change. If you import their files directly, `ButtonPress.jsx` is now `Button.jsx` and `Checkbox.jsx` is now `CheckboxGroup.jsx`.
-- Options, `data-mi-*` option attributes such as `data-mi-copy`, and design tokens did not change.
-
-## Browser support
-
-Chrome 125, Safari 17.5 and Firefox 125, or newer. The limits are `light-dark()` and the Popover API.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to run, change and test the library. [RELEASING.md](RELEASING.md) covers versions and publishing.

@@ -3,7 +3,7 @@
 
 # Segmented control
 
-One highlight slides to the choice, so it reads as one setting.
+One highlight slides to the choice, so it reads as one setting. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#segmented-control-specimen).
 
 **When to use:** Two to five short options that apply at once, such as a view or a period. If each option shows its own panel, use tabs.
 
@@ -14,7 +14,7 @@ One highlight slides to the choice, so it reads as one setting.
 | Highlight slide | 220ms (`base`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 | Label color | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -110,22 +110,28 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createSegmentedControl(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createSegmentedControl(element, options)`. In React, they are props of `<SegmentedControl>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `onChange` | `(value) => void` | – | Receives the `value` of the chosen radio. |
 
-To hide the legend but keep it for screen readers, add `reply-sr-only` to it.
+### HTML, Vue and Svelte
 
-`createSegmentedControl(element, options)` returns:
+Methods that `createSegmentedControl(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `set(value)` | Chooses an option from code. Does not call `onChange`. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+To hide the legend but keep it for screen readers, add `reply-sr-only` to it.
+
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

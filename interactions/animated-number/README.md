@@ -3,7 +3,7 @@
 
 # Animated number
 
-Counts to the new value, so people notice it changed and in which direction.
+Counts to the new value, so people notice it changed and in which direction. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#animated-number-specimen).
 
 **When to use:** Totals and stats that respond to an action. Values that arrive less than 500ms apart show at once, without counting.
 
@@ -13,7 +13,7 @@ Counts to the new value, so people notice it changed and in which direction.
 | --- | --- | --- |
 | Count | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -100,14 +100,18 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createAnimatedNumber(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createAnimatedNumber(element, options)`. In React, they are props of `<AnimatedNumber>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `value` | `number` | `0` | The starting value. | `data-reply-value` |
 | `format` | `(number) => string` | the number in the page language | Turns the value into text. By default, it shows as many decimals as the value it counts to has, up to 3. | – |
 
-`createAnimatedNumber(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createAnimatedNumber(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |

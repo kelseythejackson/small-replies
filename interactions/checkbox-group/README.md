@@ -3,7 +3,7 @@
 
 # Checkbox group
 
-Draws the check, so the change is easy to notice in a long list.
+Draws the check, so the change is easy to notice in a long list. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#checkbox-group-specimen).
 
 **When to use:** Choosing any number of options. The script adds "select all".
 
@@ -15,7 +15,7 @@ Draws the check, so the change is easy to notice in a long list.
 | Uncheck | 150ms (`fast`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 | Fill | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -111,22 +111,28 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createCheckboxGroup(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createCheckboxGroup(element, options)`. In React, they are props of `<CheckboxGroup>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `onChange` | `(values) => void` | – | Runs on every change, with the `value` of each checked box. |
 
-Put `data-reply-parent` on the "select all" checkbox. It is optional: leave it out for a plain group.
+### HTML, Vue and Svelte
 
-`createCheckboxGroup(element, options)` returns:
+Methods that `createCheckboxGroup(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `sync()` | Updates "select all" after you change boxes from code. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+Put `data-reply-parent` on the "select all" checkbox. It is optional: leave it out for a plain group.
+
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

@@ -3,7 +3,7 @@
 
 # Animated list
 
-Shows which item came or went, and where the others moved.
+Shows which item came or went, and where the others moved. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#animated-list-specimen).
 
 **When to use:** Tasks, carts, and lists people edit. Skip it for hundreds of items at once.
 
@@ -15,7 +15,7 @@ Shows which item came or went, and where the others moved.
 | Leave | 150ms (`fast`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 | Move | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -154,13 +154,17 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-`createAnimatedList(element)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createAnimatedList(element)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `update(change)` | Runs `change`, which edits the list, and animates the difference. If `change` returns a promise, it waits for that first. |
 | `remove(item, { mutate, message })` | Fades an item out while the gap closes, then removes it. `mutate` replaces the default removal. `message` is announced: "Item removed" by default. |
 | `destroy()` | Removes the listeners and anything it added. |
+
+### React
 
 `useAnimatedList()` takes no options and returns `{ ref, update, remove }`. Here `remove(item, setState, { message })` takes your state change second.
 
@@ -177,5 +181,6 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/animated-list/animated-list.css](animated-list.css)
 - **JavaScript:** [interactions/animated-list/animated-list.js](animated-list.js), [shared/a11y.js](../../shared/a11y.js), [shared/flip.js](../../shared/flip.js), [shared/motion.js](../../shared/motion.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/animated-list/useAnimatedList.jsx](useAnimatedList.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/button/Button.jsx](../../interactions/button/Button.jsx)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css) and [toast](../../interactions/toast/toast.css). You only need them if you keep that markup.

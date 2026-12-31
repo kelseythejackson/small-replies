@@ -89,7 +89,7 @@ async function openBoth(name, engine, options, late) {
       await page.waitForTimeout(1000);
       const { curves, times, theme } = await page.evaluate(() => ({
         curves: [...document.querySelectorAll('#curves path, .timing path')].map((el) => el.getAttribute('d')),
-        times: [...document.querySelectorAll('[data-token], .timing dd')].map((el) => el.textContent),
+        times: [...document.querySelectorAll('[data-token], .timing__value')].map((el) => el.textContent),
         theme: document.querySelector('#theme-code')?.textContent,
       }));
       if (new Set(curves).size < 4) fail(`expected 4 different curves, got ${new Set(curves).size}`);
