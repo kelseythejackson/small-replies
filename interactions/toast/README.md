@@ -3,7 +3,7 @@
 
 # Toast
 
-Reports the result of an action without interrupting.
+Reports the result of an action without interrupting. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#toast-specimen).
 
 **When to use:** Outcomes that happen away from where people are looking. Put form errors next to the field instead.
 
@@ -17,7 +17,7 @@ Reports the result of an action without interrupting.
 | New text in an updated toast | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Time on screen | 5000ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -137,17 +137,16 @@ const archive = () => toast.show({
 
 ## Options
 
-Pass these to `createToaster(options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createToaster(options)`. In React, they are props of `<ToastProvider>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `container` | `HTMLElement` | `document.body` | Where the stack is added. Not available in React. |
 | `max` | `number` | `4` | How many toasts show at once. To make room, the oldest timed toast leaves. If all are errors, have an action or are being read, the new one waits. |
 | `messages` | `{ label, dismiss }` | `"Notifications", "Dismiss notification"` | Names the region and the close button for screen readers. |
 
-`update({ message, type, duration, action })` changes only what you pass, and the time starts again. Set `action: undefined` to take the button away. Once a toast is gone, `update()` does nothing.
-
-`createToaster(options)` returns:
+Methods that `createToaster(options)` returns. In React, `useToast()` returns the same ones.
 
 | Method | What it does |
 | --- | --- |
@@ -155,7 +154,26 @@ Pass these to `createToaster(options)`. The React version takes the same names a
 | `success(message, options)` | Shortcut for `show` with `type: 'success'`. |
 | `error(message, options)` | Shortcut for `show` with `type: 'error'`. |
 | `promise(work, { loading, success, error, onError })` | Follows one task in one toast. `success` and `error` are texts, or functions that get the result or the error. If people close it early, a success stays away, but a failure still shows. `onError` is for your own logging. Returns `{ dismiss, update }`. |
+
+`update({ message, type, duration, action })` changes only what you pass, and the time starts again. Set `action: undefined` to take the button away. Once a toast is gone, `update()` does nothing.
+
+### HTML, Vue and Svelte
+
+`createToaster(options)` also takes:
+
+| Option | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `container` | `HTMLElement` | `document.body` | Where the stack is added. |
+
+`createToaster(options)` also returns:
+
+| Method | What it does |
+| --- | --- |
 | `destroy()` | Removes the stack and every toast in it. |
+
+### React
+
+Put one `<ToastProvider>` near the root of the app. Any component inside it can call `useToast()`.
 
 ## Accessibility
 

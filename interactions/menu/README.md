@@ -3,7 +3,7 @@
 
 # Menu
 
-Grows out of its button, which shows what the actions belong to.
+Grows out of its button, which shows what the actions belong to. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#menu-specimen).
 
 **When to use:** Three or more actions on one thing. For site navigation, use a list of links.
 
@@ -14,7 +14,7 @@ Grows out of its button, which shows what the actions belong to.
 | Open | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Close | 100ms (`instant`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -106,14 +106,18 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createMenu(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createMenu(element, options)`. In React, they are props of `<Menu>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `onSelect` | `(value, item) => void` | – | Runs when an item is chosen. `value` is its `data-value`, or its text. | – |
 | `align` | `"start" or "end"` | `"start"` | Which edge of the button the list lines up with. Use `end` for a button at the end of a card or toolbar. | `data-reply-align` |
 
-`createMenu(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createMenu(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
@@ -121,7 +125,9 @@ Pass these to `createMenu(element, options)`. The React version takes the same n
 | `close({ returnFocus })` | Closes it. Focus goes back to the button unless `returnFocus` is `false`. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

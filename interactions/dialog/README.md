@@ -3,7 +3,7 @@
 
 # Dialog
 
-Asks for one answer before anything else can happen.
+Asks for one answer before anything else can happen. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#dialog-specimen).
 
 **When to use:** Actions that cannot be undone, and short tasks that need full attention. When it can be undone, skip the question and offer undo instead.
 
@@ -14,7 +14,7 @@ Asks for one answer before anything else can happen.
 | Enter | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Exit | 150ms (`fast`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -49,6 +49,7 @@ document.querySelector('#delete-project').addEventListener('click', () => dialog
 
 ```jsx
 import 'small-replies/styles.css'; // once per app
+import { useState } from 'react';
 import { Button, Dialog } from 'small-replies/react';
 
 const [asking, setAsking] = useState(false);
@@ -145,14 +146,18 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createDialog(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createDialog(element, options)`. In React, they are props of `<Dialog>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `onClose` | `(value) => void` | – | Runs once, when the dialog is gone. `value` is the `value` of the button that closed it, or `''` when it was dismissed. |
 | `closeOnBackdrop` | `boolean` | `true`, or `false` with fields | Whether a press outside the dialog closes it. By default, a dialog with something to fill in or choose stays open, so a stray press does not lose it. |
 
-`createDialog(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createDialog(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
@@ -160,7 +165,9 @@ Pass these to `createDialog(element, options)`. The React version takes the same
 | `close(value)` | Closes it with motion. The promise it returns resolves when the dialog is gone and focus is back. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -171,7 +178,7 @@ React only:
 
 - Uses `<dialog>` and `showModal()`: focus stays inside, the page behind is inert, and focus returns to where it was.
 - `.reply-dialog__title` names the dialog, unless it has its own `aria-label` or `aria-labelledby`.
-- Focus starts on the first button or field, so put the safe choice first. In plain HTML, `autofocus` picks another.
+- Focus starts on the first button or field, so put the safe choice first. In HTML, `autofocus` picks another.
 - Escape always closes it. A press only counts as outside when it starts and ends there.
 - Toasts move inside while it is open. Escape on a toast dismisses only the toast.
 - Reduced motion: fades only.
@@ -183,3 +190,4 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/dialog/dialog.css](dialog.css)
 - **JavaScript:** [interactions/dialog/dialog.js](dialog.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/dialog/Dialog.jsx](Dialog.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/Button.jsx](../../interactions/button/Button.jsx)

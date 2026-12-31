@@ -3,7 +3,7 @@
 
 # Progress bar
 
-Shows how far along a long task is.
+Shows how far along a long task is. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#progress-bar-specimen).
 
 **When to use:** Uploads, imports and anything over about 10 seconds.
 
@@ -15,7 +15,7 @@ Shows how far along a long task is.
 | Complete color | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Unknown length | 1400ms (`loop` × 1.75) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -121,21 +121,27 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createProgressBar(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createProgressBar(element, options)`. In React, they are props of `<ProgressBar>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `value` | `number or null` | `0` | Starting value, 0 to 100. `null` means the length is unknown. |
 | `messages` | `{ complete }` | `"Done"` | Announced at 100. Set it to `''` to skip it. |
 
-`createProgressBar(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createProgressBar(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `set(value)` | Moves to a value from 0 to 100, or `null` for unknown. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

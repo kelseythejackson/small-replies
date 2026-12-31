@@ -3,7 +3,7 @@
 
 # Load more
 
-Says how much is left, and continues where you stopped reading.
+Says how much is left, and continues where you stopped reading. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#load-more-specimen).
 
 **When to use:** Results and feeds where people browse. If they need to find a place again, use numbered pages.
 
@@ -14,7 +14,7 @@ Says how much is left, and continues where you stopped reading.
 | New items | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Spinner | 800ms (`loop`) | linear |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -75,6 +75,8 @@ createLoadingButton(more, {
 
 ```jsx
 import 'small-replies/styles.css'; // once per app
+import { useState } from 'react';
+import { announce } from 'small-replies';
 import { LoadingButton, useAnimatedList } from 'small-replies/react';
 
 const { ref, update } = useAnimatedList();
@@ -97,8 +99,6 @@ async function loadMore() {
   <LoadingButton action={loadMore} resetAfter={0} messages={{ success: '', error: 'Couldn’t load more. Try again.' }}>Load more</LoadingButton>
 )}
 ```
-
-`announce` comes from `small-replies`.
 
 ## Vue
 
@@ -230,5 +230,6 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/animated-list/animated-list.css](../../interactions/animated-list/animated-list.css), [interactions/loading-button/loading-button.css](../../interactions/loading-button/loading-button.css)
 - **JavaScript:** [interactions/loading-button/loading-button.js](../../interactions/loading-button/loading-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js), [interactions/animated-list/animated-list.js](../../interactions/animated-list/animated-list.js), [shared/flip.js](../../shared/flip.js)
 - **React, as well:** [interactions/loading-button/LoadingButton.jsx](../../interactions/loading-button/LoadingButton.jsx), [react/useEnhancer.js](../../react/useEnhancer.js), [interactions/animated-list/useAnimatedList.jsx](../../interactions/animated-list/useAnimatedList.jsx)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

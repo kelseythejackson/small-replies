@@ -1,6 +1,6 @@
 # Releasing Small Replies
 
-How this library is versioned, checked and released. It has one maintainer, so CI does the work of a second reviewer, and the promises are small enough to keep.
+How this library is versioned, checked and released. To run and change it, see [Contributing](CONTRIBUTING.md). It has one maintainer, so CI does the work of a second reviewer, and the promises are small enough to keep.
 
 ## Versioning
 
@@ -37,7 +37,9 @@ Semantic versioning. Motion and behavior are public API, just like code.
 - the accessibility impact: keyboard, focus, announcements or reduced motion
 - how to keep the old behavior, if that is possible
 
-Breaking changes also get an "Upgrading from" section in the [README](README.md).
+Each version starts with its date: "Released 2026-12-31." If nobody has to change anything, say that there too.
+
+Breaking changes also get an "Upgrading from" section in [UPGRADING.md](UPGRADING.md).
 
 ## Checks
 
@@ -45,7 +47,7 @@ CI runs these on every pull request:
 
 - types, and all tests in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only.
 - every interaction with reduced motion: nothing moves, and it still completes
-- the size of Button and Toggle when imported alone
+- the size of Button and Toggle when imported alone, and of the two CDN files
 - that the READMEs match [catalog.js](catalog.js)
 
 The `screenshots` check compares six interactions with `main`: button, loading button, menu, toast, skeleton and character counter, in light, dark and right to left. It turns red when one looks different, or moves differently, but does not block the merge. Download the pictures from the run page and open `index.html`. If you meant the change, merge and describe it in the changelog.
@@ -59,9 +61,9 @@ Check these by hand for each interaction that changed:
 
 ### Size budgets
 
-Minified and gzipped. CI checks only the last two; the others are targets.
+Minified and gzipped. CI checks the last two, and the CDN files `small-replies.min.css` (8 kB) and `small-replies.min.js` (21 kB). The others are targets.
 
-| Bundle | At 0.5.0 | Budget |
+| Bundle | At 0.6.0 | Budget |
 | --- | --- | --- |
 | All plain JavaScript | 17.9 kB | 20 kB |
 | All React components, with the plain JavaScript they use | 22.0 kB | 24 kB |
@@ -80,7 +82,8 @@ To let others try it, release a version such as `0.6.0-beta.1` in the usual way:
 ## Release checklist
 
 - [ ] The version level matches the table above
-- [ ] The changelog says what changed, how to migrate and any accessibility impact
+- [ ] The changelog has the date, and says what changed, how to migrate and any accessibility impact
+- [ ] The sizes under [Size budgets](#size-budgets) are up to date
 - [ ] CI is green, or only `screenshots` is red and you meant every change in it
 - [ ] Changed interactions tried with the keyboard, reduced motion and a real phone
 - [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
@@ -126,7 +129,7 @@ Both commands need an npm login with 2FA. Keep the recovery codes somewhere safe
 
 - npm is the source of truth, as one package.
 - jsDelivr and unpkg serve it from npm. Use exact versions in those URLs, never `@latest`. `dist/small-replies.min.css` and `dist/small-replies.min.js` hold everything except React, in one file each. The tests run against them too.
-- People who copy the source get no updates. They should note the version they copied and follow the upgrade sections in the README.
+- People who copy the source get no updates. They should note the version they copied and follow [UPGRADING.md](UPGRADING.md).
 
 ## Safeguards to add
 

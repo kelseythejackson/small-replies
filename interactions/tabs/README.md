@@ -3,7 +3,7 @@
 
 # Tabs
 
-The indicator slides, showing how the new view relates to the last one.
+The indicator slides, showing how the new view relates to the last one. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#tabs-specimen).
 
 **When to use:** Two to six related views on one page. Use links when each view has its own URL.
 
@@ -14,7 +14,7 @@ The indicator slides, showing how the new view relates to the last one.
 | Indicator slide | 220ms (`base`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 | Panel fade | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -115,20 +115,26 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createTabs(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createTabs(element, options)`. In React, they are props of `<Tabs>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `onChange` | `(value, index) => void` | – | Runs when another tab is selected. `value` is its `data-value`, or its text. In React, it is the `id`. |
 
-`createTabs(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createTabs(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `select(tab, { focus })` | Selects a tab, by its value or its position from 0. Set `focus: true` to move focus to it too. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

@@ -3,7 +3,7 @@
 
 # Pull to refresh
 
-Refreshes a feed with a gesture that follows the finger.
+Refreshes a feed with a gesture that follows the finger. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#pull-to-refresh-specimen).
 
 **When to use:** Touch-first feeds and inboxes, together with a refresh button.
 
@@ -16,7 +16,7 @@ Refreshes a feed with a gesture that follows the finger.
 | Result stays | 600ms | – |
 | While pulling | 0ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -52,6 +52,7 @@ document.querySelector('#feed-refresh').addEventListener('click', feed.refresh);
 
 ```jsx
 import 'small-replies/styles.css'; // once per app
+import { useRef } from 'react';
 import { Button, PullToRefresh } from 'small-replies/react';
 
 const controls = useRef(null);
@@ -126,7 +127,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createPullToRefresh(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createPullToRefresh(element, options)`. In React, they are props of `<PullToRefresh>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -136,14 +139,18 @@ Pass these to `createPullToRefresh(element, options)`. The React version takes t
 | `mouse` | `boolean` | `false` | Also allows dragging with a mouse. |
 | `messages` | `{ loading, done, error }` | `"Refreshing", "Updated", "Couldn’t refresh. Try again."` | Announced to screen readers. `done` also shows above the list for a moment, and `error` after the list. Set `done` to `''` to skip it. |
 
-`createPullToRefresh(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createPullToRefresh(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `refresh()` | Refreshes. Call it from your visible refresh button. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -166,5 +173,6 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/pull-to-refresh/pull-to-refresh.css](pull-to-refresh.css)
 - **JavaScript:** [interactions/pull-to-refresh/pull-to-refresh.js](pull-to-refresh.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/pull-to-refresh/PullToRefresh.jsx](PullToRefresh.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/button/Button.jsx](../../interactions/button/Button.jsx)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css) and [animated-list](../../interactions/animated-list/animated-list.css). You only need them if you keep that markup.

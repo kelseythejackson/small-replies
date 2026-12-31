@@ -3,7 +3,7 @@
 
 # File upload
 
-Shows that a file was accepted, and how far along it is.
+Shows that a file was accepted, and how far along it is. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#file-upload-specimen).
 
 **When to use:** Attachments and imports that upload right away. To send files together with a form, a plain file input is enough.
 
@@ -15,7 +15,7 @@ Shows that a file was accepted, and how far along it is.
 | Progress | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | File leaves | 150ms (`fast`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -159,7 +159,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createFileUpload(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createFileUpload(element, options)`. In React, they are props of `<FileUpload>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -170,18 +172,24 @@ Pass these to `createFileUpload(element, options)`. The React version takes the 
 | `parallel` | `number` | `3` | How many upload at the same time. The rest wait. |
 | `messages` | `{ added, finished, waiting, done, error, wrongType, tooLarge, cancel, retry, remove }` | English texts | Every text it shows or announces. `added` and `finished` get a count, and `tooLarge` gets the limit in words. |
 
-Put `accept` and `multiple` on the file input. Browsers use `accept` only in their file picker, so this also checks dropped files. Your server still has to check every file: these checks help people, they do not protect you.
+Browsers use `accept` only in their file picker, so this also checks dropped files. Your server still has to check every file: these checks help people, they do not protect you.
 
 Removing an uploaded file takes it out of the list and calls `onChange`. It does not delete it on your server.
 
-`createFileUpload(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createFileUpload(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `add(files)` | Adds files from elsewhere, such as a paste. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+Put `accept` and `multiple` on the file input.
+
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

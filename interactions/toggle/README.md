@@ -3,7 +3,7 @@
 
 # Toggle
 
-Shows a setting is on or off, and that it changed right away.
+Shows a setting is on or off, and that it changed right away. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#toggle-specimen).
 
 **When to use:** Settings that apply at once. If there is a Save button, use a checkbox.
 
@@ -15,7 +15,7 @@ Shows a setting is on or off, and that it changed right away.
 | Track color | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Press stretch | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -104,7 +104,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createToggle(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createToggle(element, options)`. In React, they are props of `<Toggle>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -112,14 +114,18 @@ Pass these to `createToggle(element, options)`. The React version takes the same
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
 | `messages` | `{ error }` | `"Couldn’t save that, so the setting is back to how it was."` | Shown and announced when saving fails. |
 
-`createToggle(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createToggle(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `set(checked)` | Shows a change from elsewhere, such as newer data. It counts as saved and does not call `onChange`. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

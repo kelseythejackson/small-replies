@@ -3,7 +3,7 @@
 
 # Undo
 
-Removes at once, and leaves time to change your mind.
+Removes at once, and leaves time to change your mind. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#undo-specimen).
 
 **When to use:** Deleting or archiving something you can still bring back. If a mistake would be serious, ask first with a dialog.
 
@@ -15,7 +15,7 @@ Removes at once, and leaves time to change your mind.
 | Come back | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Time to undo | 10000ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -75,6 +75,8 @@ files.addEventListener('click', (event) => {
 
 ```jsx
 import 'small-replies/styles.css'; // once per app
+import { useState } from 'react';
+import { announce } from 'small-replies';
 import { Button, useAnimatedList, useToast } from 'small-replies/react';
 
 const toast = useToast(); // needs a <ToastProvider> near the root of the app
@@ -114,8 +116,6 @@ function removeFile(file, row) {
   ))}
 </ul>
 ```
-
-`announce` comes from `small-replies`.
 
 ## Vue
 
@@ -269,3 +269,4 @@ To take only this interaction, copy these files and keep the folder layout, beca
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/animated-list/animated-list.css](../../interactions/animated-list/animated-list.css), [interactions/toast/toast.css](../../interactions/toast/toast.css)
 - **JavaScript:** [interactions/toast/toast.js](../../interactions/toast/toast.js), [shared/a11y.js](../../shared/a11y.js), [shared/flip.js](../../shared/flip.js), [shared/motion.js](../../shared/motion.js), [shared/messages.js](../../shared/messages.js), [interactions/animated-list/animated-list.js](../../interactions/animated-list/animated-list.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/toast/Toast.jsx](../../interactions/toast/Toast.jsx), [interactions/animated-list/useAnimatedList.jsx](../../interactions/animated-list/useAnimatedList.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+- **Only for the React example:** [interactions/button/button.css](../../interactions/button/button.css), [interactions/button/Button.jsx](../../interactions/button/Button.jsx)

@@ -3,7 +3,7 @@
 
 # Radio group
 
-The dot grows into the choice, and leaves the old one sooner.
+The dot grows into the choice, and leaves the old one sooner. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#radio-group-specimen).
 
 **When to use:** Choosing one of two to seven options that need a full line each. For short labels next to each other, use a segmented control.
 
@@ -14,7 +14,7 @@ The dot grows into the choice, and leaves the old one sooner.
 | Dot in | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
 | Dot out | 100ms (`instant`) | `in` cubic-bezier(0.4, 0, 1, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -83,7 +83,13 @@ const summary = ref('weekly');
 
 ## Options
 
-React props:
+### HTML, Vue and Svelte
+
+No options to pass. These are native radios, so use `name`, `value`, `checked` and `disabled`, and listen for `change`.
+
+### React
+
+Props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

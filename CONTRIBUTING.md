@@ -1,0 +1,44 @@
+# Contributing to Small Replies
+
+How to run, change and test the library. To use it in an app, see the [README](README.md). To publish a version, see [Releasing](RELEASING.md).
+
+For a bug or an idea, [open an issue](https://github.com/kelseythejackson/small-replies/issues).
+
+## Set up
+
+```bash
+git clone https://github.com/kelseythejackson/small-replies.git
+cd small-replies
+npm install
+npm run demo
+```
+
+Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code. The demo needs Python 3. It is not in the npm package.
+
+To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+
+## Test
+
+```bash
+npm test
+```
+
+`npm test` checks the types against the code. Then it runs every test, plays every interaction with reduced motion, and opens the landing and demo pages, in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only, React 19 in all three. Browsers you do not have are skipped, except Chrome. To add them: `npx playwright-core install webkit firefox`. On a Mac, Chrome sometimes freezes as it starts, so its checks run in Playwright’s Chromium if you have it: `npx playwright-core install chromium`. To run one, use `BROWSER=webkit npm test`. Set `CHROME` to the path of another Chromium browser to use that instead, such as Chrome itself on a Mac. GitHub runs the same checks in all three on every pull request.
+
+## Change the docs
+
+- The interaction READMEs, the same text on the demo page ([demo/reference.js](demo/reference.js)), and the interaction tables and `init()` list in the [README](README.md), are generated from [catalog.js](catalog.js). Edit the catalog and run `npm run docs`. CI fails if they do not match. The demo runs the same examples.
+- Everything else in `README.md`, and the other files, is written by hand.
+
+## Change an interaction
+
+- Categories live only in the catalog, so regrouping never changes a path.
+- A new interaction needs a place in `situations`, near the top of the catalog. The demo's search uses it, and `npm run docs` stops without one.
+- A new interaction needs a scenario in [test/reduced-motion.js](test/reduced-motion.js). The tests fail without one.
+- Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
+
+## Other commands
+
+- `npm run screenshots` draws the most changed interactions as they were on `main` and as they are now, and shows what looks different in `test/screenshots/index.html`. There are no stored images to update. The moments it compares are in [test/screenshots.js](test/screenshots.js).
+- `npm run build` compiles the React components to `dist/`, and bundles the CSS and the plain JavaScript into one file each for CDNs: `small-replies.min.css` and `small-replies.min.js`. It also runs by itself on `npm install` and `npm pack` in this folder.
+- The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.

@@ -3,7 +3,7 @@
 
 # Accordion
 
-Opens a section in place, so people keep their position on the page.
+Opens a section in place, so people keep their position on the page. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#accordion-specimen).
 
 **When to use:** Secondary detail such as FAQs and advanced settings.
 
@@ -15,7 +15,7 @@ Opens a section in place, so people keep their position on the page.
 | Content fade | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 | Chevron | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -132,21 +132,27 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createAccordion(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createAccordion(element, options)`. In React, they are props of `<Accordion>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `single` | `boolean` | `false` | Opening one section closes the others. | `data-reply-single` |
 | `onChange` | `(value, open, index) => void` | – | Runs when a section opens or closes. `value` is the `data-value` of its button, or its text. In React, it is the `id`. Sections closed by `single` do not call it. | – |
 
-`createAccordion(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createAccordion(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `toggle(section, open)` | Opens or closes a section, by its value or its position from 0. Leave out `open` to switch it. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

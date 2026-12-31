@@ -4,6 +4,13 @@
    options: [name, type, default, what it does, HTML attribute]
    returns: [method, what it does]; every create*() also returns destroy()
    props:   [name, type, default, what it does], for React only
+   The docs group these by where they apply: all frameworks, HTML with Vue and Svelte, and React.
+   optionsIntro: replaces the sentence that React takes the same names as props
+   optionsNote:  true in every framework
+   markupNote:   only for markup you write yourself, so not for React
+   reactNote:    only for React
+   notInReact:   names of options that React does not take
+   reactHook:    the hook that returns the same methods in React
    uses:    the interactions a recipe is made of. A recipe has no code of its own, so it has
             `imports` for its example and `notes` instead of create, react and options */
 export const categories = [
@@ -34,14 +41,76 @@ export const categories = [
   },
 ];
 
+/** What just happened to someone, for the search on the demo page. `words` lead to a situation, in any form:
+    "wait" also finds "waiting". `interactions` are in the order they are shown. Each interaction is in at least one. */
+export const situations = [
+  {
+    title: "They pressed something",
+    words: "press click tap push submit",
+    interactions: ["button", "loading-button", "copy-button", "like-button", "menu"],
+  },
+  {
+    title: "They are choosing",
+    words: "choose choice pick select option setting switch",
+    interactions: ["toggle", "checkbox-group", "radio-group", "segmented-control"],
+  },
+  {
+    title: "They are typing",
+    words: "type write enter form field text input password",
+    interactions: ["character-counter", "password-field", "validated-form", "autosave-status"],
+  },
+  {
+    title: "They are waiting",
+    words: "wait load slow busy progress pending fetch upload",
+    interactions: ["skeleton", "progress-bar", "file-upload", "loading-button", "pull-to-refresh"],
+  },
+  {
+    title: "Something went wrong",
+    words: "wrong error fail invalid mistake problem broken offline internet",
+    interactions: ["validated-form", "toast", "connection-status", "toggle"],
+  },
+  {
+    title: "They might regret it",
+    words: "regret undo delete remove sorry confirm accident back",
+    interactions: ["undo", "dialog"],
+  },
+  {
+    title: "Something new arrived",
+    words: "new arrive notify notification unread message update",
+    interactions: ["notification-badge", "toast", "animated-number", "animated-list"],
+  },
+  {
+    title: "They want to see more",
+    words: "more see show reveal expand hide detail",
+    interactions: ["tabs", "accordion", "tooltip", "load-more"],
+  },
+  {
+    title: "They are changing the order",
+    words: "order reorder sort drag move arrange rank",
+    interactions: ["reorderable-list", "animated-list"],
+  },
+];
+
 const styles = "import 'small-replies/styles.css'; // once per app";
 /** Adds the CSS import at the top of a component's script, apart from code that is not an import. */
 const withStyles = (component, indent = "") =>
   component.replace(/^(<script[^>]*>\n)(\s*import )?/, (_, tag, next) => `${tag}${indent}${styles}\n${next ?? "\n"}`);
 
+/** The imports of a React example. What comes from React or the plain JavaScript is found in the code. */
+const jsxImports = ({ jsx, jsxImport }) => {
+  const used = (names) => names.filter((name) => jsx.includes(`${name}(`)).join(', ');
+  const line = (names, from) => (names ? [`import { ${names} } from '${from}';`] : []);
+  return [
+    styles,
+    ...line(used(["useRef", "useState"]), "react"),
+    ...line(used(["announce"]), "small-replies"),
+    ...line(jsxImport, "small-replies/react"),
+  ].join("\n");
+};
+
 /** The framework examples as people copy them, for the demo and the READMEs. */
 export const examples = (c) => ({
-  jsx: `${styles}\nimport { ${c.jsxImport} } from 'small-replies/react';\n\n${c.jsx}`,
+  jsx: `${jsxImports(c)}\n\n${c.jsx}`,
   vue: withStyles(c.vue),
   svelte: withStyles(c.svelte, "  "),
 });
@@ -88,6 +157,8 @@ const remove = () => console.log('Deleted');
 <button type="button" class="reply-button" onclick={save}>Save changes</button>
 <button type="button" class="reply-button reply-button--quiet" onclick={cancel}>Cancel</button>
 <button type="button" class="reply-button reply-button--danger" onclick={remove}>Delete</button>`,
+    markupNote:
+      "No options to pass. Add `reply-button--quiet` or `reply-button--danger` to the class, or both.",
     props: [
       [
         "quiet",
@@ -424,8 +495,8 @@ onBeforeUnmount(() => like.destroy());
       ],
       ["label", "string", '"Like"', "The button text."],
     ],
-    optionsNote:
-      "In HTML, set the starting count with `data-reply-count`, including the person's own like.",
+    markupNote:
+      "Set the starting count with `data-reply-count`, including the person's own like.",
     a11y: [
       '`aria-pressed` carries the state while the name stays "Like". Changing both would read as a double negative.',
       "The heart fills as well as changing color.",
@@ -744,7 +815,7 @@ onBeforeUnmount(() => group.destroy());
       ["allLabel", "string", '"Select all"', 'Label for the "select all" box.'],
       ["defaultValue", "string[]", "[]", "Values that start checked."],
     ],
-    optionsNote:
+    markupNote:
       'Put `data-reply-parent` on the "select all" checkbox. It is optional: leave it out for a plain group.',
     a11y: [
       "Native checkboxes in a `fieldset` with a `legend`.",
@@ -804,6 +875,8 @@ const summary = ref('weekly');
   <label class="reply-radio-row"><input bind:group={summary} type="radio" class="reply-radio" name="summary" value="never"> Never</label>
 </fieldset>`,
     options: [],
+    markupNote:
+      "No options to pass. These are native radios, so use `name`, `value`, `checked` and `disabled`, and listen for `change`.",
     props: [
       ["legend", "ReactNode", "required", "Names the group."],
       [
@@ -922,7 +995,7 @@ onBeforeUnmount(() => control.destroy());
         "The value that starts chosen. Without it, the first one is.",
       ],
     ],
-    optionsNote:
+    markupNote:
       "To hide the legend but keep it for screen readers, add `reply-sr-only` to it.",
     a11y: [
       'Native radios in a `fieldset` with a `legend`, so screen readers say "2 of 3" and forms send the value.',
@@ -1103,8 +1176,10 @@ onBeforeUnmount(() => validated.destroy());
         "On `Field`: shown when a browser rule fails.",
       ],
     ],
+    markupNote:
+      "Put `data-reply-error` on an input to replace the browser's own message for it.",
     optionsNote:
-      "Put `data-reply-error` on an input to replace the browser's own message for it.\n\nA green tick shows only when it says something: after an error is fixed, or when one of your `validators` passes. A field that is just filled in gets none, and neither does a new value after the server refused one.\n\nA submit button with the loading button markup shows loading, success and failure by itself. It needs no `action`, and one it has is ignored. Any other submit button gets only the failure message. An `errors` entry that matches no field shows after the button.",
+      "A green tick shows only when it says something: after an error is fixed, or when one of your `validators` passes. A field that is just filled in gets none, and neither does a new value after the server refused one.\n\nA submit button with the loading button markup shows loading, success and failure by itself. It needs no `action`, and one it has is ignored. Any other submit button gets only the failure message. An `errors` entry that matches no field shows after the button.",
     a11y: [
       "Errors are linked with `aria-describedby` and `aria-invalid`.",
       "A failed submit moves focus to the first problem, which also reads its message.",
@@ -1209,8 +1284,8 @@ onBeforeUnmount(() => counter.destroy());
         "Also shows the length as a ring that fills.",
       ],
     ],
-    optionsNote:
-      'To always show the length, add a ring after the text, or pass `ring` in React:\n\n```html\n<svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">\n  <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/>\n</svg>\n```',
+    markupNote:
+      'To always show the length, add a ring after the text:\n\n```html\n<svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">\n  <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/>\n</svg>\n```',
     a11y: [
       "The limit is in the field's description, so it is read on focus.",
       "The count is announced only near the limit and after a pause, not on every key.",
@@ -1331,8 +1406,10 @@ onBeforeUnmount(() => field.destroy());
       ],
       ["reveal", "boolean", "true", "The Show button."],
     ],
+    markupNote:
+      "Each `data-reply-rule` is a regular expression that has to match somewhere in the password, so `[0-9]` means it contains a number. The list and the Show button are optional.\n\nIn a [validated form](../validated-form/README.md), keep the `reply-field` classes and the error row, or there is no place for the message.",
     optionsNote:
-      'Each `data-reply-rule` is a regular expression that has to match somewhere in the password, so `[0-9]` means it contains a number. The list and the Show button are optional.\n\nUnmet requirements make the input invalid for the browser, so they stop a plain form too. In a [validated form](../validated-form/README.md), keep the `reply-field` classes and the error row, and the form shows the message and moves focus. Put rules that need other data, such as "not your email address", in its `validators`.',
+      'Unmet requirements make the input invalid for the browser, so they stop a plain form too. In a [validated form](../validated-form/README.md), the form shows the message and moves focus. Put rules that need other data, such as "not your email address", in its `validators`.',
     a11y: [
       'The requirements are in the field\'s description, each with "met" or "not met" in words.',
       "After a pause in typing, the number of met requirements is announced. The password itself never is.",
@@ -1522,8 +1599,9 @@ onBeforeUnmount(() => files.destroy()); // stops what is still uploading
       ],
       ["disabled", "boolean", "false", "Turns the file input off."],
     ],
+    markupNote: "Put `accept` and `multiple` on the file input.",
     optionsNote:
-      "Put `accept` and `multiple` on the file input. Browsers use `accept` only in their file picker, so this also checks dropped files. Your server still has to check every file: these checks help people, they do not protect you.\n\nRemoving an uploaded file takes it out of the list and calls `onChange`. It does not delete it on your server.",
+      "Browsers use `accept` only in their file picker, so this also checks dropped files. Your server still has to check every file: these checks help people, they do not protect you.\n\nRemoving an uploaded file takes it out of the list and calls `onChange`. It does not delete it on your server.",
     a11y: [
       "A native file input covers the area, so click, tap, Enter and Space all open the file picker. Dropping is only a shortcut.",
       "Each file has a named progress bar and named buttons.",
@@ -1635,12 +1713,18 @@ const archive = () => toast.show({
 <button type="button" class="reply-button reply-button--quiet" onclick={invite}>Success</button>
 <button type="button" class="reply-button reply-button--quiet" onclick={fail}>Error</button>
 <button type="button" class="reply-button reply-button--quiet" onclick={archive}>With undo</button>`,
+    optionsIntro:
+      "In React, they are props of `<ToastProvider>`.",
+    notInReact: ["container"],
+    reactHook: "useToast",
+    reactNote:
+      "Put one `<ToastProvider>` near the root of the app. Any component inside it can call `useToast()`.",
     options: [
       [
         "container",
         "HTMLElement",
         "document.body",
-        "Where the stack is added. Not available in React.",
+        "Where the stack is added.",
       ],
       [
         "max",
@@ -1946,7 +2030,7 @@ watch(state, (value) => skeleton.set(value));
 </div>
 <button type="button" class="reply-button reply-button--quiet" onclick={load}>Load again</button>`,
     options: [
-      ["loading", "boolean", "true", "Whether to start with the placeholder."],
+      ["loading", "boolean", "true", "Whether to start with the placeholder. In React it is `false` by default, and changing it switches between the two."],
       [
         "state",
         "'loading' | 'ready' | 'empty' | 'error'",
@@ -2378,7 +2462,9 @@ onBeforeUnmount(() => connection.destroy());
       ["set(online)", "For when your requests know more than the browser."],
     ],
     optionsNote:
-      "Browsers only know whether there is a network, not whether your server answers. When requests keep failing on a working network, call `set(false)`, and `set(true)` once one works.",
+      "Browsers only know whether there is a network, not whether your server answers.",
+    markupNote:
+      "When requests keep failing on a working network, call `set(false)`, and `set(true)` once one works.",
     a11y: [
       "Both messages are announced politely. Focus never moves.",
       "It opens above the page content and pushes it down, so it covers nothing, and stays in view while people scroll.",
@@ -2954,7 +3040,7 @@ const ask = () => dialog.open();
     a11y: [
       "Uses `<dialog>` and `showModal()`: focus stays inside, the page behind is inert, and focus returns to where it was.",
       "`.reply-dialog__title` names the dialog, unless it has its own `aria-label` or `aria-labelledby`.",
-      "Focus starts on the first button or field, so put the safe choice first. In plain HTML, `autofocus` picks another.",
+      "Focus starts on the first button or field, so put the safe choice first. In HTML, `autofocus` picks another.",
       "Escape always closes it. A press only counts as outside when it starts and ends there.",
       "Toasts move inside while it is open. Escape on a toast dismisses only the toast.",
       "Reduced motion: fades only.",
@@ -3202,18 +3288,21 @@ onBeforeUnmount(() => list.destroy());
     </li>
   {/each}
 </ol>`,
+    optionsIntro:
+      "In React, pass them to `useReorderableList(onMove, { messages })`.",
+    notInReact: ["mutate"],
     options: [
       [
         "onMove",
         "(from, to) => void",
         "–",
-        "Runs after a move. Positions count from 0. Not for React, where the function you give the hook does this.",
+        "Runs after a move. Positions count from 0.",
       ],
       [
         "mutate",
         "(from, to, item) => void or Promise",
         "moves the element",
-        "Changes the order on the page, for Vue and Svelte. Return a promise if that takes a moment.",
+        "Changes the order on the page. Vue and Svelte need it. Return a promise if that takes a moment.",
       ],
       [
         "messages",
@@ -3229,7 +3318,7 @@ onBeforeUnmount(() => list.destroy());
       ],
     ],
     reactNote:
-      "`useReorderableList(onMove, { messages })` returns `{ ref, move }`. `onMove` has to change the order in your state, and the items need stable keys.",
+      "`useReorderableList(onMove, { messages })` returns `{ ref, move }`. `onMove` has to change the order in your state, so there is no `mutate`. The items need stable keys.",
     optionsNote:
       "Keep the move buttons. Some people cannot drag, and [WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) asks for a way without it. The list has to be vertical, with one item per line.",
     a11y: [
@@ -3335,7 +3424,6 @@ function removeFile(file, row) {
   ))}
 </ul>`,
     jsxImport: "Button, useAnimatedList, useToast",
-    jsxNote: "`announce` comes from `small-replies`.",
     vue: `<script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { announce, createAnimatedList, createToaster } from 'small-replies';
@@ -3542,7 +3630,6 @@ async function loadMore() {
   <LoadingButton action={loadMore} resetAfter={0} messages={{ success: '', error: 'Couldn’t load more. Try again.' }}>Load more</LoadingButton>
 )}`,
     jsxImport: "LoadingButton, useAnimatedList",
-    jsxNote: "`announce` comes from `small-replies`.",
     vue: `<script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { announce, createAnimatedList, createLoadingButton } from 'small-replies';

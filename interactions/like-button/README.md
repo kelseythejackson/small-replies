@@ -3,7 +3,7 @@
 
 # Like button
 
-Gives a small reward for a positive action.
+Gives a small reward for a positive action. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#like-button-specimen).
 
 **When to use:** Likes, favorites and bookmarks. Undoing is deliberately quiet.
 
@@ -15,7 +15,7 @@ Gives a small reward for a positive action.
 | Burst | 500ms (`slower`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Fill | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -100,7 +100,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createLikeButton(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createLikeButton(element, options)`. In React, they are props of `<LikeButton>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -108,16 +110,20 @@ Pass these to `createLikeButton(element, options)`. The React version takes the 
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
 | `messages` | `{ error }` | `"Couldn’t save that. Try again."` | Shown and announced when saving fails. |
 
-In HTML, set the starting count with `data-reply-count`, including the person's own like.
+### HTML, Vue and Svelte
 
-`createLikeButton(element, options)` returns:
+Methods that `createLikeButton(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `set({ liked, count })` | Shows a change from elsewhere, such as newer data. It counts as saved and does not call `onChange`. Leave out what stays the same. `count` includes the person's own like. |
 | `destroy()` | Removes the listeners and anything it added. |
 
-React only:
+Set the starting count with `data-reply-count`, including the person's own like.
+
+### React
+
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

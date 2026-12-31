@@ -3,7 +3,7 @@
 
 # Connection status
 
-Explains why saving fails for as long as it does, then says when it works again.
+Explains why saving fails for as long as it does, then says when it works again. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#connection-status-specimen).
 
 **When to use:** Apps where people save, send or load while they work. One per page, first in the `body`.
 
@@ -15,7 +15,7 @@ Explains why saving fails for as long as it does, then says when it works again.
 | Wait before showing | 1000ms | – |
 | Back online stays | 2500ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -95,7 +95,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createConnectionStatus(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createConnectionStatus(element, options)`. In React, they are props of `<ConnectionStatus>`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -105,14 +107,18 @@ Pass these to `createConnectionStatus(element, options)`. The React version take
 | `onChange` | `(online) => void` | – | Runs at once on every change, also when nothing shows. Use it to pause and resume your requests. |
 | `messages` | `{ offline, online }` | `"You’re offline", "You’re back online"` | Say what happens to unsaved work, if you know it: "You’re offline. Changes are kept on this device." |
 
-Browsers only know whether there is a network, not whether your server answers. When requests keep failing on a working network, call `set(false)`, and `set(true)` once one works.
+Browsers only know whether there is a network, not whether your server answers.
 
-`createConnectionStatus(element, options)` returns:
+### HTML, Vue and Svelte
+
+Methods that `createConnectionStatus(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
 | `set(online)` | For when your requests know more than the browser. |
 | `destroy()` | Removes the listeners and anything it added. |
+
+When requests keep failing on a working network, call `set(false)`, and `set(true)` once one works.
 
 ## Accessibility
 

@@ -3,7 +3,7 @@
 
 # Character counter
 
-Stays quiet until people are close to the limit, then shows how much room is left.
+Stays quiet until people are close to the limit, then shows how much room is left. [Try it in the demo](https://kelseythejackson.github.io/small-replies/demo/#character-counter-specimen).
 
 **When to use:** Bios, messages, and anything with a real limit.
 
@@ -14,7 +14,7 @@ Stays quiet until people are close to the limit, then shows how much room is lef
 | Ring, if you add it | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Announce after pause | 1000ms | – |
 
-## HTML and JavaScript
+## HTML
 
 ```html
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
@@ -98,7 +98,9 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 ## Options
 
-Pass these to `createCharacterCounter(element, options)`. The React version takes the same names as props.
+### All frameworks
+
+Options of `createCharacterCounter(element, options)`. In React, they are props of `<CharacterCounter>`.
 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
@@ -106,7 +108,16 @@ Pass these to `createCharacterCounter(element, options)`. The React version take
 | `warnAt` | `number` | a tenth of `max`, at least 5 | How many characters are left when the count and the announcements start. | – |
 | `messages` | `{ limit, left, over, spokenLeft, spokenOver }` | `"Up to 60 characters", "12 left", "3 over", "12 characters left", "3 characters over"` | Functions that take the number and return the text. `limit` describes the field, `left` and `over` are shown, and the spoken ones are announced. | – |
 
-To always show the length, add a ring after the text, or pass `ring` in React:
+### HTML, Vue and Svelte
+
+Methods that `createCharacterCounter(element, options)` returns:
+
+| Method | What it does |
+| --- | --- |
+| `update()` | Recounts after you change the text from code. |
+| `destroy()` | Removes the listeners and anything it added. |
+
+To always show the length, add a ring after the text:
 
 ```html
 <svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">
@@ -114,14 +125,9 @@ To always show the length, add a ring after the text, or pass `ring` in React:
 </svg>
 ```
 
-`createCharacterCounter(element, options)` returns:
+### React
 
-| Method | What it does |
-| --- | --- |
-| `update()` | Recounts after you change the text from code. |
-| `destroy()` | Removes the listeners and anything it added. |
-
-React only:
+More props:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All 29 micro-interactions, with code</title>
-  <meta name="description" content="Try each interaction, see its timing, and copy the code for plain HTML, React, Vue or Svelte.">
+  <meta name="description" content="Try each interaction, see its timing, and copy the code for HTML, React, Vue or Svelte.">
   <script>
     // Before first paint, so a saved choice never flashes the other colors.
     try { const theme = localStorage.getItem('reply-theme'); if (theme) document.documentElement.dataset.theme = theme; } catch {}
@@ -12,10 +12,9 @@
   <link rel="icon" href="../landing/share/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="../landing/share/favicon.svg" sizes="any" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../landing/share/apple-touch-icon.png">
-  <!-- Most sites need full addresses for the images: put your domain in front of each one when you publish. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="All 29 micro-interactions, with code">
-  <meta property="og:description" content="Try each interaction, see its timing, and copy the code for plain HTML, React, Vue or Svelte.">
+  <meta property="og:description" content="Try each interaction, see its timing, and copy the code for HTML, React, Vue or Svelte.">
   <meta property="og:image" content="https://kelseythejackson.github.io/small-replies/landing/share/share.gif">
   <meta property="og:image:type" content="image/gif">
   <meta property="og:image:width" content="1200">
@@ -30,7 +29,7 @@
   <!-- Raise ?v= when these files change, so browsers do not mix old and new copies. -->
   <link rel="stylesheet" href="../index.css">
   <link rel="stylesheet" href="../landing/theme.css?v=4">
-  <link rel="stylesheet" href="demo.css?v=5">
+  <link rel="stylesheet" href="demo.css?v=17">
 </head>
 <body>
   <a class="skip" href="#main">Skip to interactions</a>
@@ -55,23 +54,31 @@
     </button>
     <a class="reply-button nav__cta" href="../#install">Get the code</a>
   </header>
-  <div class="top wrap">
-    <div>
-      <h1>Try all 29. <br>Take the ones you like.</h1>
-      <p class="lead">Each one runs the exact native code you can copy below it, with React, Vue and Svelte versions beside it.</p>
+  <main id="main" class="wrap demo" data-view="list">
+    <div class="list">
+      <h1>Try all 29. Take the ones you like.</h1>
+      <div class="finder">
+        <form class="find" id="find" role="search">
+          <label class="find__label" for="query">Find an interaction</label>
+          <input class="reply-input find__input" id="query" type="search" placeholder="Name or situation" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <p class="find__try" id="try">Try <button type="button" class="text-button">waiting</button> <button type="button" class="text-button">an error</button> <button type="button" class="text-button">regret</button></p>
+          <div class="find__found" id="found" hidden><span id="count"></span> <button type="button" class="text-button" id="all">Show all 29</button></div>
+          <p class="reply-sr-only" id="status" role="status"></p>
+        </form>
+        <p class="find__none" id="none" hidden></p>
+        <nav class="names" id="names" aria-label="Interactions"></nav>
+      </div>
     </div>
-    <nav class="find" id="find" aria-label="All interactions"></nav>
-  </div>
-  <div class="bar">
-    <div class="bar__inner wrap">
-      <nav aria-label="Categories" id="nav"></nav>
-      <div class="bar__controls">
+    <div class="reading">
+      <div class="tools">
+        <a class="text-button tools__back" id="back" href="#">All 29 interactions</a>
         <label class="switch">Slow motion <input type="checkbox" role="switch" class="reply-toggle" id="slow"></label>
         <label class="switch">Reduce motion <input type="checkbox" role="switch" class="reply-toggle" id="reduce"></label>
       </div>
+      <div class="specimens" id="specimens"></div>
+      <nav class="steps" id="steps" aria-label="Previous and next"></nav>
     </div>
-  </div>
-  <main id="main" class="wrap"></main>
+  </main>
   <footer class="foot">
     <div class="wrap">
       <p class="statement">Found one you like? <strong>Its README lists the files to copy.</strong></p>
@@ -80,6 +87,6 @@
     </div>
     <svg id="heap" class="art" aria-hidden="true" focusable="false"></svg>
   </footer>
-  <script type="module" src="demo.js?v=6"></script>
+  <script type="module" src="demo.js?v=14"></script>
 </body>
 </html>

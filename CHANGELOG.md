@@ -2,11 +2,15 @@
 
 ## 0.6.0
 
+Released 2026-12-31. Nothing to change in your code.
+
 ### Added
 
 - Two bundled files for pages that load the library from a CDN: `dist/small-replies.min.css` and `dist/small-replies.min.js`. They hold everything except the React components, in 2 requests instead of 61. With npm, keep importing `small-replies` and `small-replies/styles.css`.
 
 ## 0.5.1
+
+Released 2026-12-31.
 
 ### Fixed
 
@@ -14,6 +18,8 @@
 - READMEs: the React, Vue and Svelte examples left out the import of the CSS.
 
 ## 0.5.0
+
+Released 2026-12-31.
 
 ### Check before you upgrade
 
@@ -24,7 +30,7 @@
 - **Character counter:** the count shows only near the limit. `warnAt` is now a tenth of `max`, at least 5, instead of always 20. To show the count all the time, set `warnAt` to the same number as `max`. In React, the ring needs the `ring` prop.
 - **Validated form:** the green tick shows only after an error is fixed or one of your `validators` passes, not on every filled field.
 - **Copy and loading button:** they no longer shake on an error. The color, icon and message stay.
-- **Imports:** only the documented paths of the package can be imported now. The rest, such as `shared/*.js` and the `.jsx` files, is internal. The [README](README.md#upgrading-from-04) lists what works.
+- **Imports:** only the documented paths of the package can be imported now. The rest, such as `shared/*.js` and the `.jsx` files, is internal. The [upgrade guide](UPGRADING.md#upgrading-from-04) lists what works.
 
 ### Added
 
@@ -57,9 +63,11 @@
 
 ## 0.4.0
 
+Released 2026-12-30.
+
 ### Check before you upgrade
 
-- **Names:** callbacks for a new state are all `onChange`, and texts are all in `messages`. Tabs and accordion report a value first, and the position after it. The [README](README.md#upgrading-from-03) lists every old and new name.
+- **Names:** callbacks for a new state are all `onChange`, and texts are all in `messages`. Tabs and accordion report a value first, and the position after it. The [upgrade guide](UPGRADING.md#upgrading-from-03) lists every old and new name.
 - **CSS:** the library is in the cascade layer `reply`, so any CSS of yours outside a layer wins over it, including resets and rules for plain elements. See [your own CSS](README.md#your-own-css).
 - **Tokens:** `--reply-move-fast`, `-base` and `-slow` are gone. Multiply a duration by `--reply-move` instead.
 - **Loading button:** as the submit button of a validated form, it no longer runs its own `action`, and the console shows a warning. The form's `onSubmit` drives it instead.
@@ -109,4 +117,4 @@
 
 ## 0.3.0
 
-- Renamed the library to Small Replies and its prefix from `mi-` to `reply-`. See the [README](README.md#upgrading-from-02).
+- Renamed the library to Small Replies and its prefix from `mi-` to `reply-`. See the [upgrade guide](UPGRADING.md#upgrading-from-02).
