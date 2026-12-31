@@ -64,14 +64,14 @@ Check these by hand for each interaction that changed:
 
 Minified and gzipped. CI checks the last three, and the CDN files `small-replies.min.css` (8 kB), `small-replies.min.js` (21 kB) and `small-replies-elements.min.js` (12.5 kB). The others are targets.
 
-| Bundle | At 0.6.0 | Budget |
+| Bundle | At 0.7.0 | Budget |
 | --- | --- | --- |
 | All plain JavaScript | 17.9 kB | 20 kB |
 | All React components, with the plain JavaScript they use | 22.0 kB | 24 kB |
 | All CSS | 7.3 kB | 8 kB |
 | Button alone (React) | 0.64 kB | 0.8 kB |
 | Toggle alone (React) | 2.3 kB | 3 kB |
-| `<reply-button>` alone, without Lit | – | 3.2 kB |
+| `<reply-button>` alone, without Lit | 2.9 kB | 3.2 kB |
 
 ## Trying a release first
 

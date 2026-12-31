@@ -33,12 +33,12 @@ Chrome 125, Safari 17.5 and Firefox 125, or newer. The limits are `light-dark()`
 To try it without installing anything, paste this into an HTML file. It loads the library from the jsDelivr CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.6.0/dist/small-replies.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.7.0/dist/small-replies.min.css">
 
 <button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft">Save</button>
 
 <script type="module">
-  import { init } from 'https://cdn.jsdelivr.net/npm/small-replies@0.6.0/dist/small-replies.min.js';
+  import { init } from 'https://cdn.jsdelivr.net/npm/small-replies@0.7.0/dist/small-replies.min.js';
   init();
 </script>
 ```

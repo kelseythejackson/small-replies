@@ -20,6 +20,8 @@ const listen = (el, type, act = () => {}) => {
   return events;
 };
 async function accessible(el) {
+  // A message that is still fading in has too little contrast, which a slow machine can catch.
+  el.shadowRoot.getAnimations().forEach((animation) => animation.finish());
   const { violations } = await axe.run(el);
   eq(violations.map(({ id }) => id).join(), '', 'accessibility problems');
 }
