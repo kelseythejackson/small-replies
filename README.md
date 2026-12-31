@@ -286,13 +286,24 @@ npm test
 `npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19, and opens the landing and demo pages. It opens them in Safari's engine too if you have it: `npx playwright-core install webkit`. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
 
 - `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
-- `npm publish` runs all checks first. Change the version and the changelog before it.
+- To release, change the version with `npm version [version] --no-git-tag-version`, update the changelog, and merge to `main`. Then push a tag such as `v0.5.0` from there. GitHub runs all checks and publishes to npm.
 - `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
 - Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
 
 ## Upgrading from 0.4
 
 - A dialog that contains fields no longer closes on a press outside it. Set `closeOnBackdrop: true` to bring that back.
+- Only these paths can be imported from the package. Anything else fails with an error that the path is not exported:
+
+| Path | What it is |
+| --- | --- |
+| `small-replies` | The plain JavaScript |
+| `small-replies/react` | The React components. Use this instead of the `.jsx` files. |
+| `small-replies/styles.css` | All the CSS. Use this instead of `small-replies/index.css`. |
+| `small-replies/tokens/tokens.css`, `small-replies/shared/base.css` | What every interaction needs, if you import the CSS one by one |
+| `small-replies/interactions/[name]/[name].js` and `.css` | One interaction |
+
+Files you copy into your source, or load by URL, are not affected.
 
 ## Upgrading from 0.3
 
