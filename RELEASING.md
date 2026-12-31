@@ -84,6 +84,7 @@ To let others try it, release a version such as `0.6.0-beta.1` in the usual way:
 - [ ] CI is green, or only `screenshots` is red and you meant every change in it
 - [ ] Changed interactions tried with the keyboard, reduced motion and a real phone
 - [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
+- [ ] CDN links in `README.md` and `index.html` changed to the new version. `git grep small-replies@` finds them. Leave them as they are for a beta.
 - [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `main`
 - [ ] Tag, such as `v0.6.0`, pushed from `main`
 - [ ] A clean install from npm works
