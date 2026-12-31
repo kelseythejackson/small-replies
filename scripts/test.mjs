@@ -1,10 +1,11 @@
-// Runs the test page in Chrome, for both React versions at once, and opens the landing and demo pages. Set CHROME to use another Chromium browser.
+// Runs the test pages in Chrome, WebKit and Firefox, and opens the landing and demo pages. React 18 runs in Chrome only.
+// Set CHROME to use another Chromium browser.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, webkit } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
@@ -25,42 +26,28 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 
 let failures = 0;
 const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
-async function run(react) {
-  // A browser each, so neither page is in the background and slowed down.
-  const browser = await chromium.launch(chrome);
+
+/** Opens one test page and reports what failed. A browser each, so no page is in the background and slowed down. */
+async function run(name, engine, options, path, { context, react } = {}) {
+  const browser = await engine.launch(options);
   try {
-    const page = await browser.newPage();
-    page.on('pageerror', (error) => { failures += 1; console.error(`Page error, React ${react}: ${error.message}`); });
-    await page.goto(`http://127.0.0.1:${server.address().port}/test/?react=${react}`);
+    const page = await browser.newPage(context);
+    page.on('pageerror', (error) => { failures += 1; console.error(`Page error, ${name}: ${error.message}`); });
+    await page.goto(`http://127.0.0.1:${server.address().port}/test/${path}`);
     await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
     const { results, version } = await page.evaluate(() => ({ results: window.results, version: window.reactVersion }));
-    if (!version?.startsWith(`${react}.`)) { failures += 1; console.error(`Expected React ${react}, got ${version}`); }
+    if (react && !version?.startsWith(`${react}.`)) { failures += 1; console.error(`${name}: expected React ${react}, got ${version}`); }
     const failed = results.filter((result) => !result.pass);
-    failed.forEach(({ name, error }) => console.error(`FAIL, React ${react}: ${name}: ${error}`));
+    failed.forEach((result) => console.error(`FAIL, ${name}: ${result.name}: ${result.error}`));
     failures += failed.length;
-    console.log(`React ${version}: ${results.length - failed.length} of ${results.length} passed`);
+    console.log(`${name}: ${results.length - failed.length} of ${results.length} passed`);
   } finally {
     await browser.close();
   }
 }
-
-/** Each interaction, with the system asking for less motion. */
-async function runReducedMotion() {
-  const browser = await chromium.launch(chrome);
-  try {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
-    page.on('pageerror', (error) => { failures += 1; console.error(`Page error, reduced motion: ${error.message}`); });
-    await page.goto(`http://127.0.0.1:${server.address().port}/test/reduced-motion.html`);
-    await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
-    const results = await page.evaluate(() => window.results);
-    const failed = results.filter((result) => !result.pass);
-    failed.forEach(({ name, error }) => console.error(`FAIL, reduced motion: ${name}: ${error}`));
-    failures += failed.length;
-    console.log(`Reduced motion: ${results.length - failed.length} of ${results.length} passed`);
-  } finally {
-    await browser.close();
-  }
-}
+const runReact = (name, engine, options, react) => run(`${name}, React ${react}`, engine, options, `?react=${react}`, { react });
+/** Every interaction, with the system asking for less motion. */
+const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
 
 /**
  * The landing and demo pages read tokens from the CSS, and Safari runs scripts before the CSS is
@@ -105,15 +92,38 @@ async function openPages(name, engine, options, late) {
   }
 }
 
-try {
-  await Promise.all([
-    ...['19', '18'].map(run),
-    runReducedMotion(),
+const suites = {
+  chrome: () => [
+    runReact('Chrome', chromium, chrome, '19'),
+    runReact('Chrome', chromium, chrome, '18'),
+    runReducedMotion('Chrome', chromium, chrome),
     openPages('Chrome', chromium, chrome, false),
     openPages('Chrome, late styles', chromium, chrome, true),
-    // Safari's engine, if you have it: npx playwright-core install webkit
-    existsSync(webkit.executablePath()) && openPages('WebKit, late styles', webkit, {}, true),
-  ]);
+  ],
+  // Safari's engine
+  webkit: () => [
+    runReact('WebKit', webkit, {}, '19'),
+    runReducedMotion('WebKit', webkit, {}),
+    openPages('WebKit, late styles', webkit, {}, true),
+  ],
+  firefox: () => [
+    runReact('Firefox', firefox, {}, '19'),
+    runReducedMotion('Firefox', firefox, {}),
+    openPages('Firefox', firefox, {}, false),
+  ],
+};
+// BROWSER=webkit runs only that one, and fails without it. Otherwise: Chrome, and the others if you have them.
+const only = process.env.BROWSER;
+if (only && !suites[only]) throw new Error(`BROWSER is ${only}, but has to be ${Object.keys(suites).join(', ')}`);
+const names = only ? [only] : Object.keys(suites).filter((name) => {
+  const engine = { webkit, firefox }[name];
+  if (!engine || existsSync(engine.executablePath())) return true;
+  console.log(`Skipped ${name}. To add it: npx playwright-core install ${name}`);
+  return false;
+});
+
+try {
+  await Promise.all(names.flatMap((name) => suites[name]()));
 } finally {
   server.close();
 }

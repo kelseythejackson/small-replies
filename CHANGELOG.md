@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Character counter: in Firefox, the ring always looked full. It now fills as people type, as in other browsers.
+
 ## 0.5.0
 
 ### Check before you upgrade
