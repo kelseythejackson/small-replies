@@ -1,15 +1,17 @@
-import { LitElement, css, html, unsafeCSS } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { css, html, unsafeCSS } from 'lit';
+import { property } from 'lit/decorators.js';
 import type { ErrorMessages, LikeButtonInstance } from 'small-replies';
 import { createLikeButton } from 'small-replies/interactions/like-button/like-button.js';
 import baseCss from '../shared/base.css';
 import likeCss from '../interactions/like-button/like-button.css';
+import { ButtonElement } from './button-element.js';
 import { define } from './define.js';
 import { Enhancer } from './enhancer.js';
+import { askForWork, reportError, type WorkDetail } from './events.js';
 
-/** Pass your save to `waitUntil` while the event is handled. If it rejects, the like rolls back. */
-export type ReplyLikeChangeEvent = CustomEvent<{ liked: boolean; waitUntil(work: Promise<unknown>): void }>;
-export type ReplyErrorEvent = CustomEvent<{ error: unknown }>;
+/** Pass your save to `waitUntil`. If it rejects, the like rolls back. */
+export type ReplyLikeChangeEvent = CustomEvent<WorkDetail & { liked: boolean }>;
+export type { ReplyErrorEvent } from './events.js';
 
 /**
  * @slot - The label. "Like" by default. It stays the same when liked.
@@ -17,7 +19,7 @@ export type ReplyErrorEvent = CustomEvent<{ error: unknown }>;
  * @fires reply-change - The person liked or unliked it
  * @fires reply-error - Saving failed. Cancel it to keep the error out of the console.
  */
-export class ReplyLikeButton extends LitElement {
+export class ReplyLikeButton extends ButtonElement {
   static override styles = [
     unsafeCSS(baseCss),
     unsafeCSS(likeCss),
@@ -29,26 +31,14 @@ export class ReplyLikeButton extends LitElement {
 
   /** Includes the person's own like. */
   @property({ type: Number }) count = 0;
-  /** Read when the element is set up, not afterwards. */
   @property({ attribute: false }) messages?: ErrorMessages;
 
-  @query('button') private button!: HTMLButtonElement | null;
   private initial = false;
   private enhancer = new Enhancer<LikeButtonInstance>(this, () => createLikeButton(this.button!, {
     messages: this.messages,
-    onChange: (liked) => {
-      const work: Promise<unknown>[] = [];
-      this.dispatchEvent(new CustomEvent('reply-change', {
-        detail: { liked, waitUntil: (promise: Promise<unknown>) => { work.push(promise); } },
-        bubbles: true, composed: true,
-      }));
-      return Promise.all(work);
-    },
-    onError: (error) => {
-      const event = new CustomEvent('reply-error', { detail: { error }, bubbles: true, composed: true, cancelable: true });
-      if (this.dispatchEvent(event)) console.error(error);
-    },
-  }));
+    onChange: (liked) => askForWork(this, 'reply-change', { liked }),
+    onError: (error) => reportError(this, error),
+  }), () => [this.messages]);
 
   /** Not stored here: the enhancer can roll it back, so the button is the one to ask. */
   @property({ type: Boolean })

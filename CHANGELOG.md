@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+Nothing to change in your code.
+
+### Added
+
+- **Web components:** `<reply-loading-button>`, `<reply-copy-button>`, `<reply-progress-bar>`, `<reply-notification-badge>` and `<reply-animated-number>`. They use the same JavaScript, styles, announcements and reduced motion as the interactions they are named after. The [README](README.md#web-components) lists their attributes and events.
+
+### Fixed
+
+- `<reply-like-button>`: `focus()` and `click()` did nothing. They now reach the native button inside.
+- `<reply-like-button>`: `messages` had no effect when set after the element was on the page. It now applies right away.
+
 ## 0.7.0
 
 Released 2026-12-31. Nothing to change in your code.

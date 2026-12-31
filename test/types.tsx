@@ -112,3 +112,14 @@ replyButton.addEventListener('reply-press', (event) => event.detail.input === 'k
 document.createElement('reply-like-button').addEventListener('reply-change', (event) => {
   (event as ReplyLikeChangeEvent).detail.waitUntil(fetch('/like'));
 });
+const publish = document.createElement('reply-loading-button');
+publish.messages = { success: 'Published' };
+publish.addEventListener('reply-action', (event) => event.detail.waitUntil(fetch('/publish')));
+publish.addEventListener('reply-error', (event) => console.log(event.detail.error));
+void publish.track(fetch('/publish'));
+void document.createElement('reply-copy-button').copy();
+document.createElement('reply-progress-bar').value = null;
+document.createElement('reply-notification-badge').messages = { label: (count) => `${count} new` };
+document.createElement('reply-animated-number').format = (value) => `€${value}`;
+// @ts-expect-error: a text that does not exist
+publish.messages = { oops: 'x' };

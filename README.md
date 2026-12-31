@@ -118,7 +118,7 @@ Install or copy it the same way as for Vue. There are no Svelte components: you 
 
 ### Web components
 
-The button and the like button also come as web components, built with [Lit](https://lit.dev). They work in plain HTML and in any framework. In React, use `small-replies/react` instead.
+Seven interactions also come as web components, built with [Lit](https://lit.dev). They work in plain HTML and in any framework. In React, use `small-replies/react` instead.
 
 ```bash
 npm install small-replies lit
@@ -126,26 +126,38 @@ npm install small-replies lit
 
 ```js
 import 'small-replies/styles.css'; // once per app
-import 'small-replies/elements/button.js';
+import 'small-replies/elements/loading-button.js';
 import 'small-replies/elements/like-button.js';
 
+document.querySelector('reply-loading-button').addEventListener('reply-action', (event) => {
+  event.detail.waitUntil(publish()); // your promise. If it rejects, the error state shows.
+});
 document.querySelector('reply-like-button').addEventListener('reply-change', (event) => {
   event.detail.waitUntil(saveLike(event.detail.liked)); // rolls back if it rejects
 });
 ```
 
 ```html
-<reply-button ripple>Save</reply-button>
+<reply-loading-button>Publish post</reply-loading-button>
 <reply-like-button count="5"></reply-like-button>
 ```
 
-| Element | Attributes | Events |
+Import one file per element, or all of them from `small-replies/elements`.
+
+| Element | Attributes | Events and methods |
 | --- | --- | --- |
 | `<reply-button>` | `quiet`, `danger`, `disabled`, `ripple`, `type` (`button`, `submit` or `reset`), `label` to name a button with only an icon | `reply-press`. Cancel it to stop a submit or reset. |
-| `<reply-like-button>` | `count`, `liked`. The `messages` property holds the texts; set it before the element is on the page. | `reply-change`, and `reply-error` when saving fails. Cancel that one to keep the error out of the console. |
+| `<reply-loading-button>` | `quiet`, `danger`, `disabled`, `delay`, `min-duration`, `reset-after` | `reply-action`, `reply-error`, `track(promise)` |
+| `<reply-copy-button>` | `text`, or `from` with a selector for the element whose text to copy; `reset-after`. Put another text for "Copied" in `<span slot="copied">`. | `copy()` |
+| `<reply-like-button>` | `count`, `liked` | `reply-change`, `reply-error` |
+| `<reply-progress-bar>` | `label` (required), `value` from 0 to 100. Without `value` the length is unknown. | – |
+| `<reply-notification-badge>` | `count`, `max`. Put it inside a button or link. | – |
+| `<reply-animated-number>` | `value` | – |
 
-- **Styles:** the [tokens](#tokens) apply. Your classes do not reach inside, so use `reply-button::part(button)`. `--reply-ripple-color` sets the color of the ripple. With reduced motion there is no ripple.
-- **Forms:** `<reply-button type="submit">` checks and submits its form, but does not send a name and value. Pressing Enter in a form with several fields needs a native `<button class="reply-button">`.
+- **Properties:** `messages` and `format` take what they take elsewhere, but only from JavaScript: `element.messages = { success: 'Published' }`.
+- **Errors:** `reply-error` also logs to the console. Cancel it to prevent that.
+- **Styles:** the [tokens](#tokens) apply. Your classes do not reach inside, so use a part: `reply-button::part(button)`. The parts are `button`, `bar`, `badge` and `number`. `--reply-ripple-color` sets the color of the ripple. With reduced motion there is no ripple.
+- **Forms:** `<reply-button type="submit">` checks and submits its form, but does not send a name and value. Pressing Enter in a form with several fields needs a native `<button class="reply-button">`. A loading button that submits a form needs the [native markup](interactions/loading-button/README.md) too.
 - **Vue:** set `compilerOptions.isCustomElement` to `(tag) => tag.startsWith('reply-')`.
 - **Without a bundler:** load `dist/small-replies-elements.min.js`, which includes Lit, and `index.css`.
 

@@ -22,7 +22,10 @@ for (const [name, limit] of Object.entries(limits)) {
 }
 
 // Web components, without Lit. Importing one has to register it, and leave the others out.
-const elements = { button: 3200 };
+const elements = {
+  'animated-number': 2800, button: 3200, 'copy-button': 4300, 'like-button': 4200,
+  'loading-button': 4900, 'notification-badge': 3100, 'progress-bar': 3000,
+};
 
 for (const [name, limit] of Object.entries(elements)) {
   const { outputFiles } = await build({
@@ -38,7 +41,7 @@ for (const [name, limit] of Object.entries(elements)) {
 }
 
 // Everything in one file. These grow with each interaction, so raise a limit when you add one.
-const bundled = { 'small-replies.min.css': 8000, 'small-replies.min.js': 21000, 'small-replies-elements.min.js': 12500 };
+const bundled = { 'small-replies.min.css': 8000, 'small-replies.min.js': 21000, 'small-replies-elements.min.js': 16500 };
 
 for (const [file, limit] of Object.entries(bundled)) {
   const size = gzipSync(await readFile(new URL(`../dist/${file}`, import.meta.url))).length;
