@@ -23,31 +23,24 @@ To try a change you made to the library in an app, run `npm pack` in this folder
 Serve this folder from your site, then:
 
 ```html
-<link rel="stylesheet" href="/small-replies/index.css" />
+<link rel="stylesheet" href="/small-replies/index.css">
 
-<button
-  type="button"
-  class="reply-button"
-  data-reply="tooltip"
-  data-reply-text="Saves a draft"
->
-  Save
-</button>
+<button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft">Save</button>
 
 <script type="module">
-  import { init, createToaster } from "/small-replies/index.js";
+  import { init, createToaster } from '/small-replies/index.js';
 
-  init(); // sets up every data-reply element
-  const toast = createToaster(); // interactions with callbacks have a create function
-  toast.success("Saved");
+  init();                         // sets up every data-reply element
+  const toast = createToaster();  // interactions with callbacks have a create function
+  toast.success('Saved');
 </script>
 ```
 
 ### React
 
 ```jsx
-import "small-replies/styles.css";
-import { LikeButton, ToastProvider, useToast } from "small-replies/react";
+import 'small-replies/styles.css';
+import { LikeButton, ToastProvider, useToast } from 'small-replies/react';
 ```
 
 [Install the package](#install). The components arrive compiled, for React 18 and 19, so your bundler has no JSX to handle.
@@ -58,16 +51,14 @@ You can also copy the folder into your source and import `react/index.js`. Those
 
 ```vue
 <script setup>
-import "small-replies/styles.css"; // once per app
-import { onBeforeUnmount, onMounted, ref } from "vue";
-import { createToggle } from "small-replies";
+import 'small-replies/styles.css'; // once per app
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { createToggle } from 'small-replies';
 
 const input = ref(null);
 let toggle;
 onMounted(() => {
-  toggle = createToggle(input.value, {
-    onChange: (checked) => saveSetting(checked),
-  });
+  toggle = createToggle(input.value, { onChange: (checked) => saveSetting(checked) });
 });
 onBeforeUnmount(() => toggle.destroy());
 </script>
@@ -75,7 +66,7 @@ onBeforeUnmount(() => toggle.destroy());
 <template>
   <label class="reply-toggle-row">
     Email notifications
-    <input ref="input" type="checkbox" role="switch" class="reply-toggle" />
+    <input ref="input" type="checkbox" role="switch" class="reply-toggle">
   </label>
 </template>
 ```
@@ -112,65 +103,65 @@ Copy `tokens/`, `shared/` and the interaction's folder, and keep them in the sam
 
 Do something, and see that it happened.
 
-| Interaction                                             | Trigger                               | Main timing                                | JavaScript            |
-| ------------------------------------------------------- | ------------------------------------- | ------------------------------------------ | --------------------- |
-| [Button](interactions/button/README.md)                 | Hover, pointer down, Space            | Press: 100ms (`instant`), `out`            | CSS only              |
-| [Loading button](interactions/loading-button/README.md) | Click                                 | Label and icon swap: 150ms (`fast`), `out` | `createLoadingButton` |
-| [Copy button](interactions/copy-button/README.md)       | Click                                 | Label swap: 220ms (`base`), `out`          | `createCopyButton`    |
-| [Like button](interactions/like-button/README.md)       | Click, Enter, Space                   | Heart pop: 500ms (`slower`), `spring`      | `createLikeButton`    |
-| [Menu](interactions/menu/README.md)                     | Click, Enter, Space, Up or Down arrow | Open: 150ms (`fast`), `out`                | `createMenu`          |
+| Interaction | Trigger | Main timing | JavaScript |
+| --- | --- | --- | --- |
+| [Button](interactions/button/README.md) | Hover, pointer down, Space | Press: 100ms (`instant`), `out` | CSS only |
+| [Loading button](interactions/loading-button/README.md) | Click | Label and icon swap: 150ms (`fast`), `out` | `createLoadingButton` |
+| [Copy button](interactions/copy-button/README.md) | Click | Label swap: 220ms (`base`), `out` | `createCopyButton` |
+| [Like button](interactions/like-button/README.md) | Click, Enter, Space | Heart pop: 500ms (`slower`), `spring` | `createLikeButton` |
+| [Menu](interactions/menu/README.md) | Click, Enter, Space, Up or Down arrow | Open: 150ms (`fast`), `out` | `createMenu` |
 
 ### Inputs
 
 Enter or choose something, and correct it easily.
 
-| Interaction                                                   | Trigger                                                             | Main timing                                | JavaScript               |
-| ------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ | ------------------------ |
-| [Toggle](interactions/toggle/README.md)                       | Click, Space                                                        | Thumb: 220ms (`base`), `spring`            | `createToggle`           |
-| [Checkbox group](interactions/checkbox-group/README.md)       | Click, Space                                                        | Check draw: 220ms (`base`), `out`          | `createCheckboxGroup`    |
-| [Radio group](interactions/radio-group/README.md)             | Click, arrow keys                                                   | Dot in: 220ms (`base`), `spring`           | CSS only                 |
-| [Segmented control](interactions/segmented-control/README.md) | Click, arrow keys                                                   | Highlight slide: 220ms (`base`), `in-out`  | `createSegmentedControl` |
-| [Validated form](interactions/validated-form/README.md)       | Leaving a changed field; each keystroke once an error shows; submit | Message opens: 220ms (`base`), `out`       | `createValidatedForm`    |
-| [Character counter](interactions/character-counter/README.md) | Typing                                                              | Ring, if you add it: 150ms (`fast`), `out` | `createCharacterCounter` |
-| [Password field](interactions/password-field/README.md)       | Typing; click on Show; leaving the field with something missing     | Check: 220ms (`base`), `spring`            | `createPasswordField`    |
-| [File upload](interactions/file-upload/README.md)             | File dropped or chosen                                              | File appears: 220ms (`base`), `out`        | `createFileUpload`       |
+| Interaction | Trigger | Main timing | JavaScript |
+| --- | --- | --- | --- |
+| [Toggle](interactions/toggle/README.md) | Click, Space | Thumb: 220ms (`base`), `spring` | `createToggle` |
+| [Checkbox group](interactions/checkbox-group/README.md) | Click, Space | Check draw: 220ms (`base`), `out` | `createCheckboxGroup` |
+| [Radio group](interactions/radio-group/README.md) | Click, arrow keys | Dot in: 220ms (`base`), `spring` | CSS only |
+| [Segmented control](interactions/segmented-control/README.md) | Click, arrow keys | Highlight slide: 220ms (`base`), `in-out` | `createSegmentedControl` |
+| [Validated form](interactions/validated-form/README.md) | Leaving a changed field; each keystroke once an error shows; submit | Message opens: 220ms (`base`), `out` | `createValidatedForm` |
+| [Character counter](interactions/character-counter/README.md) | Typing | Ring, if you add it: 150ms (`fast`), `out` | `createCharacterCounter` |
+| [Password field](interactions/password-field/README.md) | Typing; click on Show; leaving the field with something missing | Check: 220ms (`base`), `spring` | `createPasswordField` |
+| [File upload](interactions/file-upload/README.md) | File dropped or chosen | File appears: 220ms (`base`), `out` | `createFileUpload` |
 
 ### Status
 
 Know what the app is doing, and how it went.
 
-| Interaction                                                     | Trigger                                   | Main timing                            | JavaScript                |
-| --------------------------------------------------------------- | ----------------------------------------- | -------------------------------------- | ------------------------- |
-| [Toast](interactions/toast/README.md)                           | An action completes or fails              | Enter: 220ms (`base`), `out`           | `createToaster`           |
-| [Progress bar](interactions/progress-bar/README.md)             | Progress events                           | Fill: 280ms (`slow`), `out`            | `createProgressBar`       |
-| [Skeleton](interactions/skeleton/README.md)                     | Data request starts and ends              | Content fade in: 220ms (`base`), `out` | `createSkeleton`          |
-| [Pull to refresh](interactions/pull-to-refresh/README.md)       | Pull the list down past 64px from its top | Settle: 280ms (`slow`), `out`          | `createPullToRefresh`     |
-| [Autosave status](interactions/autosave-status/README.md)       | A pause in typing                         | Check draw: 220ms (`base`), `out`      | `createAutosaveStatus`    |
-| [Connection status](interactions/connection-status/README.md)   | Connection lost or back                   | Open and close: 280ms (`slow`), `out`  | `createConnectionStatus`  |
-| [Notification badge](interactions/notification-badge/README.md) | Count goes up                             | Pop: 220ms (`base`), `spring`          | `createNotificationBadge` |
+| Interaction | Trigger | Main timing | JavaScript |
+| --- | --- | --- | --- |
+| [Toast](interactions/toast/README.md) | An action completes or fails | Enter: 220ms (`base`), `out` | `createToaster` |
+| [Progress bar](interactions/progress-bar/README.md) | Progress events | Fill: 280ms (`slow`), `out` | `createProgressBar` |
+| [Skeleton](interactions/skeleton/README.md) | Data request starts and ends | Content fade in: 220ms (`base`), `out` | `createSkeleton` |
+| [Pull to refresh](interactions/pull-to-refresh/README.md) | Pull the list down past 64px from its top | Settle: 280ms (`slow`), `out` | `createPullToRefresh` |
+| [Autosave status](interactions/autosave-status/README.md) | A pause in typing | Check draw: 220ms (`base`), `out` | `createAutosaveStatus` |
+| [Connection status](interactions/connection-status/README.md) | Connection lost or back | Open and close: 280ms (`slow`), `out` | `createConnectionStatus` |
+| [Notification badge](interactions/notification-badge/README.md) | Count goes up | Pop: 220ms (`base`), `spring` | `createNotificationBadge` |
 
 ### Reveal
 
 See more without leaving your place.
 
-| Interaction                                   | Trigger                                    | Main timing                               | JavaScript        |
-| --------------------------------------------- | ------------------------------------------ | ----------------------------------------- | ----------------- |
-| [Tabs](interactions/tabs/README.md)           | Click, arrow keys                          | Indicator slide: 220ms (`base`), `in-out` | `createTabs`      |
-| [Accordion](interactions/accordion/README.md) | Click, Enter, Space                        | Height: 280ms (`slow`), `in-out`          | `createAccordion` |
-| [Tooltip](interactions/tooltip/README.md)     | Hover for 400ms, or keyboard focus at once | Enter: 150ms (`fast`), `out`              | `createTooltip`   |
-| [Dialog](interactions/dialog/README.md)       | Click on the button that opens it          | Enter: 220ms (`base`), `out`              | `createDialog`    |
+| Interaction | Trigger | Main timing | JavaScript |
+| --- | --- | --- | --- |
+| [Tabs](interactions/tabs/README.md) | Click, arrow keys | Indicator slide: 220ms (`base`), `in-out` | `createTabs` |
+| [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 280ms (`slow`), `in-out` | `createAccordion` |
+| [Tooltip](interactions/tooltip/README.md) | Hover for 400ms, or keyboard focus at once | Enter: 150ms (`fast`), `out` | `createTooltip` |
+| [Dialog](interactions/dialog/README.md) | Click on the button that opens it | Enter: 220ms (`base`), `out` | `createDialog` |
 
 ### Content changes
 
 Notice what’s different, and where it went.
 
-| Interaction                                                 | Trigger                                 | Main timing                             | JavaScript              |
-| ----------------------------------------------------------- | --------------------------------------- | --------------------------------------- | ----------------------- |
-| [Animated list](interactions/animated-list/README.md)       | Item added, removed or reordered        | Enter: 220ms (`base`), `out`            | `createAnimatedList`    |
+| Interaction | Trigger | Main timing | JavaScript |
+| --- | --- | --- | --- |
+| [Animated list](interactions/animated-list/README.md) | Item added, removed or reordered | Enter: 220ms (`base`), `out` | `createAnimatedList` |
 | [Reorderable list](interactions/reorderable-list/README.md) | Drag the handle, or press a move button | Others make room: 220ms (`base`), `out` | `createReorderableList` |
-| [Undo](interactions/undo/README.md)                         | Item removed                            | Leave: 150ms (`fast`), `in`             | Recipe                  |
-| [Load more](interactions/load-more/README.md)               | Click                                   | New items: 220ms (`base`), `out`        | Recipe                  |
-| [Animated number](interactions/animated-number/README.md)   | Value update                            | Count: 280ms (`slow`), `out`            | `createAnimatedNumber`  |
+| [Undo](interactions/undo/README.md) | Item removed | Leave: 150ms (`fast`), `in` | Recipe |
+| [Load more](interactions/load-more/README.md) | Click | New items: 220ms (`base`), `out` | Recipe |
+| [Animated number](interactions/animated-number/README.md) | Value update | Count: 280ms (`slow`), `out` | `createAnimatedNumber` |
 
 <!-- list:end -->
 
@@ -178,21 +169,21 @@ Notice what’s different, and where it went.
 
 All timing, easing and color lives in [tokens/tokens.css](tokens/tokens.css). JavaScript reads the same variables, so one change updates everything.
 
-| Duration                   | Value | For                               |
-| -------------------------- | ----- | --------------------------------- |
-| `--reply-duration-instant` | 100ms | Press, hover                      |
-| `--reply-duration-fast`    | 150ms | Exits, fades, small color changes |
-| `--reply-duration-base`    | 220ms | Most enters and state changes     |
-| `--reply-duration-slow`    | 280ms | Size and position                 |
-| `--reply-duration-slower`  | 500ms | Rare celebrations                 |
-| `--reply-duration-loop`    | 800ms | One spinner turn                  |
+| Duration | Value | For |
+| --- | --- | --- |
+| `--reply-duration-instant` | 100ms | Press, hover |
+| `--reply-duration-fast` | 150ms | Exits, fades, small color changes |
+| `--reply-duration-base` | 220ms | Most enters and state changes |
+| `--reply-duration-slow` | 280ms | Size and position |
+| `--reply-duration-slower` | 500ms | Rare celebrations |
+| `--reply-duration-loop` | 800ms | One spinner turn |
 
-| Easing                | For                              |
-| --------------------- | -------------------------------- |
-| `--reply-ease-out`    | Entering                         |
-| `--reply-ease-in`     | Leaving                          |
+| Easing | For |
+| --- | --- |
+| `--reply-ease-out` | Entering |
+| `--reply-ease-in` | Leaving |
 | `--reply-ease-in-out` | Moving from one place to another |
-| `--reply-ease-spring` | Small playful overshoot          |
+| `--reply-ease-spring` | Small playful overshoot |
 
 ```css
 :root {
@@ -220,17 +211,15 @@ Colors use `light-dark()`. Set `color-scheme: light dark` on `:root` to follow t
 The whole library is in one cascade layer, `reply`. CSS outside a layer always wins over it, so one class is enough to change anything:
 
 ```css
-.reply-button {
-  border-radius: 6px;
-}
+.reply-button { border-radius: 6px; }
 ```
 
 This also goes for broad rules. A reset such as `button { padding: 0 }` or a rule for every `h2` now reaches the library too. Put those in a layer that comes first:
 
 ```css
 @layer reset, reply;
-@import "your-reset.css" layer(reset);
-@import "small-replies/styles.css";
+@import 'your-reset.css' layer(reset);
+@import 'small-replies/styles.css';
 ```
 
 With Tailwind 4, name the order before you import either, so that utilities win and the reset does not:
@@ -244,12 +233,12 @@ With Tailwind 4, name the order before you import either, so that utilities win 
 Every text the library shows or announces is in the `messages` option of its interaction. To set them for the whole app, call `configure` once, before you set anything up or render:
 
 ```js
-import { configure } from "small-replies";
+import { configure } from 'small-replies';
 
 configure({
   messages: {
-    toggle: { error: "Nicht gespeichert. Die Einstellung ist wie vorher." },
-    toast: { label: "Mitteilungen", dismiss: "Mitteilung schließen" },
+    toggle: { error: 'Nicht gespeichert. Die Einstellung ist wie vorher.' },
+    toast: { label: 'Mitteilungen', dismiss: 'Mitteilung schließen' },
     characterCounter: { left: (count) => `${count} übrig` },
   },
 });
@@ -306,13 +295,13 @@ npm test
 - A dialog that contains fields no longer closes on a press outside it. Set `closeOnBackdrop: true` to bring that back.
 - Only these paths can be imported from the package. Anything else fails with an error that the path is not exported:
 
-| Path                                                               | What it is                                                     |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `small-replies`                                                    | The plain JavaScript                                           |
-| `small-replies/react`                                              | The React components. Use this instead of the `.jsx` files.    |
-| `small-replies/styles.css`                                         | All the CSS. Use this instead of `small-replies/index.css`.    |
+| Path | What it is |
+| --- | --- |
+| `small-replies` | The plain JavaScript |
+| `small-replies/react` | The React components. Use this instead of the `.jsx` files. |
+| `small-replies/styles.css` | All the CSS. Use this instead of `small-replies/index.css`. |
 | `small-replies/tokens/tokens.css`, `small-replies/shared/base.css` | What every interaction needs, if you import the CSS one by one |
-| `small-replies/interactions/[name]/[name].js` and `.css`           | One interaction                                                |
+| `small-replies/interactions/[name]/[name].js` and `.css` | One interaction |
 
 Files you copy into your source, or load by URL, are not affected.
 
@@ -325,29 +314,29 @@ See the [changelog](CHANGELOG.md). Check these first:
 - The library is in a cascade layer, so your resets and element rules now win over it. See [your own CSS](#your-own-css).
 - Some options have new names. The old ones do nothing, and TypeScript reports them:
 
-| Interaction              | 0.3                             | 0.4                                                    |
-| ------------------------ | ------------------------------- | ------------------------------------------------------ |
-| Like button              | `onToggle`, `errorMessage`      | `onChange`, `messages.error`                           |
-| Toggle                   | `errorMessage`                  | `messages.error`                                       |
-| Copy button              | `copiedMessage`, `errorMessage` | `messages.copied`, `messages.error`                    |
-| Progress bar             | `completeMessage`               | `messages.complete`                                    |
-| Skeleton                 | `loadedMessage`                 | `messages.loaded`                                      |
-| Toaster, `ToastProvider` | `label`                         | `messages.label`                                       |
-| Accordion                | `onToggle(index, open)`         | `onChange(value, open, index)`                         |
-| Tabs                     | `onChange(index)`               | `onChange(value, index)`                               |
-| CSS                      | `var(--reply-move-base)`        | `calc(var(--reply-duration-base) * var(--reply-move))` |
+| Interaction | 0.3 | 0.4 |
+| --- | --- | --- |
+| Like button | `onToggle`, `errorMessage` | `onChange`, `messages.error` |
+| Toggle | `errorMessage` | `messages.error` |
+| Copy button | `copiedMessage`, `errorMessage` | `messages.copied`, `messages.error` |
+| Progress bar | `completeMessage` | `messages.complete` |
+| Skeleton | `loadedMessage` | `messages.loaded` |
+| Toaster, `ToastProvider` | `label` | `messages.label` |
+| Accordion | `onToggle(index, open)` | `onChange(value, open, index)` |
+| Tabs | `onChange(index)` | `onChange(value, index)` |
+| CSS | `var(--reply-move-base)` | `calc(var(--reply-duration-base) * var(--reply-move))` |
 
 ## Upgrading from 0.2
 
 Version 0.3 renamed the library to Small Replies and its prefix from `mi-` to `reply-`. The old names no longer work.
 
-| What                          | 0.2                                 | 0.3                                       |
-| ----------------------------- | ----------------------------------- | ----------------------------------------- |
-| Package                       | `micro-interactions`                | `small-replies`                           |
-| Classes                       | `mi-toggle`                         | `reply-toggle`                            |
-| HTML attributes               | `data-mi="tooltip"`, `data-mi-text` | `data-reply="tooltip"`, `data-reply-text` |
-| CSS variables                 | `--mi-duration-base`                | `--reply-duration-base`                   |
-| Attributes read in JavaScript | `dataset.miText`                    | `dataset.replyText`                       |
+| What | 0.2 | 0.3 |
+| --- | --- | --- |
+| Package | `micro-interactions` | `small-replies` |
+| Classes | `mi-toggle` | `reply-toggle` |
+| HTML attributes | `data-mi="tooltip"`, `data-mi-text` | `data-reply="tooltip"`, `data-reply-text` |
+| CSS variables | `--mi-duration-base` | `--reply-duration-base` |
+| Attributes read in JavaScript | `dataset.miText` | `dataset.replyText` |
 
 Only the prefix changed. JavaScript functions, options and React components keep their names.
 
@@ -357,19 +346,19 @@ Version 0.2 moved every folder and settled on one name per interaction. The old 
 
 Every folder moved from its category to `interactions/`, so `feedback/toast/toast.js` is now `interactions/toast/toast.js`. Names in the package's own `index.js`, `react` and `styles.css` entry points stay the same unless listed here.
 
-| Interaction       | Folder                                | CSS class                                                                       | JavaScript                              | `data-mi`                       |
-| ----------------- | ------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------- |
-| Button            | `button-press` → `button`             | –                                                                               | –                                       | –                               |
-| Toggle            | `toggle-switch` → `toggle`            | –                                                                               | –                                       | –                               |
-| Checkbox group    | `checkbox` → `checkbox-group`         | –                                                                               | –                                       | –                               |
-| Validated form    | `field-validation` → `validated-form` | –                                                                               | –                                       | `form` → `validated-form`       |
-| Animated number   | `number-change` → `animated-number`   | `mi-number` → `mi-animated-number`                                              | `createNumber` → `createAnimatedNumber` | –                               |
-| Copy button       | –                                     | `mi-copy` → `mi-copy-button`                                                    | –                                       | `copy` → `copy-button`          |
-| Like button       | –                                     | `mi-like` → `mi-like-button`                                                    | –                                       | –                               |
-| Character counter | –                                     | `mi-counter` → `mi-character-counter`                                           | –                                       | `counter` → `character-counter` |
-| Progress bar      | –                                     | `mi-progress` → `mi-progress-bar`, `mi-progress__bar` → `mi-progress-bar__fill` | `createProgress` → `createProgressBar`  | –                               |
-| Pull to refresh   | –                                     | `mi-ptr` → `mi-pull-to-refresh`                                                 | –                                       | –                               |
-| Animated list     | –                                     | `mi-list` → `mi-animated-list`                                                  | –                                       | –                               |
+| Interaction | Folder | CSS class | JavaScript | `data-mi` |
+| --- | --- | --- | --- | --- |
+| Button | `button-press` → `button` | – | – | – |
+| Toggle | `toggle-switch` → `toggle` | – | – | – |
+| Checkbox group | `checkbox` → `checkbox-group` | – | – | – |
+| Validated form | `field-validation` → `validated-form` | – | – | `form` → `validated-form` |
+| Animated number | `number-change` → `animated-number` | `mi-number` → `mi-animated-number` | `createNumber` → `createAnimatedNumber` | – |
+| Copy button | – | `mi-copy` → `mi-copy-button` | – | `copy` → `copy-button` |
+| Like button | – | `mi-like` → `mi-like-button` | – | – |
+| Character counter | – | `mi-counter` → `mi-character-counter` | – | `counter` → `character-counter` |
+| Progress bar | – | `mi-progress` → `mi-progress-bar`, `mi-progress__bar` → `mi-progress-bar__fill` | `createProgress` → `createProgressBar` | – |
+| Pull to refresh | – | `mi-ptr` → `mi-pull-to-refresh` | – | – |
+| Animated list | – | `mi-list` → `mi-animated-list` | – | – |
 
 - Parts of a class change with it: `mi-copy__icon` is now `mi-copy-button__icon`.
 - React component names did not change. If you import their files directly, `ButtonPress.jsx` is now `Button.jsx` and `Checkbox.jsx` is now `CheckboxGroup.jsx`.

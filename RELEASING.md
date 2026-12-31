@@ -127,7 +127,7 @@ Both commands need an npm login with 2FA. Keep the recovery codes somewhere safe
 
 In order of priority:
 
-- [ ] Protect `main`: require a pull request and passing tests, with zero required approvals
+- [x] Protect `main`: require a pull request and passing tests, with zero required approvals
 - [x] Make `publish.yml` reject tags that are not on `main`
 - [ ] Test reduced motion for every interaction. Today there is one general test.
 - [ ] Run the full test suite in WebKit and Firefox in CI

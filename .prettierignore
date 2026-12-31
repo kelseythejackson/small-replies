@@ -1,0 +1,2 @@
+# The interaction READMEs and the tables in README.md are generated from catalog.js. Run `npm run docs` instead.
+*.md
