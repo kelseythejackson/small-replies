@@ -38,6 +38,16 @@ export function touch(el, type, x, y) {
   return el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches }));
 }
 
+/** Scripts cannot trigger :active or :hover, so each rule with it gets a twin with a class, in its own layer. */
+export function standIn(state, name, list = styles()) {
+  for (let i = list.cssRules.length - 1; i >= 0; i--) {
+    const rule = list.cssRules[i];
+    if (rule.styleSheet) standIn(state, name, rule.styleSheet);
+    else if (rule.selectorText?.includes(state)) list.insertRule(rule.cssText.replaceAll(state, `.${name}`), i + 1);
+    else if (rule.cssRules?.length && !rule.selectorText) standIn(state, name, rule);
+  }
+}
+
 /** Shows the summary, and hands the results to scripts/test.mjs. */
 export function finish() {
   const failed = results.filter((r) => !r.pass);

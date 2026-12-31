@@ -293,6 +293,7 @@ npm test
 
 `npm test` checks the types against the code. Then it runs every test, plays every interaction with reduced motion, and opens the landing and demo pages, in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only, React 19 in all three. Browsers you do not have are skipped, except Chrome. To add them: `npx playwright-core install webkit firefox`. On a Mac, Chrome sometimes freezes as it starts, so its checks run in Playwright’s Chromium if you have it: `npx playwright-core install chromium`. To run one, use `BROWSER=webkit npm test`. Set `CHROME` to the path of another Chromium browser to use that instead, such as Chrome itself on a Mac. GitHub runs the same checks in all three on every pull request.
 
+- `npm run screenshots` draws the most changed interactions as they were on `main` and as they are now, and shows what looks different in `test/screenshots/index.html`. There are no stored images to update. The moments it compares are in [test/screenshots.js](test/screenshots.js).
 - `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
 - To release, change the version with `npm version [version] --no-git-tag-version`, update the changelog, and merge to `main`. Then push a tag such as `v0.5.0` from there. GitHub runs all checks and publishes to npm.
 - `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).

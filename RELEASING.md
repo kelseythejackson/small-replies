@@ -48,6 +48,8 @@ CI runs these on every pull request:
 - the size of Button and Toggle when imported alone
 - that the READMEs match [catalog.js](catalog.js)
 
+The `screenshots` check compares six interactions with `main`: button, loading button, menu, toast, skeleton and character counter, in light, dark and right to left. It turns red when one looks different, or moves differently, but does not block the merge. Download the pictures from the run page and open `index.html`. If you meant the change, merge and describe it in the changelog.
+
 Check these by hand for each interaction that changed:
 
 - keyboard only
@@ -79,12 +81,13 @@ To let others try it, release a version such as `0.6.0-beta.1` in the usual way:
 
 - [ ] The version level matches the table above
 - [ ] The changelog says what changed, how to migrate and any accessibility impact
-- [ ] CI is green
+- [ ] CI is green, or only `screenshots` is red and you meant every change in it
 - [ ] Changed interactions tried with the keyboard, reduced motion and a real phone
 - [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
 - [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `main`
 - [ ] Tag, such as `v0.6.0`, pushed from `main`
 - [ ] A clean install from npm works
+- [ ] [GitHub Release](https://github.com/kelseythejackson/small-replies/releases/new) published for the tag, with its changelog entry as the text. For a beta, tick "Set as a pre-release".
 
 ## Rolling back
 
@@ -132,4 +135,4 @@ In order of priority:
 - [x] Make `publish.yml` reject tags that are not on `main`
 - [x] Test reduced motion for every interaction
 - [x] Run the full test suite in WebKit and Firefox in CI
-- [ ] Add screenshot tests, starting with the interactions that change most
+- [x] Add screenshot tests, starting with the interactions that change most. Add others in [test/screenshots.js](test/screenshots.js) when you work on them.

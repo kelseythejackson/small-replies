@@ -5,7 +5,7 @@
 // your system, run `npm run build:test`, and open /test/reduced-motion.html in a visible window.
 import * as mi from '../index.js';
 import { catalog } from '../catalog.js';
-import { $, eq, finish, fixture, ok, sleep, soon, test, touch, use } from './harness.js';
+import { $, eq, finish, fixture, ok, sleep, soon, standIn, test, touch, use } from './harness.js';
 
 const root = document.documentElement;
 const frame = () => new Promise(requestAnimationFrame);
@@ -57,15 +57,7 @@ async function movements(play) {
   return [...moved];
 }
 
-// Scripts cannot trigger :active, so each of those rules gets a twin with a class, in its own layer.
-(function addPressedRules(list) {
-  for (let i = list.cssRules.length - 1; i >= 0; i--) {
-    const rule = list.cssRules[i];
-    if (rule.styleSheet) addPressedRules(rule.styleSheet);
-    else if (rule.selectorText?.includes(':active')) list.insertRule(rule.cssText.replaceAll(':active', '.test-pressed'), i + 1);
-    else if (rule.cssRules?.length && !rule.selectorText) addPressedRules(rule);
-  }
-}([...document.styleSheets].find((sheet) => sheet.href?.endsWith('/index.css'))));
+standIn(':active', 'test-pressed');
 // A press can also jump without an animation, so this compares its shape with how it was.
 const shape = (el) => [el, ...el.querySelectorAll('*')].flatMap((part) => [undefined, '::before', '::after'].map((pseudo) => {
   const style = getComputedStyle(part, pseudo);
