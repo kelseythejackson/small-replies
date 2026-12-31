@@ -44,13 +44,14 @@ Breaking changes also get an "Upgrading from" section in the [README](README.md)
 CI runs these on every pull request:
 
 - types, and all tests in Chrome with React 18 and 19
+- every interaction with reduced motion: nothing moves, and it still completes
 - the size of Button and Toggle when imported alone
 - that the READMEs match [catalog.js](catalog.js)
 
 Check these by hand for each interaction that changed:
 
 - keyboard only
-- reduced motion: no travel, scaling or loops, and it still completes
+- reduced motion: whether what is left still feels clear, which CI cannot judge
 - a real phone
 - Safari and Firefox, until CI covers them
 
@@ -129,6 +130,6 @@ In order of priority:
 
 - [x] Protect `main`: require a pull request and passing tests, with zero required approvals
 - [x] Make `publish.yml` reject tags that are not on `main`
-- [ ] Test reduced motion for every interaction. Today there is one general test.
+- [x] Test reduced motion for every interaction
 - [ ] Run the full test suite in WebKit and Firefox in CI
 - [ ] Add screenshot tests, starting with the interactions that change most

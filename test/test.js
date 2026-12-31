@@ -2,24 +2,10 @@
 // visible window, or /test/?react=18 for React 18.
 import * as mi from '../index.js';
 import { catalog } from '../catalog.js';
+import { $, eq, fail, finish, fixture, ok, sleep, test, use } from './harness.js';
 
-const fixture = document.querySelector('#fixture');
-const results = [];
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const $ = (selector, root = fixture) => root.querySelector(selector);
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 const live = () => [...document.querySelectorAll('[aria-live]')].map((el) => el.textContent).join('|');
-const ok = (value, message) => { if (!value) throw new Error(message); };
-const eq = (a, b, message) => ok(Object.is(a, b), `${message}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
-
-async function test(name, fn) {
-  fixture.replaceChildren();
-  try { await fn(); results.push({ name, pass: true }); }
-  catch (error) { results.push({ name, pass: false, error: error.message }); }
-  document.querySelector('#results').insertAdjacentHTML('beforeend',
-    `<li class="${results.at(-1).pass ? '' : 'fail'}">${results.at(-1).pass ? 'Pass' : 'FAIL'}: ${name}</li>`);
-}
-const use = (id) => { fixture.innerHTML = catalog.find((c) => c.id === id).html; };
 
 await test('loading button: success, keeps focus, ignores double click', async () => {
   use('loading-button');
@@ -903,11 +889,7 @@ try {
   window.reactVersion = version;
   await runReactTests({ test, eq, ok, sleep, root: document.querySelector('#react') });
 } catch (error) {
-  results.push({ name: 'React bundle', pass: false, error: `${error.message}. Run npm run build:test.` });
+  fail('React bundle', `${error.message}. Run npm run build:test.`);
 }
 
-const failed = results.filter((r) => !r.pass);
-document.querySelector('#summary').textContent = `${results.length - failed.length} of ${results.length} passed`;
-document.querySelector('#summary').insertAdjacentHTML('afterend', failed.map((f) => `<p class="fail"></p>`).join(''));
-document.querySelectorAll('p.fail').forEach((p, i) => { p.textContent = `${failed[i].name}: ${failed[i].error}`; });
-window.results = results;
+finish();
