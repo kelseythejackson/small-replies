@@ -1,13 +1,32 @@
+/** The opening tag of an element, to name it in a message. */
+const tagOf = (el) => el.cloneNode(false).outerHTML.replace(/<\/[^>]*>$/, '').slice(0, 200);
+
+/** For once(): the first of these parts that root does not contain. */
+export const lacks = (...selectors) => (root) => selectors.find((selector) => !root.querySelector(selector));
+
 /**
  * Wraps a create*() function so each element has at most one live instance.
  * Calling it again on the same element replaces the first instance, so the
  * newest options win and no listener is attached twice.
  * create.has(element) tells whether the element is already set up, and
  * create.get(element) returns its live instance.
+ *
+ * `missing(element)` returns the selector of a part the markup lacks, if any.
+ * create() then throws an error that names it; create.problem(element) only tells.
  */
-export function once(setup) {
+export function once(setup, missing = () => undefined) {
   const live = new WeakMap(); // element -> instance
+  function problem(element) {
+    const call = `${setup.name || 'create'}()`;
+    if (element?.nodeType !== Node.ELEMENT_NODE) {
+      return `${call} needs an element, but got ${typeof element === 'string' ? `the text "${element}"` : element}. Check the selector, and that the element is on the page by then.`;
+    }
+    const part = missing(element);
+    return part && `${call} found no ${part} in ${tagOf(element)}. Check the class names against the README.`;
+  }
   function create(element, options) {
+    const wrong = problem(element);
+    if (wrong) throw new Error(wrong);
     live.get(element)?.destroy();
     const made = setup(element, options);
     const instance = {
@@ -21,6 +40,7 @@ export function once(setup) {
     live.set(element, instance);
     return instance;
   }
+  create.problem = problem;
   create.has = (element) => live.has(element);
   create.get = (element) => live.get(element);
   return create;

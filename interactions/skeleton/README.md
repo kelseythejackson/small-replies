@@ -1,7 +1,7 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
 # Skeleton
 
-Holds the layout while content loads, so nothing jumps when it arrives.
+Holds the layout while content loads, and tells loading, empty and broken apart.
 
 **When to use:** Content whose shape you know. Loads faster than `delay` never show it.
 
@@ -30,8 +30,17 @@ Holds the layout while content loads, so nothing jumps when it arrives.
   <div class="reply-skeleton__content" hidden>
     <p>You closed 12 tasks this week. The last 3 are holding out for Friday.</p>
   </div>
+  <div class="reply-skeleton__empty" hidden>
+    <p>Nothing closed this week. Finished tasks show up here.</p>
+  </div>
+  <div class="reply-skeleton__error" hidden>
+    <p>Couldn’t load your week.</p>
+    <button type="button" class="reply-button reply-button--quiet" id="retry-profile">Try again</button>
+  </div>
 </div>
-<button type="button" class="reply-button reply-button--quiet" id="reload-profile">Load again</button>
+<button type="button" class="reply-button reply-button--quiet" id="load-ready">Load</button>
+<button type="button" class="reply-button reply-button--quiet" id="load-empty">Load nothing</button>
+<button type="button" class="reply-button reply-button--quiet" id="load-error">Fail</button>
 ```
 
 ```js
@@ -39,22 +48,35 @@ import { createSkeleton } from '/small-replies/interactions/skeleton/skeleton.js
 
 const skeleton = createSkeleton(document.querySelector('#profile'));
 
-function load() {
-  skeleton.setLoading(true);
-  setTimeout(() => skeleton.setLoading(false), 1800); // when your data arrives
+let timer;
+function load(result) { // 'ready', 'empty' or 'error'
+  skeleton.set('loading');
+  clearTimeout(timer);
+  timer = setTimeout(() => skeleton.set(result), 1800); // when your data arrives
 }
-document.querySelector('#reload-profile').addEventListener('click', load);
-load();
+document.querySelector('#load-ready').addEventListener('click', () => load('ready'));
+document.querySelector('#load-empty').addEventListener('click', () => load('empty'));
+document.querySelector('#load-error').addEventListener('click', () => load('error'));
+document.querySelector('#retry-profile').addEventListener('click', () => load('ready'));
+load('ready');
 ```
 
 ## React
 
 ```jsx
-import { Skeleton } from 'small-replies/react';
+import { Button, Skeleton } from 'small-replies/react';
 
-<Skeleton loading={isLoading} lines={3}>
+// 'loading', 'ready', 'empty' or 'error'
+<Skeleton
+  state={state} lines={3}
+  empty={<p>Nothing closed this week. Finished tasks show up here.</p>}
+  error={<><p>Couldn’t load your week.</p><Button quiet onClick={load}>Try again</Button></>}
+>
   <p>{summary}</p>
 </Skeleton>
+
+// When it can only load or be ready, this is enough:
+<Skeleton loading={isLoading}><p>{summary}</p></Skeleton>
 ```
 
 ## Vue
@@ -64,14 +86,18 @@ import { Skeleton } from 'small-replies/react';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createSkeleton } from 'small-replies';
 
-const loading = ref(true);
+const state = ref('loading');
 const summary = ref('');
-function load() {
-  loading.value = true;
-  setTimeout(() => { // when your data arrives
-    summary.value = 'You closed 12 tasks this week. The last 3 are holding out for Friday.';
-    loading.value = false;
-  }, 1800);
+// Your request. Throw if the response is not ok.
+const fetchSummary = async () => 'You closed 12 tasks this week. The last 3 are holding out for Friday.';
+async function load() {
+  state.value = 'loading';
+  try {
+    summary.value = await fetchSummary();
+    state.value = summary.value ? 'ready' : 'empty';
+  } catch {
+    state.value = 'error';
+  }
 }
 
 const root = ref(null);
@@ -81,7 +107,7 @@ onMounted(() => {
   load();
 });
 onBeforeUnmount(() => skeleton.destroy());
-watch(loading, (value) => skeleton.setLoading(value));
+watch(state, (value) => skeleton.set(value));
 </script>
 
 <template>
@@ -93,6 +119,13 @@ watch(loading, (value) => skeleton.setLoading(value));
     </div>
     <div class="reply-skeleton__content" hidden>
       <p>{{ summary }}</p>
+    </div>
+    <div class="reply-skeleton__empty" hidden>
+      <p>Nothing closed this week. Finished tasks show up here.</p>
+    </div>
+    <div class="reply-skeleton__error" hidden>
+      <p>Couldn’t load your week.</p>
+      <button type="button" class="reply-button reply-button--quiet" @click="load">Try again</button>
     </div>
   </div>
   <button type="button" class="reply-button reply-button--quiet" @click="load">Load again</button>
@@ -106,20 +139,24 @@ watch(loading, (value) => skeleton.setLoading(value));
   import { onMount } from 'svelte';
   import { createSkeleton } from 'small-replies';
 
-  let loading = $state(true);
+  let status = $state('loading');
   let summary = $state('');
-  function load() {
-    loading = true;
-    setTimeout(() => { // when your data arrives
-      summary = 'You closed 12 tasks this week. The last 3 are holding out for Friday.';
-      loading = false;
-    }, 1800);
+  // Your request. Throw if the response is not ok.
+  const fetchSummary = async () => 'You closed 12 tasks this week. The last 3 are holding out for Friday.';
+  async function load() {
+    status = 'loading';
+    try {
+      summary = await fetchSummary();
+      status = summary ? 'ready' : 'empty';
+    } catch {
+      status = 'error';
+    }
   }
   onMount(load);
 
   function skeleton(el) {
     const instance = createSkeleton(el);
-    $effect(() => instance.setLoading(loading));
+    $effect(() => { instance.set(status); });
     return instance.destroy;
   }
 </script>
@@ -132,6 +169,13 @@ watch(loading, (value) => skeleton.setLoading(value));
   </div>
   <div class="reply-skeleton__content" hidden>
     <p>{summary}</p>
+  </div>
+  <div class="reply-skeleton__empty" hidden>
+    <p>Nothing closed this week. Finished tasks show up here.</p>
+  </div>
+  <div class="reply-skeleton__error" hidden>
+    <p>Couldn’t load your week.</p>
+    <button type="button" class="reply-button reply-button--quiet" onclick={load}>Try again</button>
   </div>
 </div>
 <button type="button" class="reply-button reply-button--quiet" onclick={load}>Load again</button>
@@ -146,14 +190,18 @@ Pass these to `createSkeleton(element, options)`. The React version takes the sa
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `true` | Whether to start with the placeholder. |
-| `messages` | `{ loaded }` | `"Loaded"` | Announced when content appears. Set it to `''` to skip it. |
+| `state` | `'loading' \| 'ready' \| 'empty' \| 'error'` | – | Where to start, instead of `loading`. |
+| `messages` | `{ loaded, empty, error }` | `"Loaded"` | Announced when that state appears. Without `empty` and `error`, the words on the page are announced. Set one to `''` to skip it. |
 | `delay` | `number` | `200` | How long to wait before the shapes appear, in ms. Their space is held from the start. |
 | `minDuration` | `number` | `400` | Shortest time the shapes show once they have appeared, in ms, so they never flash. |
+
+The parts `empty` and `error` are optional. Say in `empty` how to get the first item, and give `error` a way to try again. An empty result is not an error, so it is never red.
 
 `createSkeleton(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
+| `set(state)` | Shows `loading`, `ready`, `empty` or `error`. The last two need their part in the markup. |
 | `setLoading(isLoading)` | Shows the placeholder (`true`) or the content (`false`). |
 | `destroy()` | Removes the listeners and anything it added. |
 
@@ -162,11 +210,15 @@ React only:
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `lines` | `number` | `3` | How many placeholder lines to draw. |
+| `empty` | `ReactNode` | – | Shown in the state `empty`. |
+| `error` | `ReactNode` | – | Shown in the state `error`. |
 
 ## Accessibility
 
 - The container has `aria-busy`; the placeholder shapes are hidden from screen readers.
 - Announces once when content is ready. Pass `messages: { loaded: '' }` when several load together.
+- An error is announced at once, and an empty result politely.
+- If the focused button goes away, as "Try again" does, focus moves to the container.
 - Reduced motion: the shapes stay still.
 
 ## Files

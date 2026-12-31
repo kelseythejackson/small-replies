@@ -11,7 +11,6 @@
   .reply-copy-button__done { opacity: 0; visibility: hidden; translate: 0 calc(8px * var(--reply-travel)); }
   .reply-copy-button[data-state='copied'] .reply-copy-button__done { opacity: 1; visibility: visible; translate: 0; }
   .reply-copy-button[data-state='copied'] .reply-copy-button__idle { opacity: 0; visibility: hidden; translate: 0 calc(-8px * var(--reply-travel)); }
-  .reply-copy-button[data-state='error'] { animation: reply-shake var(--reply-duration-slow) var(--reply-ease-in-out); }
 
   .reply-copy-button__icon {
     width: 16px;

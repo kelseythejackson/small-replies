@@ -5,11 +5,14 @@ import { setupNight } from '../landing/night.js';
 import { setupFavicon } from '../landing/favicon.js';
 import { setupReplies } from '../landing/replies.js';
 import { drawHeap, playable, shapes } from '../landing/bits.js';
+import { stylesReady } from '../landing/styles.js';
+
+await stylesReady();
 
 const root = document.documentElement;
 const styles = getComputedStyle(root);
 const token = (name) => styles.getPropertyValue(name).trim();
-const panels = new Set(['skeleton', 'tabs', 'accordion', 'pull-to-refresh', 'toggle', 'checkbox-group', 'validated-form', 'character-counter', 'progress-bar', 'animated-list', 'undo']);
+const panels = new Set(['skeleton', 'tabs', 'accordion', 'pull-to-refresh', 'toggle', 'checkbox-group', 'validated-form', 'character-counter', 'password-field', 'autosave-status', 'progress-bar', 'animated-list', 'undo', 'radio-group', 'segmented-control', 'file-upload', 'connection-status', 'reorderable-list', 'load-more']);
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 

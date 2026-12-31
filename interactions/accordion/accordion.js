@@ -1,5 +1,5 @@
 import { ensureId } from '../../shared/a11y.js';
-import { indexIn, once, ownParts, valueOf } from '../../shared/setup.js';
+import { indexIn, lacks, once, ownParts, valueOf } from '../../shared/setup.js';
 
 /**
  * Disclosure list. Add data-open="false" to panels in the HTML to avoid a
@@ -41,4 +41,7 @@ export const createAccordion = once(function createAccordion(root, { single = ro
     toggle,
     destroy() { ac.abort(); items.forEach(({ panel }) => { panel.inert = false; }); },
   };
+}, (root) => {
+  const check = lacks('.reply-accordion__trigger', '.reply-accordion__panel');
+  return ownParts(root, '.reply-accordion__item').map(check).find(Boolean);
 });

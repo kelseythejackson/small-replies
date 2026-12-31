@@ -90,7 +90,7 @@ Pass these to `createTooltip(element, options)`. The React version takes the sam
 | --- | --- | --- | --- | --- |
 | `text` | `string` | – | The explanation to show. | `data-reply-text` |
 | `placement` | `"top" or "bottom"` | `"top"` | Preferred side. It flips when there is no room. | `data-reply-placement` |
-| `delay` | `number` | `400` | How long to hover before it opens, in ms. Keyboard focus opens it at once. | – |
+| `delay` | `number` | `400` | How long to hover before it opens, in ms. It opens at once on keyboard focus, and right after another tooltip. | – |
 
 `createTooltip(element, options)` returns:
 

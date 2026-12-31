@@ -1,0 +1,45 @@
+@layer reply {
+  /* Put it first in the page. It opens above the content, so it covers nothing. */
+  .reply-connection-status {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--reply-z-toast);
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    background: var(--reply-color-text);
+    color: var(--reply-color-surface);
+    transition:
+      grid-template-rows calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-out),
+      background-color var(--reply-duration-base) var(--reply-ease-out),
+      visibility var(--reply-duration-slow);
+  }
+  .reply-connection-status[data-state='online'] { background: var(--reply-color-success); }
+  .reply-connection-status:is([data-state='offline'], [data-state='online']) { grid-template-rows: 1fr; visibility: visible; }
+  .reply-connection-status__text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  /* The height is on these, so the row can close all the way. */
+  .reply-connection-status__text::before,
+  .reply-connection-status__text::after { content: ''; height: 40px; }
+  .reply-connection-status__text::before {
+    width: 18px;
+    background: currentColor;
+    mask: var(--icon) center / 18px no-repeat;
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M9 14.25v.01M6.5 11.5a3.6 3.6 0 0 1 5 0M4 8.75a7.2 7.2 0 0 1 2.6-1.6m4.8 0A7.2 7.2 0 0 1 14 8.75M2.5 2.5l13 13'/%3E%3C/svg%3E");
+  }
+  .reply-connection-status[data-state='online'] .reply-connection-status__text::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 9.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
+  }
+  @media (forced-colors: active) {
+    .reply-connection-status__text::before { background: CanvasText; }
+  }
+}

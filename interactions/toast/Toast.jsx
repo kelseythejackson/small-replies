@@ -18,6 +18,7 @@ export function ToastProvider({ max, messages, children }) {
     show: (toast) => toaster.current?.show(toast),
     success: (message, options) => toaster.current?.success(message, options),
     error: (message, options) => toaster.current?.error(message, options),
+    promise: (work, options) => toaster.current?.promise(work, options),
   }), []);
   return <ToastContext.Provider value={api}>{children}</ToastContext.Provider>;
 }

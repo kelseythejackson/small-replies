@@ -4,6 +4,11 @@ import { once } from '../../shared/setup.js';
 
 const GAP = 8;
 
+// All tooltips share these. After the first one, people know what the buttons do, so the next needs no wait.
+const WARM_FOR = 300; // ms after one closes
+let shown; // { trigger, hide } of the one on screen
+let hiddenAt = -Infinity;
+
 /**
  * Text comes from options.text or data-reply-text on the trigger.
  * The trigger must be focusable and must already have its own accessible name.
@@ -48,7 +53,11 @@ export const createTooltip = once(function createTooltip(trigger, {
     clearTimeout(timer);
     if (open || !trigger.isConnected) return;
     open = true;
+    // One at a time, but keyboard focus keeps its own.
+    if (shown && !shown.trigger.matches(':focus-visible')) shown.hide();
+    shown = { trigger, hide };
     moveIn();
+    tip.dir = getComputedStyle(trigger).direction; // the tip may be outside the part of the page that sets it
     tip.showPopover();
     const from = position();
     animate(tip, [{ opacity: 0, transform: `translateY(${from}px)` }, { opacity: 1, transform: 'none' }], { duration: 'fast' });
@@ -57,11 +66,13 @@ export const createTooltip = once(function createTooltip(trigger, {
     clearTimeout(timer);
     if (!open) return;
     open = false;
+    if (shown?.hide === hide) shown = undefined;
+    hiddenAt = performance.now();
     tip.hidePopover();
   }
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 
-  trigger.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') later(show, delay); }, { signal });
+  trigger.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') later(show, shown || performance.now() - hiddenAt < WARM_FOR ? 0 : delay); }, { signal });
   // The short grace period lets the pointer travel onto the tooltip (WCAG 1.4.13).
   trigger.addEventListener('pointerleave', () => later(hide, 120), { signal });
   tip.addEventListener('pointerenter', () => clearTimeout(timer), { signal });
@@ -78,6 +89,7 @@ export const createTooltip = once(function createTooltip(trigger, {
     hide,
     destroy() {
       ac.abort();
+      if (shown?.hide === hide) shown = undefined;
       clearTimeout(timer);
       describe(trigger, tip.id, false);
       tip.remove();

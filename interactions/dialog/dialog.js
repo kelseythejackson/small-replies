@@ -2,14 +2,19 @@ import { ensureId } from '../../shared/a11y.js';
 import { duration, wait } from '../../shared/motion.js';
 import { once } from '../../shared/setup.js';
 
+/** Anything people can fill in or choose, so closing by accident could lose it. */
+const FIELDS = `:is(input:not([type='hidden'], [type='button'], [type='submit'], [type='reset'], [type='image']), textarea, select):enabled:not([readonly]),
+  [contenteditable]:not([contenteditable='false'])`;
+
 /**
  * Opens a <dialog> as a modal, and lets it leave with motion. The browser keeps
  * focus inside, makes the rest of the page inert and returns focus at the end.
  * @param {HTMLDialogElement} dialog
  * @param {{ onClose?: (value: string) => void, closeOnBackdrop?: boolean }} [options]
- *   value is the value of the button that closed it, or '' when it was dismissed
+ *   value is the value of the button that closed it, or '' when it was dismissed.
+ *   closeOnBackdrop is true, unless the dialog contains fields
  */
-export const createDialog = once(function createDialog(dialog, { onClose, closeOnBackdrop = true } = {}) {
+export const createDialog = once(function createDialog(dialog, { onClose, closeOnBackdrop } = {}) {
   const ac = new AbortController();
   const { signal } = ac;
   let shown = dialog.open; // true until onClose has run
@@ -84,7 +89,8 @@ export const createDialog = once(function createDialog(dialog, { onClose, closeO
   let pressed = false;
   dialog.addEventListener('pointerdown', (event) => { pressed = onBackdrop(event); }, { signal });
   dialog.addEventListener('click', (event) => {
-    if (closeOnBackdrop && pressed && onBackdrop(event)) close();
+    if (!pressed || !onBackdrop(event)) return;
+    if (closeOnBackdrop ?? !dialog.querySelector(FIELDS)) close(); // checked now, as fields may come and go
   }, { signal });
 
   return {

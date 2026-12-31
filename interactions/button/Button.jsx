@@ -2,12 +2,12 @@
 
 import { forwardRef } from 'react';
 
-export const Button = forwardRef(function Button({ quiet = false, className = '', type = 'button', ...props }, ref) {
+export const Button = forwardRef(function Button({ quiet = false, danger = false, className = '', type = 'button', ...props }, ref) {
   return (
     <button
       ref={ref}
       type={type}
-      className={`reply-button ${quiet ? 'reply-button--quiet' : ''} ${className}`}
+      className={`reply-button ${quiet ? 'reply-button--quiet' : ''} ${danger ? 'reply-button--danger' : ''} ${className}`}
       {...props}
     />
   );

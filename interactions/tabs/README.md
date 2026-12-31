@@ -129,6 +129,7 @@ React only:
 | --- | --- | --- | --- |
 | `items` | `{ id, label, content }[]` | required | The tabs, in order. |
 | `label` | `string` | – | Names the tab list for screen readers. |
+| `defaultTab` | `string` | the first tab | The `id` of the tab that starts selected. |
 
 ## Accessibility
 

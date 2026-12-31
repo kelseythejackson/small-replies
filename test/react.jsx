@@ -75,15 +75,49 @@ export async function runReactTests({ test, eq, ok, sleep, root }) {
     $('#r-add').click(); await sleep(400); eq($('#r-list').children.length, 3, 'added');
     $('#r-list li button').click(); await sleep(500); eq($('#r-list').children.length, 2, 'removed'); ok(!$('#r-list').textContent.includes('Three'), 'right one');
   });
+  await test('React: password field in a form, controlled and with changing rules', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); const sent = [];
+    const show = (props) => flushSync(() => extra.render(<StrictMode><R.ValidatedForm onSubmit={(d) => { sent.push(d.get('pw')); }}><R.PasswordField label="P" name="pw" required {...props} /></R.ValidatedForm></StrictMode>));
+    const met = () => host.querySelectorAll('[data-met]').length; const rules = [{ label: 'Four', pattern: '.{4,}' }]; const onChange = () => {};
+    show({ rules, value: 'abc', onChange }); await sleep(30); eq(met(), 0, 'unmet'); host.querySelector('form').requestSubmit(); eq(sent.length, 0, 'blocked');
+    show({ rules, value: 'abcd', onChange }); await sleep(30); eq(met(), 1, 'follows value'); host.querySelector('button').click(); eq(host.querySelector('input').type, 'text', 'shown');
+    show({ rules: [...rules, { label: 'Number', pattern: '[0-9]' }], value: 'abcd', onChange }); await sleep(30); eq(`${met()} of ${host.querySelectorAll('li').length}`, '1 of 2', 'new rule'); eq((host.querySelector('ul').textContent.match(/met/g) ?? []).length, 2, 'no leftovers');
+    flushSync(() => extra.unmount()); host.remove();
+  });
+  await test('React: autosave follows value, and saves when removed', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); const saved = []; const controls = createRef();
+    const show = (value, tag) => flushSync(() => extra.render(<StrictMode><R.AutosaveStatus value={value} delay={40} controls={controls} save={async (v) => { saved.push(`${v} ${tag}`); }} /></StrictMode>));
+    show('a', 1); await sleep(80); eq(saved.join(), '', 'the first value is not a change'); show('b', 2); show('c', 3); await sleep(80); eq(saved.join(), 'c 3', 'newest value and callback'); eq(host.textContent.includes('Saved'), true, 'status');
+    show('d', 4); eq(await controls.current.flush(), true, 'flush'); show('e', 5); flushSync(() => extra.unmount()); await sleep(20); eq(saved.join(), 'c 3,d 4,e 5', 'removed'); host.remove();
+  });
+  await test('React: choices, badge, connection and skeleton states', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); const seen = []; const $h = (s) => host.querySelector(s);
+    const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+    const show = (count, online, state) => flushSync(() => extra.render(<StrictMode><R.RadioGroup legend="R" options={options} defaultValue="b" onChange={(v) => seen.push(`r${v}`)} /><R.SegmentedControl legend="S" options={options} onChange={(v) => seen.push(`s${v}`)} /><R.NotificationBadge count={count} /><R.ConnectionStatus online={online} delay={0} /><R.Skeleton state={state} empty={<p>None</p>} error={<p>Failed</p>}>x</R.Skeleton></StrictMode>));
+    show(1, true, 'loading'); await sleep(30); eq([...host.querySelectorAll(':checked')].map((el) => el.value).join(), 'b,a', 'defaults'); ok($h('.reply-radio-group input').name !== $h('.reply-segmented-control input').name, 'separate groups');
+    $h('.reply-radio-group input').click(); host.querySelectorAll('.reply-segmented-control input')[1].click(); eq(seen.join(), 'ra,sb', 'onChange');
+    show(2, false, 'empty'); await sleep(30); ok($h('.reply-notification-badge').textContent.startsWith('2'), 'count'); eq($h('.reply-connection-status').dataset.state, 'offline', 'offline'); ok(!$h('.reply-skeleton__empty').hidden, 'empty'); show(2, true, 'error'); ok(!$h('.reply-skeleton__error').hidden, 'error');
+    flushSync(() => extra.unmount()); host.remove();
+  });
+  await test('React: useReorderableList moves items in the state', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); let api;
+    function List() {
+      const [items, setItems] = useState(['a', 'b', 'c']);
+      api = R.useReorderableList((from, to) => setItems((all) => { const next = [...all]; next.splice(to, 0, ...next.splice(from, 1)); return next; }));
+      return <ul ref={api.ref}>{items.map((name) => <li key={name}>{name}<button data-reply-move="down" /></li>)}</ul>;
+    }
+    flushSync(() => extra.render(<StrictMode><List /></StrictMode>)); await sleep(30); host.querySelector('button').click(); eq(host.textContent, 'bac', 'button'); await api.move(2, 0); eq(host.textContent, 'cba', 'from code'); eq(host.querySelectorAll('[aria-disabled]').length, 1, 'last one is stuck');
+    flushSync(() => extra.unmount()); host.remove();
+  });
   await test('React: every component takes a ref and still works', async () => {
     const host = document.createElement('div'); root.append(host); const extra = createRoot(host);
     const cases = {
       Button: ['button'], LoadingButton: ['button', { action: async () => {} }], CopyButton: ['button', { text: 'x' }], LikeButton: ['button'],
       Menu: ['div', { label: 'M', items: [] }], Toggle: ['input'], Checkbox: ['input'], CheckboxGroup: ['fieldset', { options: [] }],
-      ValidatedForm: ['form'], Field: ['input', { label: 'F' }], CharacterCounter: ['textarea', { label: 'C' }], ProgressBar: ['div', { value: 1 }],
+      ValidatedForm: ['form'], Field: ['input', { label: 'F' }], CharacterCounter: ['textarea', { label: 'C' }], PasswordField: ['input', { label: 'P' }], AutosaveStatus: ['div', { value: '', save: async () => {} }], RadioGroup: ['fieldset', { options: [] }], SegmentedControl: ['fieldset', { options: [{ value: 'a', label: 'A' }] }], NotificationBadge: ['span', { count: 1 }], ConnectionStatus: ['div'], FileUpload: ['div', { upload: async () => {} }], ProgressBar: ['div', { value: 1 }],
       Skeleton: ['div', { loading: true }], PullToRefresh: ['div'], Tabs: ['div', { items: [{ id: 'a', label: 'A' }] }], Accordion: ['div', { items: [] }], AnimatedNumber: ['span', { value: 1 }], Dialog: ['dialog', { 'aria-label': 'D' }],
     };
-    const missing = Object.keys(R).filter((name) => !cases[name] && !['Tooltip', 'ToastProvider', 'useToast', 'useAnimatedList'].includes(name));
+    const missing = Object.keys(R).filter((name) => !cases[name] && !['Tooltip', 'ToastProvider', 'useToast', 'useAnimatedList', 'useReorderableList'].includes(name));
     eq(missing.join(), '', 'components without a ref test');
     const refs = Object.fromEntries(Object.keys(cases).map((name) => [name, createRef()]));
     flushSync(() => extra.render(<StrictMode>{Object.entries(cases).map(([name, [, props]]) => { const C = R[name]; return <C key={name} ref={refs[name]} {...props} />; })}</StrictMode>));
@@ -115,6 +149,23 @@ export async function runReactTests({ test, eq, ok, sleep, root }) {
     dialog.querySelector('button').click(); await sleep(300); ok(!dialog.open, 'closed'); eq(values.join(), 'yes', 'once'); eq(document.activeElement?.id, 'ask', 'focus');
     ask.click(); await sleep(50); ok(dialog.open, 'again'); show(false); await sleep(50); eq(document.activeElement?.id, 'ask', 'focus after removal'); eq(values.length, 1, 'no late callback');
     flushSync(() => extra.render(<StrictMode key="new"><R.Dialog open aria-label="x">Hi</R.Dialog></StrictMode>)); await sleep(300); ok(host.querySelector('dialog').matches(':modal'), 'open from the start');
+    flushSync(() => extra.unmount()); host.remove();
+  });
+  await test('React: defaultTab, several open sections, danger, and a count that follows', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); const calls = [];
+    const item = (id) => ({ id, label: id, title: id, content: `text ${id}` });
+    const show = ({ ids = ['a', 'b', 'c'], count = 5, tab = 'b' } = {}) => flushSync(() => extra.render(<StrictMode>
+      <R.Tabs items={ids.map(item)} defaultTab={tab} onChange={(id) => calls.push(id)} /><R.Accordion defaultOpen={['a', 'c']} items={ids.map(item)} /><R.Accordion single defaultOpen={['b', 'c']} items={ids.map(item)} />
+      <R.LikeButton count={count} onChange={() => {}} /><R.Button danger>Delete</R.Button><R.CharacterCounter label="A" /><R.CharacterCounter label="B" ring /></StrictMode>));
+    const selected = () => host.querySelector('[role=tab][aria-selected=true]').textContent;
+    const open = (n) => [...host.querySelectorAll('.reply-accordion')[n].querySelectorAll('[aria-expanded=true]')].map((el) => el.textContent).join();
+    const count = () => host.querySelector('.reply-like-button__count').textContent;
+    show(); await sleep(50); eq(selected(), 'b', 'tab'); eq(host.querySelector('[role=tabpanel]:not([hidden])').textContent, 'text b', 'panel'); eq(calls.length, 0, 'no callback');
+    eq(open(0), 'a,c', 'sections'); eq(open(1), 'b', 'single opens only the first'); ok(host.querySelector('.reply-button--danger'), 'danger'); eq(host.querySelectorAll('.reply-character-counter__ring').length, 1, 'ring only when asked');
+    host.querySelector('[role=tab]').click(); await sleep(20); host.querySelector('.reply-like-button').click(); await sleep(20); eq(count(), '6', 'liked');
+    show({ tab: 'c' }); await sleep(20); eq(selected(), 'a', 'defaultTab is only for the start'); eq(count(), '6', 'the same count changes nothing');
+    show({ count: 40 }); await sleep(20); eq(count(), '40', 'new count'); host.querySelector('.reply-like-button').click(); await sleep(20); eq(count(), '39', 'own like was in it');
+    show({ ids: ['a', 'b', 'c', 'd'], count: 40 }); await sleep(50); eq(selected(), 'a', 'kept when a tab is added');
     flushSync(() => extra.unmount()); host.remove();
   });
   await test('React: validators see new state', async () => {

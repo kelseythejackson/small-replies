@@ -80,4 +80,10 @@ export const createTabs = once(function createTabs(root, { onChange } = {}) {
     select,
     destroy() { ac.abort(); resize.disconnect(); list.removeAttribute('data-ready'); },
   };
+}, (root) => {
+  const [list] = ownParts(root, '.reply-tabs__list', '.reply-tabs__panel');
+  if (!list) return '.reply-tabs__list';
+  const tabs = list.querySelectorAll('.reply-tabs__tab').length;
+  if (!tabs) return '.reply-tabs__tab';
+  return ownParts(root, '.reply-tabs__panel').length < tabs ? '.reply-tabs__panel for every tab' : undefined;
 });

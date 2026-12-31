@@ -18,7 +18,8 @@
   .reply-toggle::before {
     content: '';
     position: absolute;
-    inset: 3px auto auto 3px;
+    inset-block: 3px auto;
+    inset-inline: 3px auto;
     width: 18px;
     height: 18px;
     border-radius: 999px;
@@ -29,10 +30,10 @@
       background-color var(--reply-duration-base) var(--reply-ease-out);
   }
   .reply-toggle:checked { border-color: var(--reply-color-accent); background: var(--reply-color-accent); }
-  .reply-toggle:checked::before { translate: 18px 0; background: var(--reply-color-on-accent); }
+  .reply-toggle:checked::before { translate: calc(18px * var(--reply-dir)) 0; background: var(--reply-color-on-accent); }
   /* The thumb stretches toward the other side while pressed. */
   .reply-toggle:active::before { width: calc(18px + 4px * var(--reply-travel)); }
-  .reply-toggle:checked:active::before { translate: calc(18px - 4px * var(--reply-travel)) 0; }
+  .reply-toggle:checked:active::before { translate: calc((18px - 4px * var(--reply-travel)) * var(--reply-dir)) 0; }
   .reply-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
   .reply-toggle[aria-busy='true'] { cursor: progress; }
   .reply-toggle-row {

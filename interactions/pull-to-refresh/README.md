@@ -11,7 +11,7 @@ Refreshes a feed with a gesture that follows the finger.
 | --- | --- | --- |
 | Settle | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Spinner turn | 800ms (`loop`) | linear |
-| Result stays | 1000ms | – |
+| Result stays | 600ms | – |
 | While pulling | 0ms | – |
 
 ## HTML and JavaScript
@@ -129,7 +129,7 @@ Pass these to `createPullToRefresh(element, options)`. The React version takes t
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
 | `threshold` | `number` | `64` | How far the list must move before letting go refreshes it, in px. The list resists, so 64 takes about 100px of finger travel. It never moves more than 120. |
 | `mouse` | `boolean` | `false` | Also allows dragging with a mouse. |
-| `messages` | `{ loading, done, error }` | `"Refreshing", "Updated", "Couldn’t refresh. Try again."` | Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `''` to skip it. |
+| `messages` | `{ loading, done, error }` | `"Refreshing", "Updated", "Couldn’t refresh. Try again."` | Announced to screen readers. `done` also shows above the list for a moment, and `error` after the list. Set `done` to `''` to skip it. |
 
 `createPullToRefresh(element, options)` returns:
 

@@ -19,10 +19,17 @@
       scale var(--reply-duration-base) var(--reply-ease-spring),
       background-color var(--reply-duration-fast) var(--reply-ease-out);
   }
+  .reply-button[hidden] { display: none; }
   .reply-button--quiet {
     background: transparent;
     color: var(--reply-color-text);
   }
+  /* Everything below follows these, also hover and press. */
+  .reply-button--danger {
+    --reply-color-accent: var(--reply-color-danger);
+    --reply-color-on-accent: var(--reply-color-on-danger);
+  }
+  .reply-button--quiet.reply-button--danger { color: var(--reply-color-danger); }
   /* Touch screens keep :hover after a tap, so only use it with a real pointer.
      Inactive buttons do not react. :where() keeps these as easy to override as before. */
   @media (hover: hover) {
