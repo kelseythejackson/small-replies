@@ -13,7 +13,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  browser:
+    strategy:
+      fail-fast: false # one browser failing says nothing about the others
+      matrix:
+        browser: [chrome, webkit, firefox]
     runs-on: ubuntu-latest # comes with Chrome
     timeout-minutes: 10
     steps:
@@ -24,8 +28,24 @@ jobs:
           cache: npm
           cache-dependency-path: '**/package-lock.json'
       - run: npm ci
+      - name: Install ${{ matrix.browser }}
+        if: matrix.browser != 'chrome'
+        run: npx playwright-core install --with-deps ${{ matrix.browser }}
       - run: npm test
+        env:
+          BROWSER: ${{ matrix.browser }}
       - name: Check that unused React components are left out of a bundle
+        if: matrix.browser == 'chrome'
         run: npm run check:size
       - name: Check that the READMEs match catalog.js
+        if: matrix.browser == 'chrome'
         run: npm run docs && git diff --exit-code
+
+  # The one check that main requires. It passes only when every browser did.
+  test:
+    needs: browser
+    if: always() # GitHub counts a skipped check as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.browser.result }}" = success

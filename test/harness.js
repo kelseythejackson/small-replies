@@ -1,6 +1,11 @@
 // What the test pages share.
 import { catalog } from '../catalog.js';
 
+// Safari can run scripts before the CSS is there, and lists a stylesheet before its imports have arrived.
+const loaded = (sheet) => Boolean(sheet) && [...sheet.cssRules].every((rule) => !(rule instanceof CSSImportRule) || loaded(rule.styleSheet));
+const styles = () => [...document.styleSheets].find((sheet) => sheet.href?.endsWith('/index.css'));
+while (!loaded(styles())) await new Promise((r) => setTimeout(r, 10));
+
 export const fixture = document.querySelector('#fixture');
 const results = [];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -17,6 +22,13 @@ export async function test(name, fn) {
 }
 export const fail = (name, error) => results.push({ name, pass: false, error });
 export const use = (id) => { fixture.innerHTML = catalog.find((c) => c.id === id).html; };
+
+/** A touch at x, y, or a lifted finger without them. Safari and Firefox on a computer cannot build a real TouchEvent.
+    Returns false when the library handled it, like dispatchEvent(). */
+export function touch(el, type, x, y) {
+  const touches = x === undefined ? [] : [{ identifier: 1, target: el, clientX: x, clientY: y }];
+  return el.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches }));
+}
 
 /** Shows the summary, and hands the results to scripts/test.mjs. */
 export function finish() {

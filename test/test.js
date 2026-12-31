@@ -2,7 +2,7 @@
 // visible window, or /test/?react=18 for React 18.
 import * as mi from '../index.js';
 import { catalog } from '../catalog.js';
-import { $, eq, fail, finish, fixture, ok, sleep, test, use } from './harness.js';
+import { $, eq, fail, finish, fixture, ok, sleep, test, touch, use } from './harness.js';
 
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 const live = () => [...document.querySelectorAll('[aria-live]')].map((el) => el.textContent).join('|');
@@ -199,27 +199,27 @@ await test('menu: focus, arrows, typeahead, Escape, select, outside click', asyn
 });
 await test('pull to refresh: short pull cancels, long pull refreshes, errors settle', async () => {
   use('pull-to-refresh'); let runs = 0; const el = $('#feed');
-  const touch = (type, y, x = 0) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })] }));
+  const finger = (type, y) => (y === undefined ? touch(el, type) : touch(el, type, 0, y));
   const p = mi.createPullToRefresh(el, { onRefresh: async () => { runs++; await sleep(40); if (runs === 2) throw new Error('x'); }, onError: () => {} });
-  touch('touchstart', 0); touch('touchmove', 30); eq(el.dataset.state, 'pulling', 'pulling'); touch('touchend'); eq(el.dataset.state, 'idle', 'idle'); eq(runs, 0, 'runs');
-  touch('touchstart', 0); touch('touchmove', 200); eq(el.dataset.state, 'ready', 'ready'); touch('touchend'); eq(runs, 1, 'runs'); eq(el.getAttribute('aria-busy'), 'true', 'busy');
+  finger('touchstart', 0); finger('touchmove', 30); eq(el.dataset.state, 'pulling', 'pulling'); finger('touchend'); eq(el.dataset.state, 'idle', 'idle'); eq(runs, 0, 'runs');
+  finger('touchstart', 0); finger('touchmove', 200); eq(el.dataset.state, 'ready', 'ready'); finger('touchend'); eq(runs, 1, 'runs'); eq(el.getAttribute('aria-busy'), 'true', 'busy');
   await sleep(80); eq(el.dataset.state, 'done', 'result'); ok(!el.hasAttribute('aria-busy'), 'not busy');
   const shown = $('.reply-pull-to-refresh__indicator'); eq(getComputedStyle(shown, '::after').content, '"Updated"', 'visible result'); eq(getComputedStyle(shown, '::before').display, 'none', 'no spinner');
   await sleep(1050); eq(el.dataset.state, 'idle', 'settled'); await p.refresh(); eq(el.dataset.state, 'idle', 'settled after error');
   const note = el.nextElementSibling; ok(note?.matches('.reply-error') && note.checkVisibility(), 'visible message'); eq(el.getAttribute('aria-describedby'), note.id, 'linked');
   await p.refresh(); ok(!$('.reply-error'), 'cleared by the next try'); eq(el.dataset.state, 'done', 'done');
-  touch('touchstart', 0); touch('touchmove', 30); eq(el.dataset.state, 'pulling', 'can pull again at once'); ok(!shown.hasAttribute('data-message'), 'message gone'); touch('touchend');
+  finger('touchstart', 0); finger('touchmove', 30); eq(el.dataset.state, 'pulling', 'can pull again at once'); ok(!shown.hasAttribute('data-message'), 'message gone'); finger('touchend');
   const quiet = mi.createPullToRefresh(el, { messages: { done: '' } }); await quiet.refresh(); eq(el.dataset.state, 'idle', 'no message, no wait');
 });
 await test('pull to refresh: leaves sideways swipes and small movements alone', () => {
   use('pull-to-refresh'); const el = $('#feed'); mi.createPullToRefresh(el);
   // True when the library left the event to the browser.
-  const touch = (type, x, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })] }));
+  const finger = (type, x, y) => touch(el, type, x, y);
   const pull = () => Number(el.style.getPropertyValue('--reply-pull'));
-  touch('touchstart', 0, 0); ok(touch('touchmove', 3, 5), 'too small to tell'); eq(pull(), 0, 'not moved');
-  ok(touch('touchmove', 30, 20), 'sideways'); ok(touch('touchmove', 30, 200), 'stays sideways'); eq(pull(), 0, 'still not moved'); touch('touchend');
-  touch('touchstart', 0, 0); ok(!touch('touchmove', 5, 12), 'a pull'); ok(pull() > 0 && pull() < 5, 'starts gently'); ok(!touch('touchmove', 90, 40), 'stays a pull'); ok(pull() > 20, 'follows');
-  touch('touchmove', 90, -20); eq(pull(), 0, 'back to the top'); touch('touchend'); ok(!el.hasAttribute('data-dragging'), 'let go'); eq(el.dataset.state, 'idle', 'idle');
+  finger('touchstart', 0, 0); ok(finger('touchmove', 3, 5), 'too small to tell'); eq(pull(), 0, 'not moved');
+  ok(finger('touchmove', 30, 20), 'sideways'); ok(finger('touchmove', 30, 200), 'stays sideways'); eq(pull(), 0, 'still not moved'); finger('touchend');
+  finger('touchstart', 0, 0); ok(!finger('touchmove', 5, 12), 'a pull'); ok(pull() > 0 && pull() < 5, 'starts gently'); ok(!finger('touchmove', 90, 40), 'stays a pull'); ok(pull() > 20, 'follows');
+  finger('touchmove', 90, -20); eq(pull(), 0, 'back to the top'); finger('touchend'); ok(!el.hasAttribute('data-dragging'), 'let go'); eq(el.dataset.state, 'idle', 'idle');
 });
 await test('toggle: rolls back on failure; newer change wins', async () => {
   use('toggle'); const t = $('#digest-toggle');
