@@ -1,0 +1,54 @@
+.reply-toaster {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  z-index: var(--reply-z-toast);
+  width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.reply-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--reply-color-border);
+  border-radius: var(--reply-radius);
+  background: var(--reply-color-surface);
+  color: var(--reply-color-text);
+  box-shadow: var(--reply-shadow);
+  pointer-events: auto;
+}
+.reply-toast__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--reply-color-muted);
+  mask: var(--icon) center / contain no-repeat;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='7.25'/%3E%3Cpath d='M9 8.5v4M9 5.5v.01'/%3E%3C/svg%3E");
+}
+.reply-toast[data-type='success'] .reply-toast__icon {
+  background: var(--reply-color-success);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='7.25'/%3E%3Cpath d='m5.75 9.25 2.25 2.25 4.25-4.75'/%3E%3C/svg%3E");
+}
+.reply-toast[data-type='error'] .reply-toast__icon {
+  background: var(--reply-color-danger);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='7.25'/%3E%3Cpath d='M9 5.25v4.5M9 12.5v.01'/%3E%3C/svg%3E");
+}
+.reply-toast__message { flex: 1; margin: 0; padding-block: 6px; overflow-wrap: anywhere; }
+.reply-toast__button {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reply-toast__button:hover { background: var(--reply-color-subtle); }

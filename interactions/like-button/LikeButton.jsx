@@ -1,0 +1,19 @@
+'use client';
+
+import { useState } from 'react';
+import { createLikeButton } from './like-button.js';
+import { useEnhancer } from '../../react/useEnhancer.js';
+
+/** Uncontrolled, so it can roll back by itself. `count` includes the user's own like. */
+export function LikeButton({ count = 0, defaultLiked = false, onToggle, onError, errorMessage, label = 'Like', className = '', ...props }) {
+  const [initial] = useState({ count, liked: defaultLiked });
+  const [ref] = useEnhancer(createLikeButton, { onToggle, onError, errorMessage });
+  return (
+    <button ref={ref} type="button" className={`reply-like-button ${className}`} aria-pressed={initial.liked} data-reply-count={initial.count} {...props}>
+      <span className="reply-like-button__heart" aria-hidden="true">
+        <svg viewBox="0 0 20 20"><path d="M10 17.2S2.2 12.7 2.2 7.2A4.1 4.1 0 0 1 10 5.4a4.1 4.1 0 0 1 7.8 1.8c0 5.5-7.8 10-7.8 10Z" /></svg>
+      </span>
+      {label} <span className="reply-like-button__count">{initial.count}</span>
+    </button>
+  );
+}

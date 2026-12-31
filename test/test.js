@@ -1,0 +1,229 @@
+// Open /test/ in a browser. Run `npm run build:test` first to include React.
+import * as mi from '../index.js';
+import { catalog } from '../catalog.js';
+
+const fixture = document.querySelector('#fixture');
+const results = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const $ = (selector, root = fixture) => root.querySelector(selector);
+const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+const live = () => [...document.querySelectorAll('[aria-live]')].map((el) => el.textContent).join('|');
+const ok = (value, message) => { if (!value) throw new Error(message); };
+const eq = (a, b, message) => ok(Object.is(a, b), `${message}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+
+async function test(name, fn) {
+  fixture.replaceChildren();
+  try { await fn(); results.push({ name, pass: true }); }
+  catch (error) { results.push({ name, pass: false, error: error.message }); }
+  document.querySelector('#results').insertAdjacentHTML('beforeend',
+    `<li class="${results.at(-1).pass ? '' : 'fail'}">${results.at(-1).pass ? 'Pass' : 'FAIL'}: ${name}</li>`);
+}
+const use = (id) => { fixture.innerHTML = catalog.find((c) => c.id === id).html; };
+
+await test('loading button: success, keeps focus, ignores double click', async () => {
+  use('loading-button');
+  const b = $('button'); let runs = 0;
+  mi.createLoadingButton(b, { action: async () => { runs++; await sleep(50); }, minDuration: 0, resetAfter: 100, messages: { success: 'All saved' } });
+  b.focus(); b.click(); b.click();
+  eq(b.dataset.state, 'loading', 'state'); eq(b.getAttribute('aria-disabled'), 'true', 'aria-disabled');
+  eq(document.activeElement, b, 'focus');
+  await sleep(80); eq(b.dataset.state, 'success', 'state'); eq(runs, 1, 'runs');
+  ok(!b.hasAttribute('aria-disabled'), 'enabled again');
+  await sleep(150); eq(b.dataset.state, 'idle', 'state'); ok(live().includes('All saved'), 'announced');
+});
+await test('loading button: rejection and synchronous throw show error', async () => {
+  use('loading-button'); let caught = 0;
+  const b = $('button');
+  mi.createLoadingButton(b, { action: () => { if (!caught) throw new Error('x'); }, onError: () => caught++, minDuration: 0 });
+  b.click(); await sleep(20); eq(b.dataset.state, 'error', 'state'); eq(caught, 1, 'onError');
+  const note = b.nextElementSibling; ok(note?.matches('.reply-error') && note.checkVisibility() && note.textContent.includes('That didn’t work'), 'visible message'); eq(b.getAttribute('aria-describedby'), note.id, 'linked');
+  b.click(); ok(!$('.reply-error') && !b.hasAttribute('aria-describedby'), 'cleared by the next try'); await sleep(20); eq(b.dataset.state, 'success', 'recovers');
+});
+await test('skeleton swaps content and aria-busy', () => {
+  use('skeleton');
+  const s = mi.createSkeleton($('#profile'));
+  eq($('#profile').getAttribute('aria-busy'), 'true', 'busy'); ok($('.reply-skeleton__content').hidden, 'content hidden');
+  s.setLoading(false);
+  eq($('#profile').getAttribute('aria-busy'), 'false', 'busy'); ok($('.reply-skeleton__placeholder').hidden, 'placeholder hidden');
+});
+await test('toast: text is not HTML, timers, focus return, destroy', async () => {
+  fixture.innerHTML = '<button>origin</button>'; const origin = $('button'); origin.focus();
+  const t = mi.createToaster({ container: fixture });
+  t.success('<img src=x>', { duration: 1000 }); ok(!$('img'), 'no HTML injection');
+  t.error('Stays'); eq(fixture.querySelectorAll('.reply-toast').length, 2, 'two toasts');
+  await sleep(1500); eq(fixture.querySelectorAll('.reply-toast').length, 1, 'success timed out, error stays');
+  const close = $('.reply-toast__button'); close.focus(); key(close, 'Escape');
+  eq(document.activeElement, origin, 'focus returned');
+  await sleep(350); eq(fixture.querySelectorAll('.reply-toast').length, 0, 'gone');
+  t.destroy(); ok(!$('.reply-toaster'), 'destroyed');
+});
+await test('tooltip: describes, opens, Escape closes, keeps other ids', async () => {
+  use('tooltip'); const b = $('button'); b.setAttribute('aria-describedby', 'other');
+  const t = mi.createTooltip(b); const tip = document.getElementById(b.getAttribute('aria-describedby').split(' ')[1]);
+  t.show(); ok(tip.matches(':popover-open'), 'open');
+  const box = tip.getBoundingClientRect(); ok(box.top >= 0 && box.left >= 0 && box.right <= innerWidth, 'on screen');
+  key(document.body, 'Escape'); ok(!tip.matches(':popover-open'), 'closed');
+  t.destroy(); eq(b.getAttribute('aria-describedby'), 'other', 'other id kept'); ok(!tip.isConnected, 'removed');
+});
+await test('tooltip: hover opens after a delay, even if something else scrolls', async () => {
+  use('tooltip'); fixture.insertAdjacentHTML('beforeend', '<div id="other"></div>'); const b = $('button');
+  const t = mi.createTooltip(b, { delay: 100 }); const tip = document.getElementById(b.getAttribute('aria-describedby'));
+  b.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })); ok(!tip.matches(':popover-open'), 'waits');
+  $('#other').dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll'));
+  await sleep(150); ok(tip.matches(':popover-open'), 'opens');
+  $('#other').dispatchEvent(new Event('scroll')); ok(tip.matches(':popover-open'), 'unrelated scroll');
+  document.dispatchEvent(new Event('scroll')); ok(!tip.matches(':popover-open'), 'page scroll closes'); t.destroy();
+});
+await test('copy button: success and failure', async () => {
+  use('copy-button'); const b = $('button'); const real = navigator.clipboard.writeText; let copied;
+  navigator.clipboard.writeText = async (v) => { copied = v; };
+  const c = mi.createCopyButton(b); await c.copy();
+  eq(copied, b.dataset.replyCopy, 'text'); eq(b.dataset.state, 'copied', 'state');
+  navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+  await c.copy(); eq(b.dataset.state, 'error', 'state');
+  const note = b.nextElementSibling; ok(note?.matches('.reply-error') && note.checkVisibility() && note.textContent.includes('Couldn’t copy'), 'visible message'); eq(b.getAttribute('aria-describedby'), note.id, 'linked');
+  await c.copy(); eq(fixture.querySelectorAll('.reply-error').length, 1, 'one message');
+  navigator.clipboard.writeText = async () => {}; await c.copy(); ok(!$('.reply-error') && !b.hasAttribute('aria-describedby'), 'cleared');
+  navigator.clipboard.writeText = async () => { throw new Error('denied'); }; await c.copy(); c.destroy(); ok(!$('.reply-error'), 'destroy removes it');
+  navigator.clipboard.writeText = real;
+});
+await test('tabs: roles, arrows wrap, Home/End, RTL, indicator', async () => {
+  use('tabs'); let changed;
+  mi.createTabs($('#plan-tabs'), { onChange: (i) => { changed = i; } });
+  const tabs = [...fixture.querySelectorAll('[role=tab]')]; const panels = [...fixture.querySelectorAll('[role=tabpanel]')];
+  tabs[0].focus(); key(tabs[0], 'ArrowRight'); eq(document.activeElement, tabs[1], 'right'); ok(!panels[1].hidden && panels[0].hidden, 'panels');
+  key(tabs[1], 'End'); eq(changed, 2, 'end'); key(tabs[2], 'ArrowRight'); eq(changed, 0, 'wraps');
+  eq(fixture.querySelectorAll('[role=tab][tabindex="0"]').length, 1, 'one tab stop');
+  $('.reply-tabs__list').dir = 'rtl'; key(tabs[0], 'ArrowLeft'); eq(changed, 1, 'rtl');
+  $('.reply-tabs__list').dir = 'ltr'; tabs[0].click(); tabs[1].click(); await sleep(400);
+  const bar = $('.reply-tabs__indicator').getBoundingClientRect(); const tab = tabs[1].getBoundingClientRect();
+  ok(Math.abs(bar.left - tab.left) < 1.5 && Math.abs(bar.width - tab.width) < 1.5, `indicator under tab ${bar.left}/${tab.left} ${bar.width}/${tab.width}`);
+});
+await test('accordion: single, inert when closed, height', async () => {
+  use('accordion'); mi.createAccordion($('#faq'), { single: true });
+  const [a, b] = fixture.querySelectorAll('.reply-accordion__trigger'); const [pa, pb] = fixture.querySelectorAll('.reply-accordion__panel');
+  ok(pb.inert && !pa.inert, 'initial'); b.click();
+  eq(a.getAttribute('aria-expanded'), 'false', 'first closes'); ok(pa.inert && !pb.inert, 'inert'); eq(b.getAttribute('aria-controls'), pb.id, 'controls');
+  await sleep(450); eq(pa.offsetHeight, 0, 'closed height'); ok(pb.offsetHeight > 20, 'open height');
+});
+await test('menu: focus, arrows, typeahead, Escape, select, outside click', async () => {
+  use('menu'); let chosen;
+  mi.createMenu($('#file-menu'), { onSelect: (v) => { chosen = v; } });
+  const b = $('.reply-menu__trigger'); const items = [...fixture.querySelectorAll('[role=menuitem]')];
+  b.click(); eq(document.activeElement, items[0], 'first focused'); eq(b.getAttribute('aria-expanded'), 'true', 'expanded');
+  key(items[0], 'ArrowUp'); eq(document.activeElement, items[2], 'wraps'); key(items[2], 'd'); eq(document.activeElement, items[1], 'typeahead');
+  key(items[1], 'Escape'); eq(document.activeElement, b, 'focus returned');
+  key(b, 'ArrowUp'); eq(document.activeElement, items[2], 'up opens last'); items[2].click(); eq(chosen, 'move', 'selected');
+  b.click(); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); eq(b.getAttribute('aria-expanded'), 'false', 'outside closes');
+});
+await test('pull to refresh: short pull cancels, long pull refreshes, errors settle', async () => {
+  use('pull-to-refresh'); let runs = 0; const el = $('#feed');
+  const touch = (type, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: 0, clientY: y })] }));
+  const p = mi.createPullToRefresh(el, { onRefresh: async () => { runs++; await sleep(40); if (runs === 2) throw new Error('x'); }, onError: () => {} });
+  touch('touchstart', 0); touch('touchmove', 30); eq(el.dataset.state, 'pulling', 'pulling'); touch('touchend'); eq(el.dataset.state, 'idle', 'idle'); eq(runs, 0, 'runs');
+  touch('touchstart', 0); touch('touchmove', 200); eq(el.dataset.state, 'ready', 'ready'); touch('touchend'); eq(runs, 1, 'runs'); eq(el.getAttribute('aria-busy'), 'true', 'busy');
+  await sleep(80); eq(el.dataset.state, 'idle', 'settled'); await p.refresh(); eq(el.dataset.state, 'idle', 'settled after error');
+  const note = el.nextElementSibling; ok(note?.matches('.reply-error') && note.checkVisibility(), 'visible message'); eq(el.getAttribute('aria-describedby'), note.id, 'linked');
+  await p.refresh(); ok(!$('.reply-error'), 'cleared by the next try');
+});
+await test('toggle: rolls back on failure; newer change wins', async () => {
+  use('toggle'); const t = $('#digest-toggle');
+  mi.createToggle(t, { onChange: async () => { await sleep(20); throw new Error('x'); }, onError: () => {} });
+  t.click(); ok(t.checked, 'optimistic'); await sleep(50); ok(!t.checked, 'rolled back'); ok(!t.hasAttribute('aria-busy'), 'not busy');
+  const note = $('.reply-error'); eq(note?.previousElementSibling, t.closest('label'), 'message after the label'); ok(note.checkVisibility(), 'visible'); eq(t.getAttribute('aria-describedby'), note.id, 'linked');
+  t.click(); ok(!$('.reply-error'), 'cleared by the next change'); await sleep(50); ok($('.reply-error'), 'shown again');
+  const e = $('#email-toggle'); let n = 0;
+  mi.createToggle(e, { onChange: async () => { if (++n === 1) { await sleep(60); throw new Error('x'); } }, onError: () => {} });
+  e.click(); e.click(); await sleep(100); ok(e.checked, 'latest kept'); ok(!e.closest('label').nextElementSibling?.matches('.reply-error'), 'no message for an overruled save');
+});
+await test('checkbox group: mixed, all, none', () => {
+  use('checkbox-group'); let values; mi.createCheckboxGroup($('#exports'), { onChange: (v) => { values = v; } });
+  const [all, a, b] = fixture.querySelectorAll('input'); ok(all.indeterminate, 'mixed');
+  all.click(); ok(a.checked && b.checked && !all.indeterminate, 'all'); eq(values.join(), 'comments,files', 'values');
+  a.click(); ok(all.indeterminate && !all.checked, 'mixed again');
+});
+await test('checkbox group: works without a select-all box', () => {
+  use('checkbox-group'); $('[data-reply-parent]').closest('label').remove(); let values;
+  mi.createCheckboxGroup($('#exports'), { onChange: (v) => { values = v; } });
+  $('[value=files]').click(); eq(values.join(), 'comments,files', 'values');
+});
+await test('validation: quiet until left, fixes live, focuses first error', async () => {
+  use('validated-form'); let sent; const form = $('form'); const input = $('input'); const field = $('.reply-field');
+  mi.createValidatedForm(form, { validators: { email: (v) => (v.endsWith('@x.com') ? 'No x' : '') }, onSubmit: (d) => { sent = d.get('email'); } });
+  const type = (v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+  // Dispatched by hand: browsers skip real blur events while the window is in the background.
+  const leave = () => { input.blur(); input.dispatchEvent(new FocusEvent('blur')); };
+  input.focus(); leave(); ok(field.dataset.state !== 'invalid', 'empty tab-through is quiet');
+  input.focus(); type('ab'); ok(field.dataset.state !== 'invalid', 'quiet while typing'); leave(); eq(field.dataset.state, 'invalid', 'invalid on blur');
+  eq($('.reply-field__error').textContent.trim(), input.dataset.replyError, 'message'); eq(input.getAttribute('aria-describedby'), $('.reply-field__error').id, 'linked');
+  type('a@b.co'); eq(field.dataset.state, 'valid', 'fixed live'); ok(!input.hasAttribute('aria-invalid') && !input.hasAttribute('aria-describedby'), 'cleared');
+  type('a@x.com'); form.requestSubmit(); eq(document.activeElement, input, 'focus'); eq(sent, undefined, 'not sent');
+  type('a@b.co'); form.requestSubmit(); eq(sent, 'a@b.co', 'sent');
+});
+await test('counter: near, over, emoji', () => {
+  use('character-counter'); const root = $('#bio-counter'); mi.createCharacterCounter(root, { max: 30 }); const t = $('textarea');
+  const type = (v) => { t.value = v; t.dispatchEvent(new Event('input')); return $('.reply-character-counter__text').textContent; };
+  eq(type('😀'), '29 left', 'emoji'); type('x'.repeat(15)); eq(root.dataset.state, 'near', 'near');
+  eq(type('x'.repeat(33)), '3 over', 'over'); eq(t.getAttribute('aria-invalid'), 'true', 'invalid');
+});
+await test('like: count, pressed, rollback', async () => {
+  use('like-button'); const b = $('button'); let fail = false;
+  mi.createLikeButton(b, { onToggle: async () => { await sleep(10); if (fail) throw new Error('x'); }, onError: () => {} });
+  b.click(); eq(b.getAttribute('aria-pressed'), 'true', 'pressed'); eq($('.reply-like-button__count').textContent, '129', 'count'); ok(b.hasAttribute('data-burst'), 'burst');
+  await sleep(30); fail = true; b.click(); eq($('.reply-like-button__count').textContent, '128', 'optimistic'); await sleep(30);
+  eq($('.reply-like-button__count').textContent, '129', 'rolled back'); eq(b.getAttribute('aria-pressed'), 'true', 'still liked');
+  ok(b.nextElementSibling?.matches('.reply-error') && b.nextElementSibling.checkVisibility(), 'visible message');
+  fail = false; b.click(); ok(!$('.reply-error'), 'cleared by the next press'); await sleep(30); ok(!$('.reply-error'), 'stays clear');
+});
+await test('progress: clamps, unknown, complete', () => {
+  use('progress-bar'); const el = $('#upload'); const p = mi.createProgressBar(el);
+  p.set(42.4); eq(el.getAttribute('aria-valuenow'), '42', 'value'); p.set(null); ok(!el.hasAttribute('aria-valuenow'), 'unknown'); p.set(150); eq(el.dataset.state, 'complete', 'complete');
+});
+await test('list: focus moves to neighbor, then to the list', async () => {
+  use('animated-list'); const ul = $('ul'); const l = mi.createAnimatedList(ul); const [a, b] = ul.children;
+  $('button', a).focus(); const done = l.remove(a); eq(document.activeElement, $('button', b), 'neighbor'); await done; eq(ul.children.length, 1, 'removed');
+  const last = l.remove(b); eq(document.activeElement, ul, 'list'); await last; eq(ul.children.length, 0, 'empty');
+});
+await test('number: spoken value is final at once, visible value arrives', async () => {
+  use('animated-number'); const n = mi.createAnimatedNumber($('#total'), { value: 10 }); n.set(1500);
+  eq($('.reply-sr-only').textContent, '1,500', 'spoken'); await sleep(750); eq($('[aria-hidden]').textContent, '1,500', 'visible');
+});
+await test('init: sets up data-reply elements and cleans up', () => {
+  use('tooltip'); const stop = mi.init(fixture); ok($('button').hasAttribute('aria-describedby'), 'on'); stop(); ok(!$('button').hasAttribute('aria-describedby'), 'off');
+});
+await test('setup twice: one instance, newest options win, init skips it', async () => {
+  use('accordion'); const el = $('#faq'); const calls = [];
+  const stop = mi.init(fixture);
+  const first = mi.createAccordion(el, { onToggle: () => calls.push('first') });
+  const second = mi.createAccordion(el, { onToggle: () => calls.push('second') });
+  const stopAgain = mi.init(fixture); stop(); first.destroy(); // neither may touch the live one
+  const [a, b] = fixture.querySelectorAll('.reply-accordion__trigger');
+  a.click(); eq(calls.join(), 'second', 'one handler'); eq(a.getAttribute('aria-expanded'), 'false', 'toggled once');
+  stopAgain(); b.click(); eq(calls.length, 2, 'init cleanup leaves it alone');
+  second.destroy(); b.click(); eq(calls.length, 2, 'destroyed');
+  use('tooltip'); mi.init(fixture); mi.init(fixture); eq(document.querySelectorAll('.reply-tooltip').length, 1, 'one tooltip'); mi.createTooltip($('button')).destroy();
+  use('like-button'); const like = $('button'); mi.createLikeButton(like); like.click(); mi.createLikeButton(like); eq($('.reply-like-button__count').textContent, '129', 'count kept');
+});
+await test('reduced motion: no travel, instant moves, list removal still works', async () => {
+  document.documentElement.dataset.replyMotion = 'reduce';
+  try {
+    const s = getComputedStyle(document.documentElement);
+    eq(s.getPropertyValue('--reply-travel').trim(), '0', 'travel');
+    use('toggle'); eq(getComputedStyle($('input'), '::before').transitionDuration.split(',')[0], '0s', 'thumb is instant');
+    use('loading-button'); $('button').dataset.state = 'loading'; eq(getComputedStyle($('.reply-loading-button__status')).animationName, 'reply-pulse', 'spinner pulses');
+    use('animated-list'); const l = mi.createAnimatedList($('ul')); await l.remove($('li')); eq($('ul').children.length, 1, 'removed');
+  } finally { delete document.documentElement.dataset.replyMotion; }
+});
+
+try {
+  const { runReactTests } = await import('./react.bundle.js');
+  await runReactTests({ test, eq, ok, sleep, root: document.querySelector('#react') });
+} catch (error) {
+  results.push({ name: 'React bundle', pass: false, error: `${error.message}. Run npm run build:test.` });
+}
+
+const failed = results.filter((r) => !r.pass);
+document.querySelector('#summary').textContent = `${results.length - failed.length} of ${results.length} passed`;
+document.querySelector('#summary').insertAdjacentHTML('afterend', failed.map((f) => `<p class="fail"></p>`).join(''));
+document.querySelectorAll('p.fail').forEach((p, i) => { p.textContent = `${failed[i].name}: ${failed[i].error}`; });
+window.results = results;

@@ -1,0 +1,57 @@
+.reply-like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--reply-color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--reply-color-text);
+  font: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.reply-like-button__heart { position: relative; display: grid; width: 20px; height: 20px; }
+.reply-like-button__heart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  transition:
+    fill var(--reply-duration-fast) var(--reply-ease-out),
+    stroke var(--reply-duration-fast) var(--reply-ease-out),
+    scale var(--reply-duration-base) var(--reply-ease-spring);
+}
+.reply-like-button:active svg { scale: calc(1 - 0.15 * var(--reply-travel)); }
+.reply-like-button[aria-pressed='true'] svg { fill: var(--reply-color-like); stroke: var(--reply-color-like); }
+.reply-like-button[data-burst] svg { animation: reply-like-pop var(--reply-duration-slower) var(--reply-ease-spring); }
+/* Eight dots drawn with box-shadow, so no extra elements */
+.reply-like-button__heart::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  color: var(--reply-color-like);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    0 -20px, 14px -14px, 20px 0, 14px 14px,
+    0 20px, -14px 14px, -20px 0, -14px -14px;
+}
+.reply-like-button[data-burst] .reply-like-button__heart::after { animation: var(--reply-anim-burst) var(--reply-duration-slower) var(--reply-ease-out); }
+@keyframes reply-like-pop {
+  0% { scale: calc(1 - 0.4 * var(--reply-travel)); }
+}
+@keyframes reply-burst {
+  0% { opacity: 1; scale: 0.3; }
+  60% { opacity: 1; }
+  100% { opacity: 0; scale: 1; }
+}

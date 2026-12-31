@@ -1,0 +1,16 @@
+.reply-tooltip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  max-width: 240px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--reply-color-accent);
+  color: var(--reply-color-on-accent);
+  font-size: 13px;
+  line-height: 1.4;
+}
+@media (forced-colors: active) {
+  .reply-tooltip { border: 1px solid; }
+}

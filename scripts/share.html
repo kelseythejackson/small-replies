@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>Share image scene</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&display=swap">
+  <link rel="stylesheet" href="../index.css">
+  <link rel="stylesheet" href="../landing/theme.css">
+  <style>
+    /* Drawn at 1200 x 630 by build-share.mjs. */
+    body { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+    h1 { position: absolute; inset: 44px auto auto 56px; font-size: 66px; line-height: 1.04; white-space: nowrap; }
+    .mark { position: absolute; inset: 52px 56px auto auto; width: 134px; }
+    .mark rect { fill: var(--fill); }
+    .mark circle { fill: var(--page); }
+    #word { position: absolute; inset: 188px auto auto 56px; width: 1088px; overflow: visible; }
+    #word .bit * { transition-duration: 300ms !important; }
+  </style>
+</head>
+<body>
+  <h1>Every press deserves <br>an answer.</h1>
+  <svg class="mark" viewBox="0 0 64 40"><rect width="64" height="40" rx="20"/><circle cx="44" cy="20" r="14"/></svg>
+  <svg id="word" class="art"></svg>
+  <script type="module">
+    import { drawWord } from '../landing/bits.js';
+    const word = document.querySelector('#word');
+    const knob = document.querySelector('.mark circle');
+    const track = document.querySelector('.mark rect');
+    drawWord(word, 'click');
+    const bits = [...word.querySelectorAll('.bit')];
+    const WAVE = 900;
+    let running = [];
+    let half;
+    /** Half 0 presses the switch and a wave turns every control on. Half 1 goes back. */
+    window.seek = (nextHalf, t) => {
+      if (half !== nextHalf) {
+        half = nextHalf;
+        bits.forEach((bit) => bit.classList.toggle('on', half === 1)); // where this half starts
+        document.body.offsetWidth;
+        document.getAnimations().forEach((a) => a.finish());
+        bits.forEach((bit) => bit.classList.toggle('on', half === 0));
+        running = document.getAnimations().map((a) => {
+          a.pause();
+          const bit = a.effect.target.closest('.bit');
+          return [a, 160 + (bit.dataset.x / 1340) * WAVE];
+        });
+      }
+      running.forEach(([a, delay]) => { a.currentTime = Math.min(t - delay, 299.9); });
+      const p = 1 - (1 - Math.min(1, t / 200)) ** 3;
+      const on = half ? p : 1 - p;
+      knob.setAttribute('cx', 20 + 24 * on);
+      track.style.fill = `color-mix(in srgb, #6547c7 ${on * 100}%, #b0a4de)`;
+    };
+    await document.fonts.ready;
+    window.ready = true;
+  </script>
+</body>
+</html>

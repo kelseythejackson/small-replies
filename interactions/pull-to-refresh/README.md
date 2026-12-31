@@ -1,0 +1,163 @@
+<!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+# Pull to refresh
+
+Refreshes a feed with a gesture that follows the finger.
+
+**When to use:** Touch-first feeds and inboxes, together with a refresh button.
+
+**Trigger:** Pull down past 64px at the top of the list
+
+| Motion | Duration | Easing |
+| --- | --- | --- |
+| Settle | 320ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Spinner turn | 800ms (`loop`) | linear |
+| While pulling | 0ms | – |
+
+## HTML and JavaScript
+
+```html
+<link rel="stylesheet" href="/small-replies/tokens/tokens.css">
+<link rel="stylesheet" href="/small-replies/shared/base.css">
+<link rel="stylesheet" href="/small-replies/interactions/button/button.css">
+<link rel="stylesheet" href="/small-replies/interactions/animated-list/animated-list.css">
+<link rel="stylesheet" href="/small-replies/interactions/pull-to-refresh/pull-to-refresh.css">
+
+<div class="reply-pull-to-refresh" id="feed" role="region" aria-label="Messages" tabindex="0" style="height: 168px">
+  <div class="reply-pull-to-refresh__indicator" aria-hidden="true"></div>
+  <ul class="reply-pull-to-refresh__content reply-animated-list">
+    <li>Design review moved to 3pm</li>
+    <li>Invoice paid</li>
+    <li>New comment on Homepage</li>
+    <li>Build finished</li>
+    <li>2 people joined your team</li>
+  </ul>
+</div>
+<button type="button" class="reply-button reply-button--quiet" id="feed-refresh">Refresh</button>
+```
+
+```js
+import { createPullToRefresh } from '/small-replies/interactions/pull-to-refresh/pull-to-refresh.js';
+
+const feed = createPullToRefresh(document.querySelector('#feed'), {
+  mouse: true, // lets you try it without a touch screen
+  onRefresh: () => new Promise((resolve) => setTimeout(resolve, 1400)),
+});
+document.querySelector('#feed-refresh').addEventListener('click', feed.refresh);
+```
+
+## React
+
+```jsx
+import { Button, PullToRefresh } from 'small-replies/react';
+
+const controls = useRef(null);
+
+<PullToRefresh label="Messages" controls={controls} onRefresh={fetchMessages} style={{ height: 320 }}>
+  <MessageList />
+</PullToRefresh>
+<Button quiet onClick={() => controls.current.refresh()}>Refresh</Button>
+```
+
+## Vue
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { createPullToRefresh } from 'small-replies';
+
+const messages = ref(['Design review moved to 3pm', 'Invoice paid', 'New comment on Homepage', 'Build finished']);
+const fetchMessages = () => new Promise((resolve) => setTimeout(resolve, 1400)); // your request
+
+const root = ref(null);
+let feed;
+onMounted(() => {
+  feed = createPullToRefresh(root.value, { onRefresh: fetchMessages });
+});
+onBeforeUnmount(() => feed.destroy());
+const refresh = () => feed.refresh();
+</script>
+
+<template>
+  <div ref="root" class="reply-pull-to-refresh" role="region" aria-label="Messages" tabindex="0" style="height: 168px">
+    <div class="reply-pull-to-refresh__indicator" aria-hidden="true"></div>
+    <ul class="reply-pull-to-refresh__content reply-animated-list">
+      <li v-for="message in messages" :key="message">{{ message }}</li>
+    </ul>
+  </div>
+  <button type="button" class="reply-button reply-button--quiet" @click="refresh">Refresh</button>
+</template>
+```
+
+## Svelte
+
+```svelte
+<script>
+  import { createPullToRefresh } from 'small-replies';
+
+  let messages = $state(['Design review moved to 3pm', 'Invoice paid', 'New comment on Homepage', 'Build finished']);
+  const fetchMessages = () => new Promise((resolve) => setTimeout(resolve, 1400)); // your request
+
+  let feed;
+  function pullToRefresh(el) {
+    feed = createPullToRefresh(el, { onRefresh: fetchMessages });
+    return feed.destroy;
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need focus to scroll it) -->
+<div {@attach pullToRefresh} class="reply-pull-to-refresh" role="region" aria-label="Messages" tabindex="0" style="height: 168px">
+  <div class="reply-pull-to-refresh__indicator" aria-hidden="true"></div>
+  <ul class="reply-pull-to-refresh__content reply-animated-list">
+    {#each messages as message (message)}
+      <li>{message}</li>
+    {/each}
+  </ul>
+</div>
+<button type="button" class="reply-button reply-button--quiet" onclick={() => feed.refresh()}>Refresh</button>
+```
+
+Needs Svelte 5.29 or newer, for `{@attach}`.
+
+## Options
+
+Pass these to `createPullToRefresh(element, options)`. The React version takes the same names as props.
+
+| Option | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `onRefresh` | `() => Promise` | does nothing | Fetches the new content. |
+| `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
+| `threshold` | `number` | `64` | How far the list must move before letting go refreshes it, in px. It never moves more than 120. |
+| `mouse` | `boolean` | `false` | Also allows dragging with a mouse. |
+| `messages` | `{ loading, done, error }` | `"Refreshing", "Up to date", "Couldn’t refresh. Try again."` | Announced to screen readers. `error` is also shown after the list. |
+
+`createPullToRefresh(element, options)` returns:
+
+| Method | What it does |
+| --- | --- |
+| `refresh()` | Refreshes. Call it from your visible refresh button. |
+| `destroy()` | Removes the listeners and anything it added. |
+
+React only:
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | `string` | required | Names the scroll area for screen readers. |
+| `controls` | `ref` | – | Receives `{ refresh }`, for your refresh button. |
+
+## Accessibility
+
+- The gesture needs a visible button that does the same thing (WCAG 2.5.7).
+- Announces refreshing, then the result, and sets `aria-busy`.
+- A failed refresh also shows a message after the list. It stays until the next try; set it with `messages.error`.
+- The scroll area is focusable, so keyboard users can scroll it.
+- Reduced motion: still follows the finger, but snaps back instead of gliding.
+
+## Files
+
+To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
+
+- **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/pull-to-refresh/pull-to-refresh.css](pull-to-refresh.css)
+- **JavaScript:** [interactions/pull-to-refresh/pull-to-refresh.js](pull-to-refresh.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **React, as well:** [interactions/pull-to-refresh/PullToRefresh.jsx](PullToRefresh.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
+
+The HTML example also borrows styles from [button](../../interactions/button/button.css) and [animated-list](../../interactions/animated-list/animated-list.css). You only need them if you keep that markup.

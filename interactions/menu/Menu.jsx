@@ -1,0 +1,21 @@
+'use client';
+
+import { createMenu } from './menu.js';
+import { useEnhancer } from '../../react/useEnhancer.js';
+
+/** items: [{ value, label, disabled }] */
+export function Menu({ label, items, onSelect, className = '', ...props }) {
+  const [ref] = useEnhancer(createMenu, { onSelect }, [items.map((item) => item.value).join()]);
+  return (
+    <div ref={ref} className={`reply-menu ${className}`} {...props}>
+      <button type="button" className="reply-button reply-button--quiet reply-menu__trigger">{label}</button>
+      <div className="reply-menu__list">
+        {items.map((item) => (
+          <button key={item.value} type="button" className="reply-menu__item" data-value={item.value} disabled={item.disabled}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,60 @@
+/* Shared keyframes and primitives. Load after tokens.css. */
+@keyframes reply-spin { to { rotate: 1turn; } }
+@keyframes reply-pulse { 50% { opacity: 0.35; } }
+@keyframes reply-shake {
+  20%, 60% { translate: calc(-4px * var(--reply-travel)) 0; }
+  40%, 80% { translate: calc(4px * var(--reply-travel)) 0; }
+}
+
+[class^='reply-']:focus-visible,
+[class*=' reply-']:focus-visible {
+  outline: 2px solid var(--reply-color-focus);
+  outline-offset: 2px;
+}
+
+.reply-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reply-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1.125em;
+  height: 1.125em;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: var(--reply-anim-spin) var(--reply-duration-loop) linear infinite;
+}
+
+/* The message a control shows when its action fails (createErrorNote). */
+.reply-error {
+  display: block;
+  margin-block-start: 6px;
+  color: var(--reply-color-danger);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: reply-appear var(--reply-duration-base) var(--reply-ease-out);
+}
+@keyframes reply-appear { from { opacity: 0; } }
+
+.reply-label { display: block; margin-block-end: 6px; font-weight: 500; }
+
+.reply-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--reply-color-border);
+  border-radius: var(--reply-radius);
+  background: var(--reply-color-surface);
+  color: var(--reply-color-text);
+  font: inherit;
+  transition: border-color var(--reply-duration-fast) var(--reply-ease-out);
+}
+.reply-input:hover { border-color: var(--reply-color-text); }

@@ -1,0 +1,25 @@
+.reply-character-counter__status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 6px;
+  color: var(--reply-color-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.reply-character-counter__ring { width: 20px; height: 20px; rotate: -90deg; }
+.reply-character-counter__ring circle { fill: none; stroke: var(--reply-color-subtle); stroke-width: 2.5; }
+.reply-character-counter__ring circle + circle {
+  stroke: var(--reply-color-text);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - 100 * var(--reply-used, 0));
+  transition:
+    stroke-dashoffset var(--reply-move-fast) var(--reply-ease-out),
+    stroke var(--reply-duration-fast) var(--reply-ease-out);
+}
+.reply-character-counter[data-state='near'] .reply-character-counter__status { color: var(--reply-color-text); font-weight: 600; }
+.reply-character-counter[data-state='over'] .reply-character-counter__status { color: var(--reply-color-danger); font-weight: 600; }
+.reply-character-counter[data-state='over'] .reply-character-counter__ring circle + circle { stroke: var(--reply-color-danger); }
+.reply-character-counter[data-state='over'] .reply-input { border-color: var(--reply-color-danger); }
+.reply-character-counter textarea { display: block; resize: vertical; }

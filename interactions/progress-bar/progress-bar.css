@@ -1,0 +1,31 @@
+.reply-progress-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--reply-color-subtle);
+}
+.reply-progress-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--reply-color-accent);
+  /* translate, not width: no layout work, and the round end stays round */
+  transform: translateX(calc(-100% + 100% * var(--reply-progress, 0)));
+  transition:
+    transform var(--reply-move-slow) var(--reply-ease-out),
+    background-color var(--reply-duration-base) var(--reply-ease-out);
+}
+.reply-progress-bar[data-state='complete'] .reply-progress-bar__fill { background: var(--reply-color-success); }
+.reply-progress-bar[data-state='indeterminate'] .reply-progress-bar__fill {
+  width: 40%;
+  transform: none;
+  animation: var(--reply-anim-slide) calc(var(--reply-duration-loop) * 1.75) var(--reply-ease-in-out) infinite;
+}
+@keyframes reply-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (forced-colors: active) {
+  .reply-progress-bar { border: 1px solid; }
+  .reply-progress-bar__fill { background: Highlight; }
+}

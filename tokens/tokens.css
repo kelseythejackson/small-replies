@@ -1,0 +1,72 @@
+/* Design tokens. Override any of these on :root (or a subtree) to re-theme.
+   JavaScript reads the same variables, so timing has one source of truth. */
+:root {
+  /* Duration */
+  --reply-duration-instant: 100ms; /* press, hover */
+  --reply-duration-fast: 150ms;    /* fades, exits, small color changes */
+  --reply-duration-base: 220ms;    /* most enters and state changes */
+  --reply-duration-slow: 320ms;    /* size and position changes */
+  --reply-duration-slower: 500ms;  /* one-off celebrations */
+  --reply-duration-loop: 800ms;    /* one spinner turn */
+
+  /* Easing */
+  --reply-ease-out: cubic-bezier(0.22, 1, 0.36, 1);        /* entering */
+  --reply-ease-in: cubic-bezier(0.4, 0, 1, 1);             /* leaving */
+  --reply-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);     /* moving on screen */
+  --reply-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* small playful overshoot */
+
+  /* Motion switches. Reduced motion changes these, not each component. */
+  --reply-travel: 1;                            /* multiplies every distance and scale */
+  --reply-move-fast: var(--reply-duration-fast);   /* durations for things that change place or size */
+  --reply-move-base: var(--reply-duration-base);
+  --reply-move-slow: var(--reply-duration-slow);
+  --reply-anim-spin: reply-spin;                   /* keyframes used by looping effects */
+  --reply-anim-shimmer: reply-shimmer;
+  --reply-anim-slide: reply-slide;
+  --reply-anim-burst: reply-burst;
+
+  /* Color. light-dark() follows the page's color-scheme. */
+  --reply-color-text: light-dark(#1f1f21, #f1f1f3);
+  --reply-color-muted: light-dark(#5e5e66, #a6a6b0);
+  --reply-color-surface: light-dark(#ffffff, #1c1c20);
+  --reply-color-subtle: light-dark(#ececf0, #2c2c32);
+  --reply-color-border: light-dark(#85858f, #7b7b87);
+  --reply-color-accent: light-dark(#1f1f21, #f1f1f3);
+  --reply-color-on-accent: light-dark(#ffffff, #1c1c20);
+  --reply-color-success: light-dark(#17754a, #5fcf98);
+  --reply-color-danger: light-dark(#bd2a1c, #ff9385);
+  --reply-color-like: light-dark(#d0215a, #ff7ba3);
+  --reply-color-focus: light-dark(#1f5fd6, #8ab4ff);
+
+  /* Shape and layering */
+  --reply-radius: 8px;
+  --reply-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
+  --reply-z-menu: 100;
+  --reply-z-toast: 1000;
+}
+
+/* Reduced motion: keep fades and color, drop travel, scaling and loops.
+   <html data-reply-motion="reduce | full"> overrides the system setting,
+   for apps that offer their own switch. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-reply-motion='full']) {
+    --reply-travel: 0;
+    --reply-move-fast: 0ms;
+    --reply-move-base: 0ms;
+    --reply-move-slow: 0ms;
+    --reply-anim-spin: reply-pulse;
+    --reply-anim-shimmer: none;
+    --reply-anim-slide: reply-pulse;
+    --reply-anim-burst: none;
+  }
+}
+:root[data-reply-motion='reduce'] {
+  --reply-travel: 0;
+  --reply-move-fast: 0ms;
+  --reply-move-base: 0ms;
+  --reply-move-slow: 0ms;
+  --reply-anim-spin: reply-pulse;
+  --reply-anim-shimmer: none;
+  --reply-anim-slide: reply-pulse;
+  --reply-anim-burst: none;
+}

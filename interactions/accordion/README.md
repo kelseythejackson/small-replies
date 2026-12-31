@@ -1,0 +1,164 @@
+<!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+# Accordion
+
+Opens a section in place, so people keep their position on the page.
+
+**When to use:** Secondary detail such as FAQs and advanced settings.
+
+**Trigger:** Click, Enter, Space
+
+| Motion | Duration | Easing |
+| --- | --- | --- |
+| Height | 320ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Content fade | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Chevron | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+
+## HTML and JavaScript
+
+```html
+<link rel="stylesheet" href="/small-replies/tokens/tokens.css">
+<link rel="stylesheet" href="/small-replies/shared/base.css">
+<link rel="stylesheet" href="/small-replies/interactions/accordion/accordion.css">
+
+<div class="reply-accordion" id="faq" data-reply="accordion" data-reply-single>
+  <div class="reply-accordion__item">
+    <h4 class="reply-accordion__heading">
+      <button type="button" class="reply-accordion__trigger" aria-expanded="true">Can I change plans later?</button>
+    </h4>
+    <div class="reply-accordion__panel" data-open="true">
+      <div class="reply-accordion__content"><p>Yes. Changes apply from your next billing date.</p></div>
+    </div>
+  </div>
+  <div class="reply-accordion__item">
+    <h4 class="reply-accordion__heading">
+      <button type="button" class="reply-accordion__trigger" aria-expanded="false">Who can see my projects?</button>
+    </h4>
+    <div class="reply-accordion__panel" data-open="false">
+      <div class="reply-accordion__content"><p>Only the people you invite, unless you share a public link.</p></div>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { createAccordion } from '/small-replies/interactions/accordion/accordion.js';
+
+createAccordion(document.querySelector('#faq'), { single: true });
+```
+
+Or skip that script: `init()` from `index.js` sets up every `data-reply="accordion"` element. It cannot pass `onToggle`, so keep the script when you need that.
+
+## React
+
+```jsx
+import { Accordion } from 'small-replies/react';
+
+<Accordion single defaultOpen="plans" items={[
+  { id: 'plans', title: 'Can I change plans later?', content: 'Yes.' },
+  { id: 'privacy', title: 'Who can see my projects?', content: 'Only the people you invite, unless you share a public link.' },
+]} />
+```
+
+## Vue
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { createAccordion } from 'small-replies';
+
+const root = ref(null);
+let accordion;
+onMounted(() => {
+  accordion = createAccordion(root.value, { single: true });
+});
+onBeforeUnmount(() => accordion.destroy());
+</script>
+
+<template>
+  <div ref="root" class="reply-accordion">
+    <div class="reply-accordion__item">
+      <h4 class="reply-accordion__heading">
+        <button type="button" class="reply-accordion__trigger" aria-expanded="true">Can I change plans later?</button>
+      </h4>
+      <div class="reply-accordion__panel" data-open="true">
+        <div class="reply-accordion__content"><p>Yes. Changes apply from your next billing date.</p></div>
+      </div>
+    </div>
+    <div class="reply-accordion__item">
+      <h4 class="reply-accordion__heading">
+        <button type="button" class="reply-accordion__trigger" aria-expanded="false">Who can see my projects?</button>
+      </h4>
+      <div class="reply-accordion__panel" data-open="false">
+        <div class="reply-accordion__content"><p>Only the people you invite, unless you share a public link.</p></div>
+      </div>
+    </div>
+  </div>
+</template>
+```
+
+## Svelte
+
+```svelte
+<script>
+  import { createAccordion } from 'small-replies';
+</script>
+
+<div {@attach (el) => createAccordion(el, { single: true }).destroy} class="reply-accordion">
+  <div class="reply-accordion__item">
+    <h4 class="reply-accordion__heading">
+      <button type="button" class="reply-accordion__trigger" aria-expanded="true">Can I change plans later?</button>
+    </h4>
+    <div class="reply-accordion__panel" data-open="true">
+      <div class="reply-accordion__content"><p>Yes. Changes apply from your next billing date.</p></div>
+    </div>
+  </div>
+  <div class="reply-accordion__item">
+    <h4 class="reply-accordion__heading">
+      <button type="button" class="reply-accordion__trigger" aria-expanded="false">Who can see my projects?</button>
+    </h4>
+    <div class="reply-accordion__panel" data-open="false">
+      <div class="reply-accordion__content"><p>Only the people you invite, unless you share a public link.</p></div>
+    </div>
+  </div>
+</div>
+```
+
+Needs Svelte 5.29 or newer, for `{@attach}`.
+
+## Options
+
+Pass these to `createAccordion(element, options)`. The React version takes the same names as props.
+
+| Option | Type | Default | What it does | HTML attribute |
+| --- | --- | --- | --- | --- |
+| `single` | `boolean` | `false` | Opening one section closes the others. | `data-reply-single` |
+| `onToggle` | `(index, open) => void` | – | Runs when a section opens or closes. Sections closed by `single` do not call it. | – |
+
+`createAccordion(element, options)` returns:
+
+| Method | What it does |
+| --- | --- |
+| `toggle(index, open)` | Opens or closes a section. Leave out `open` to switch it. |
+| `destroy()` | Removes the listeners and anything it added. |
+
+React only:
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `items` | `{ id, title, content }[]` | required | The sections, in order. |
+| `defaultOpen` | `string` | – | The `id` of the section that starts open. |
+| `headingLevel` | `number` | `3` | Heading level for the titles, to fit your page outline. |
+
+## Accessibility
+
+- Each trigger is a real button inside a heading, with `aria-expanded` and `aria-controls`. Choose the heading level that fits your page.
+- Closed panels are `inert`, so hidden links cannot be tabbed to.
+- Reduced motion: opens at once with a fade.
+
+## Files
+
+To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
+
+- **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/accordion/accordion.css](accordion.css)
+- **JavaScript:** [interactions/accordion/accordion.js](accordion.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **React, as well:** [interactions/accordion/Accordion.jsx](Accordion.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
