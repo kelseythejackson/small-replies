@@ -18,9 +18,12 @@ export const Field = forwardRef(function Field({ label, error, ...props }, ref) 
   );
 });
 
-/** Pass `fieldsKey` when fields are added or removed, so they get picked up. */
-export const ValidatedForm = forwardRef(function ValidatedForm({ validators = {}, onSubmit, fieldsKey, children, ...props }, forwardedRef) {
-  const [node] = useEnhancer(createValidatedForm, { validators, onSubmit }, [fieldsKey]);
+/**
+ * If `onSubmit` returns a promise, a LoadingButton with type="submit" shows the progress.
+ * Pass `fieldsKey` when fields are added or removed, so they get picked up.
+ */
+export const ValidatedForm = forwardRef(function ValidatedForm({ validators = {}, onSubmit, onError, errorMessage, fieldsKey, children, ...props }, forwardedRef) {
+  const [node] = useEnhancer(createValidatedForm, { validators, onSubmit, onError, errorMessage }, [fieldsKey]);
   const ref = useMergedRefs(node, forwardedRef);
   return <form ref={ref} {...props}>{children}</form>;
 });

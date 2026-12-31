@@ -2,7 +2,8 @@
  * Wraps a create*() function so each element has at most one live instance.
  * Calling it again on the same element replaces the first instance, so the
  * newest options win and no listener is attached twice.
- * create.has(element) tells whether the element is already set up.
+ * create.has(element) tells whether the element is already set up, and
+ * create.get(element) returns its live instance.
  */
 export function once(setup) {
   const live = new WeakMap(); // element -> instance
@@ -21,5 +22,9 @@ export function once(setup) {
     return instance;
   }
   create.has = (element) => live.has(element);
+  create.get = (element) => live.get(element);
   return create;
 }
+
+/** Forms set up by createValidatedForm. They decide when their submit button is busy. */
+export const managedForms = new WeakSet();
