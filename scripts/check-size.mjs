@@ -39,7 +39,7 @@ for (const [name, limit] of Object.entries(elements)) {
   });
   const [{ text, contents }] = outputFiles;
   const size = gzipSync(contents).length;
-  const tags = [...text.matchAll(/\("(reply-[\w-]+)",\w/g)].map(([, tag]) => tag).join(', '); // the calls of define()
+  const tags = [...text.matchAll(/\("(reply-[\w-]+)",[\w$]/g)].map(([, tag]) => tag).join(', '); // the calls of define()
   const ok = size <= limit && tags === [...(children[name] ?? []), name].map((one) => `reply-${one}`).join(', ');
   console[ok ? 'log' : 'error'](`${ok ? 'ok' : 'FAIL'}: the ${name} element alone is ${size} bytes gzipped, limit ${limit}, and registers ${tags || 'nothing'}`);
   if (!ok) process.exitCode = 1;

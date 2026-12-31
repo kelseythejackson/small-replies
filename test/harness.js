@@ -4,7 +4,7 @@ import { catalog } from '../catalog.js';
 // Safari can run scripts before the CSS is there, and lists a stylesheet before its imports have arrived.
 const loaded = (sheet) => Boolean(sheet) && [...sheet.cssRules].every((rule) => !(rule instanceof CSSImportRule) || loaded(rule.styleSheet));
 const styles = () => [...document.styleSheets].find((sheet) => sheet.href?.endsWith('/index.css'));
-while (!loaded(styles())) await new Promise((r) => setTimeout(r, 10));
+while (document.querySelector('link[href$="index.css"]') && !loaded(styles())) await new Promise((r) => setTimeout(r, 10));
 
 export const fixture = document.querySelector('#fixture');
 const results = [];

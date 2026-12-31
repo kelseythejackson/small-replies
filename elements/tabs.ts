@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import type { TabsInstance } from 'small-replies';
 import { createTabs } from 'small-replies/interactions/tabs/tabs.js';
 import tabsCss from '../interactions/tabs/tabs.css';
+import { Children } from './children.js';
 import { define } from './define.js';
 import { Enhancer } from './enhancer.js';
 import { send } from './events.js';
@@ -81,6 +82,7 @@ export class ReplyTabs extends LitElement {
   private tabs: ReplyTab[] = [];
   private parts: Element[] = [];
   private version = 0;
+  private inside = new Children(this);
   private enhancer = new Enhancer<TabsInstance>(this, () => this.start(), () => [this.version]);
 
   /** Position of the chosen tab, or -1. */
@@ -125,7 +127,7 @@ export class ReplyTabs extends LitElement {
 
   /** Tabs and panels may come and go. The chosen one stays. */
   protected override willUpdate() {
-    const parts = [...this.children].filter((el) => el instanceof ReplyTab || el instanceof ReplyTabPanel);
+    const parts = this.inside.all.filter((el) => el instanceof ReplyTab || el instanceof ReplyTabPanel);
     if (parts.length === this.parts.length && parts.every((part, i) => part === this.parts[i])) return;
     this.parts = parts;
     this.tabs = parts.filter((part) => part instanceof ReplyTab);

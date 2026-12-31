@@ -41,8 +41,10 @@ npm test
 
 - They are in `elements/`, in TypeScript. They reuse the CSS and the `create*()` functions, so fix a behavior there and not in the element. `Enhancer` in [elements/enhancer.ts](elements/enhancer.ts) connects the two.
 - One with several parts is a parent with a child element for each, as `<reply-tabs>` is. The children may come and go, because a framework may be in charge of them, so never add, move or remove any.
+- One that renders something else depending on its children asks `Children` in [elements/children.ts](elements/children.ts) for them. A server does not know them, and the first render in the browser has to match the server's.
+- What one adds to the page itself, outside its shadow DOM, needs its CSS in [elements/page-styles.ts](elements/page-styles.ts), for pages that load only the CDN file.
 - The demo runs them from `dist/`, so run `npm run build` after a change to see it there.
-- A new one needs a line in [scripts/build.mjs](scripts/build.mjs), `elements/index.ts` and [scripts/check-size.mjs](scripts/check-size.mjs), and tests in [test/elements.js](test/elements.js). For the demo, give its interaction in [catalog.js](catalog.js) an `element`.
+- A new one needs a line in [scripts/build.mjs](scripts/build.mjs), `elements/index.ts` and [scripts/check-size.mjs](scripts/check-size.mjs), tests in [test/elements.js](test/elements.js), and a place in [test/server-markup.js](test/server-markup.js). For the demo, give its interaction in [catalog.js](catalog.js) an `element`.
 
 ## Other commands
 

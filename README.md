@@ -217,7 +217,8 @@ Some have a child element for each part, so there are no class names to write:
 - **Forms:** `<reply-button type="submit">` checks and submits its form, but does not send a name and value. Pressing Enter in a form with several fields needs a native `<button class="reply-button">`. A loading button that submits a form needs the [native markup](interactions/loading-button/README.md) too.
 - **Native buttons:** the button in a tooltip has to be a native `<button>`, not `<reply-button>`. Screen readers cannot follow its description into a web component.
 - **Vue:** set `compilerOptions.isCustomElement` to `(tag) => tag.startsWith('reply-')`.
-- **Without a bundler:** load `dist/small-replies-elements.min.js`, which includes Lit, and `index.css`.
+- **Without a bundler:** load `dist/small-replies-elements.min.js`. It includes Lit and the styles the web components need, so one script is enough. To use the CSS classes too, also load `dist/small-replies.min.css`.
+- **Rendering on a server:** they work with [`@lit-labs/ssr`](https://lit.dev/docs/ssr/overview/), which is experimental. In the browser, import `@lit-labs/ssr-client/lit-element-hydrate-support.js` before anything else that uses Lit, or everything shows twice. A segmented control does not show which option is chosen until then.
 
 ### One interaction only
 

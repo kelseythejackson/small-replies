@@ -61,6 +61,8 @@ const runBundled = (name, engine, options) => run(`${name}, bundled files`, engi
 /** Every interaction, with the system asking for less motion. */
 const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
 const runElements = (name, engine, options) => run(`${name}, web components`, engine, options, 'elements.html');
+const runServer = (name, engine, options) => run(`${name}, web components from a server`, engine, options, 'server.html');
+const runCdn = (name, engine, options) => run(`${name}, web components from a CDN`, engine, options, 'cdn.html');
 
 /**
  * The landing and demo pages read tokens from the CSS, and Safari runs scripts before the CSS is
@@ -124,6 +126,8 @@ const suites = {
     runReducedMotion('Chrome', chromium, chrome),
     runBundled('Chrome', chromium, chrome),
     runElements('Chrome', chromium, chrome),
+    runServer('Chrome', chromium, chrome),
+    runCdn('Chrome', chromium, chrome),
     openPages('Chrome', chromium, chrome, false),
     openPages('Chrome, late styles', chromium, chrome, true),
   ],
@@ -133,6 +137,8 @@ const suites = {
     runReducedMotion('WebKit', webkit, {}),
     runBundled('WebKit', webkit, {}),
     runElements('WebKit', webkit, {}),
+    runServer('WebKit', webkit, {}),
+    runCdn('WebKit', webkit, {}),
     openPages('WebKit, late styles', webkit, {}, true),
   ],
   firefox: () => [
@@ -140,6 +146,8 @@ const suites = {
     runReducedMotion('Firefox', firefox, {}),
     runBundled('Firefox', firefox, {}),
     runElements('Firefox', firefox, {}),
+    runServer('Firefox', firefox, {}),
+    runCdn('Firefox', firefox, {}),
     openPages('Firefox', firefox, {}, false),
   ],
 };

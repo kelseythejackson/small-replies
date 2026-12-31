@@ -4,6 +4,7 @@ import type { DialogInstance } from 'small-replies';
 import { createDialog } from 'small-replies/interactions/dialog/dialog.js';
 import baseCss from '../shared/base.css';
 import dialogCss from '../interactions/dialog/dialog.css';
+import { Children } from './children.js';
 import { define } from './define.js';
 import { Enhancer } from './enhancer.js';
 import { send } from './events.js';
@@ -37,6 +38,7 @@ export class ReplyDialog extends LitElement {
   closeOnBackdrop?: boolean;
 
   @query('dialog') private dialog!: HTMLDialogElement;
+  private inside = new Children(this);
   private quiet = false; // closed from code
   private enhancer = new Enhancer<DialogInstance>(this, () => createDialog(this.dialog, {
     closeOnBackdrop: this.closeOnBackdrop,
@@ -69,11 +71,12 @@ export class ReplyDialog extends LitElement {
   }
 
   protected override render() {
+    const noFooter = this.inside.known && !this.inside.all.some((el) => el.slot === 'footer');
     return html`
       <dialog part="dialog" class="reply-dialog" aria-label=${this.label || nothing} aria-labelledby=${this.label ? nothing : 'heading'}>
         <div id="heading" class="reply-dialog__title"><slot name="heading"></slot></div>
         <slot></slot>
-        <div part="footer" class="reply-dialog__actions" ?hidden=${!this.querySelector(':scope > [slot="footer"]')}>
+        <div part="footer" class="reply-dialog__actions" ?hidden=${noFooter}>
           <slot name="footer" @slotchange=${() => this.requestUpdate()}></slot>
         </div>
       </dialog>

@@ -47,7 +47,7 @@ CI runs these on every pull request:
 
 - types, and all tests in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only.
 - every interaction with reduced motion: nothing moves, and it still completes
-- the web components, in all three browsers
+- the web components, in all three browsers: with a bundler, from a CDN without the CSS, and rendered on a server first
 - the size of Button, Toggle and each web component when imported alone, and of the three CDN files
 - that the READMEs match [catalog.js](catalog.js)
 

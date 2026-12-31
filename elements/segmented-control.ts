@@ -4,6 +4,7 @@ import type { SegmentedControlInstance } from 'small-replies';
 import { createSegmentedControl } from 'small-replies/interactions/segmented-control/segmented-control.js';
 import baseCss from '../shared/base.css';
 import segmentedCss from '../interactions/segmented-control/segmented-control.css';
+import { Children } from './children.js';
 import { define } from './define.js';
 import { Enhancer } from './enhancer.js';
 
@@ -51,6 +52,8 @@ export class ReplySegmentedControl extends LitElement {
     css`
       :host { display: block; }
       :host([hidden]) { display: none; }
+      /* From a server, before the script: as wide and high as the options will be */
+      .reply-segmented-control__list > slot { display: flex; align-items: center; gap: 32px; min-height: 38px; padding: 0 16px; color: var(--reply-color-muted); font-weight: 500; }
     `,
   ];
 
@@ -61,6 +64,7 @@ export class ReplySegmentedControl extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private fieldsetDisabled = false;
+  private inside = new Children(this);
   private segments: ReplySegment[] = [];
   private atFirst?: string;
   private version = 0;
@@ -105,7 +109,7 @@ export class ReplySegmentedControl extends LitElement {
   formStateRestoreCallback(value: string) { this.value = value; }
 
   protected override willUpdate() {
-    const now = this.options;
+    const now = this.inside.known ? this.options : [];
     if (now.length === this.segments.length && now.every((one, i) => one === this.segments[i])) return;
     this.segments = now;
     const last = now.filter((one) => one.checked).at(-1);
@@ -124,6 +128,7 @@ export class ReplySegmentedControl extends LitElement {
               <input type="radio" name="segment" .value=${this.valueFor(one)} ?disabled=${one.disabled}>
               <span><slot name=${`segment-${i}`}></slot></span>
             </label>`)}
+          ${this.inside.known ? nothing : html`<slot></slot>`}
           <span part="indicator" class="reply-segmented-control__indicator" aria-hidden="true"></span>
         </div>
       </fieldset>

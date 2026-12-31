@@ -71,8 +71,8 @@ await build({
 });
 await build({
   ...elements,
-  entryPoints: { 'small-replies-elements.min': resolve(root, 'elements/index.ts') },
-  outdir, minify: true, banner: { js: banner }, // for CDNs, with Lit inside
+  entryPoints: { 'small-replies-elements.min': resolve(root, 'elements/cdn.ts') },
+  outdir, minify: true, banner: { js: banner }, // for CDNs, with Lit and the styles inside
 });
 
 // Types for importing one file, such as small-replies/interactions/toast/toast.js.
