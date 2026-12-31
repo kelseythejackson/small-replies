@@ -40,7 +40,9 @@ npm test
 ## Change a web component
 
 - They are in `elements/`, in TypeScript. They reuse the CSS and the `create*()` functions, so fix a behavior there and not in the element. `Enhancer` in [elements/enhancer.ts](elements/enhancer.ts) connects the two.
-- A new one needs a line in [scripts/build.mjs](scripts/build.mjs), `elements/index.ts` and [scripts/check-size.mjs](scripts/check-size.mjs), and tests in [test/elements.js](test/elements.js).
+- One with several parts is a parent with a child element for each, as `<reply-tabs>` is. The children may come and go, because a framework may be in charge of them, so never add, move or remove any.
+- The demo runs them from `dist/`, so run `npm run build` after a change to see it there.
+- A new one needs a line in [scripts/build.mjs](scripts/build.mjs), `elements/index.ts` and [scripts/check-size.mjs](scripts/check-size.mjs), and tests in [test/elements.js](test/elements.js). For the demo, give its interaction in [catalog.js](catalog.js) an `element`.
 
 ## Other commands
 

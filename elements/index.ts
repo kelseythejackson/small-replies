@@ -1,8 +1,14 @@
+export { ReplyAccordion, ReplyAccordionItem } from './accordion.js';
 export { ReplyAnimatedNumber } from './animated-number.js';
 export { ReplyButton, type ReplyPressEvent } from './button.js';
 export { ReplyCopyButton } from './copy-button.js';
-export type { ReplyErrorEvent } from './events.js';
+export { ReplyDialog } from './dialog.js';
+export type { ReplyCloseEvent, ReplyErrorEvent, ReplyOpenEvent } from './events.js';
 export { ReplyLikeButton, type ReplyLikeChangeEvent } from './like-button.js';
 export { ReplyLoadingButton, type ReplyActionEvent } from './loading-button.js';
+export { ReplyMenuButton, ReplyMenuItem, type ReplyMenuSelectEvent } from './menu-button.js';
 export { ReplyNotificationBadge } from './notification-badge.js';
 export { ReplyProgressBar } from './progress-bar.js';
+export { ReplySegment, ReplySegmentedControl } from './segmented-control.js';
+export { ReplyTab, ReplyTabPanel, ReplyTabs, type ReplyTabSelectEvent } from './tabs.js';
+export { ReplyTooltip } from './tooltip.js';

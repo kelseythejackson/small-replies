@@ -7,6 +7,7 @@ Nothing to change in your code.
 ### Added
 
 - **Web components:** `<reply-loading-button>`, `<reply-copy-button>`, `<reply-progress-bar>`, `<reply-notification-badge>` and `<reply-animated-number>`. They use the same JavaScript, styles, announcements and reduced motion as the interactions they are named after. The [README](README.md#web-components) lists their attributes and events.
+- **Web components with children:** tabs (`<reply-tabs>`, `<reply-tab>`, `<reply-tab-panel>`), accordion (`<reply-accordion>`, `<reply-accordion-item>`), segmented control (`<reply-segmented-control>`, `<reply-segment>`), menu (`<reply-menu-button>`, `<reply-menu-item>`) and `<reply-dialog>`. A parent holds an element for each part, so there are no class names to write. `<reply-tooltip>` goes around a button.
 
 ### Fixed
 

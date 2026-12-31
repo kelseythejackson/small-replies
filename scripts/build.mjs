@@ -63,7 +63,8 @@ const elements = {
 await build({
   ...elements,
   entryPoints: [
-    'index', 'animated-number', 'button', 'copy-button', 'like-button', 'loading-button', 'notification-badge', 'progress-bar',
+    'index', 'accordion', 'animated-number', 'button', 'copy-button', 'dialog', 'like-button', 'loading-button', 'menu-button',
+    'notification-badge', 'progress-bar', 'segmented-control', 'tabs', 'tooltip',
   ].map((name) => resolve(root, `elements/${name}.ts`)),
   outdir: resolve(outdir, 'elements'), splitting: true, chunkNames: 'chunk-[hash]',
   external: ['lit', 'lit/*', 'small-replies', 'small-replies/*'],

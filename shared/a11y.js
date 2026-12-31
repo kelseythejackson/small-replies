@@ -55,9 +55,11 @@ export function createErrorNote(control, anchor = control) {
 /**
  * The modal dialog on top, if any. Everything outside it is inert, so focus tells
  * which one it is: the last one opened may come first in the page.
+ * <reply-dialog> has its dialog in shadow DOM, and shows what is added to the element itself.
  */
-export const topModal = () => document.activeElement?.closest('dialog:modal')
-  ?? [...document.querySelectorAll('dialog:modal')].at(-1) ?? null;
+const MODAL = 'dialog:modal, reply-dialog[open]';
+export const topModal = () => document.activeElement?.closest(MODAL)
+  ?? [...document.querySelectorAll(MODAL)].at(-1) ?? null;
 
 /** Speaks a message through a hidden live region. Use assertive for errors only. */
 export function announce(message, { assertive = false } = {}) {

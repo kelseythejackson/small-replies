@@ -23,8 +23,13 @@ for (const [name, limit] of Object.entries(limits)) {
 
 // Web components, without Lit. Importing one has to register it, and leave the others out.
 const elements = {
-  'animated-number': 2800, button: 3200, 'copy-button': 4300, 'like-button': 4200,
-  'loading-button': 4900, 'notification-badge': 3100, 'progress-bar': 3000,
+  accordion: 3700, 'animated-number': 2800, button: 3200, 'copy-button': 4300, dialog: 4100, 'like-button': 4200,
+  'loading-button': 4900, 'menu-button': 5600, 'notification-badge': 3100, 'progress-bar': 3000, 'segmented-control': 4100, tabs: 4000, tooltip: 2700,
+};
+
+// Elements that come with their parent.
+const children = {
+  accordion: ['accordion-item'], 'menu-button': ['menu-item'], 'segmented-control': ['segment'], tabs: ['tab', 'tab-panel'],
 };
 
 for (const [name, limit] of Object.entries(elements)) {
@@ -35,13 +40,13 @@ for (const [name, limit] of Object.entries(elements)) {
   const [{ text, contents }] = outputFiles;
   const size = gzipSync(contents).length;
   const tags = [...text.matchAll(/\("(reply-[\w-]+)",\w/g)].map(([, tag]) => tag).join(', '); // the calls of define()
-  const ok = size <= limit && tags === `reply-${name}`;
+  const ok = size <= limit && tags === [...(children[name] ?? []), name].map((one) => `reply-${one}`).join(', ');
   console[ok ? 'log' : 'error'](`${ok ? 'ok' : 'FAIL'}: the ${name} element alone is ${size} bytes gzipped, limit ${limit}, and registers ${tags || 'nothing'}`);
   if (!ok) process.exitCode = 1;
 }
 
 // Everything in one file. These grow with each interaction, so raise a limit when you add one.
-const bundled = { 'small-replies.min.css': 8000, 'small-replies.min.js': 21000, 'small-replies-elements.min.js': 16500 };
+const bundled = { 'small-replies.min.css': 8000, 'small-replies.min.js': 21000, 'small-replies-elements.min.js': 26500 };
 
 for (const [file, limit] of Object.entries(bundled)) {
   const size = gzipSync(await readFile(new URL(`../dist/${file}`, import.meta.url))).length;

@@ -62,7 +62,7 @@ Check these by hand for each interaction that changed:
 
 ### Size budgets
 
-Minified and gzipped. CI checks the last three, and the CDN files `small-replies.min.css` (8 kB), `small-replies.min.js` (21 kB) and `small-replies-elements.min.js` (16.5 kB). The others are targets.
+Minified and gzipped. CI checks the last three, and the CDN files `small-replies.min.css` (8 kB), `small-replies.min.js` (21 kB) and `small-replies-elements.min.js` (26.5 kB). The others are targets.
 
 | Bundle | At 0.7.0 | Budget |
 | --- | --- | --- |

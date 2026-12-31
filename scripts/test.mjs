@@ -98,6 +98,17 @@ async function openBoth(name, engine, options, late) {
       const wrong = times.filter((time) => !/^[1-9]/.test(time) && !/^0ms( linear)?$/.test(time));
       if (!times.length || wrong.length) fail(`times without a number: ${wrong.slice(0, 3).join(', ') || 'none shown'}`);
       if (path === '/' && !theme) fail('no theme code');
+      if (path === '/demo/') {
+        const width = await page.evaluate(() => document.querySelector('.specimen:not([hidden]) .handle').getAttribute('aria-valuenow'));
+        if (!(width > 0)) fail(`the resize handle has no value for screen readers: ${width}`);
+        // Picking the web component swaps every example that has one.
+        await page.evaluate(() => document.querySelector('[data-pick="Web component"]').click());
+        await page.waitForFunction(() => {
+          const examples = [...document.querySelectorAll('[data-element]')];
+          return examples.length && examples.every((one) => !one.hidden && one.previousElementSibling.hidden
+            && one.childElementCount && !one.querySelector(':not(:defined)'));
+        }, null, { timeout: 10_000 }).catch(() => fail('the web components did not show'));
+      }
     }));
     console.log(`${name}: opened the landing and demo pages`);
   } finally {

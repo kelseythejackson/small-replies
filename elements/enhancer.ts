@@ -16,7 +16,7 @@ export class Enhancer<I extends Instance> implements ReactiveController {
 
   constructor(
     private host: ReactiveControllerHost & Element,
-    private setup: () => I,
+    private setup: () => I | undefined, // undefined: not yet, try again at the next update
     private settings: () => unknown[] = () => [],
   ) {
     host.addController(this);

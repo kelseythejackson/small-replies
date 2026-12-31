@@ -1,4 +1,6 @@
 @layer reply {
+  /* The web component has these styles in its shadow DOM, so it is :host there.
+     Not together in :is(), which Safari does not support with :host(). */
   .reply-menu { position: relative; display: inline-block; }
   .reply-menu__list {
     /* In the top layer while it is open, so nothing clips it. JavaScript sets translate. */
@@ -26,9 +28,12 @@
       scale var(--reply-duration-instant) var(--reply-ease-in),
       visibility 0s var(--reply-duration-instant);
   }
-  .reply-menu[data-end] .reply-menu__list { --reply-menu-x: calc(50% + 50% * var(--reply-dir)); }
-  .reply-menu[data-flip] .reply-menu__list { transform-origin: var(--reply-menu-x) 100%; }
-  .reply-menu[data-open] .reply-menu__list {
+  .reply-menu[data-end] .reply-menu__list,
+  :host([data-end]) .reply-menu__list { --reply-menu-x: calc(50% + 50% * var(--reply-dir)); }
+  .reply-menu[data-flip] .reply-menu__list,
+  :host([data-flip]) .reply-menu__list { transform-origin: var(--reply-menu-x) 100%; }
+  .reply-menu[data-open] .reply-menu__list,
+  :host([data-open]) .reply-menu__list {
     visibility: visible;
     opacity: 1;
     scale: 1;
@@ -37,7 +42,8 @@
       scale var(--reply-duration-fast) var(--reply-ease-out),
       visibility 0s;
   }
-  .reply-menu__item {
+  .reply-menu__item,
+  :host(reply-menu-item) {
     display: block;
     width: 100%;
     min-height: 36px;
@@ -51,6 +57,8 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .reply-menu__item:focus { background: var(--reply-color-subtle); }
+  .reply-menu__item:focus,
+  :host(reply-menu-item:focus) { background: var(--reply-color-subtle); }
   .reply-menu__item:focus-visible { outline-offset: -2px; }
+  :host(reply-menu-item:focus-visible) { outline: 2px solid var(--reply-color-focus); outline-offset: -2px; }
 }

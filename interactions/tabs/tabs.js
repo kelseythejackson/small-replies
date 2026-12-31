@@ -2,6 +2,16 @@ import { ensureId } from '../../shared/a11y.js';
 import { animate } from '../../shared/motion.js';
 import { indexIn, once, ownParts, valueOf } from '../../shared/setup.js';
 
+/** In the web component the list is in the shadow DOM of root, and the tabs and panels are its children. */
+function partsOf(root) {
+  if (root.shadowRoot) {
+    const children = (tag) => [...root.children].filter((el) => el.localName === tag);
+    return { list: root.shadowRoot.querySelector('.reply-tabs__list'), tabs: children('reply-tab'), panels: children('reply-tab-panel') };
+  }
+  const [list] = ownParts(root, '.reply-tabs__list', '.reply-tabs__panel');
+  return { list, tabs: list ? [...list.querySelectorAll('.reply-tabs__tab')] : [], panels: ownParts(root, '.reply-tabs__panel') };
+}
+
 /**
  * Tabs with a sliding indicator. The nth .reply-tabs__tab controls the nth panel.
  * @param {HTMLElement} root
@@ -9,9 +19,7 @@ import { indexIn, once, ownParts, valueOf } from '../../shared/setup.js';
  *   value is the tab's data-value, or its text
  */
 export const createTabs = once(function createTabs(root, { onChange } = {}) {
-  const [list] = ownParts(root, '.reply-tabs__list', '.reply-tabs__panel');
-  const tabs = [...list.querySelectorAll('.reply-tabs__tab')];
-  const panels = ownParts(root, '.reply-tabs__panel');
+  const { list, tabs, panels } = partsOf(root);
   const ac = new AbortController();
   const { signal } = ac;
   let current = Math.max(0, tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'));
@@ -27,7 +35,11 @@ export const createTabs = once(function createTabs(root, { onChange } = {}) {
 
   function moveIndicator() {
     const tab = tabs[current];
-    list.style.setProperty('--reply-tab-x', `${tab.offsetLeft}px`);
+    // offsetLeft of a tab in a slot counts from somewhere outside the list.
+    const x = root.shadowRoot
+      ? tab.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft
+      : tab.offsetLeft;
+    list.style.setProperty('--reply-tab-x', `${x}px`);
     list.style.setProperty('--reply-tab-w', tab.offsetWidth / 100);
   }
   function render() {
@@ -50,7 +62,7 @@ export const createTabs = once(function createTabs(root, { onChange } = {}) {
   }
 
   list.addEventListener('click', (event) => {
-    const index = tabs.indexOf(event.target.closest('.reply-tabs__tab'));
+    const index = tabs.findIndex((tab) => tab.contains(event.target));
     if (index >= 0) select(index);
   }, { signal });
 
@@ -81,9 +93,9 @@ export const createTabs = once(function createTabs(root, { onChange } = {}) {
     destroy() { ac.abort(); resize.disconnect(); list.removeAttribute('data-ready'); },
   };
 }, (root) => {
-  const [list] = ownParts(root, '.reply-tabs__list', '.reply-tabs__panel');
+  const { list, tabs, panels } = partsOf(root);
+  const [tab, panel] = root.shadowRoot ? ['reply-tab', 'reply-tab-panel'] : ['.reply-tabs__tab', '.reply-tabs__panel'];
   if (!list) return '.reply-tabs__list';
-  const tabs = list.querySelectorAll('.reply-tabs__tab').length;
-  if (!tabs) return '.reply-tabs__tab';
-  return ownParts(root, '.reply-tabs__panel').length < tabs ? '.reply-tabs__panel for every tab' : undefined;
+  if (!tabs.length) return tab;
+  return panels.length < tabs.length ? `${panel} for every tab` : undefined;
 });

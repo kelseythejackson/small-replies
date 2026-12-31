@@ -28,7 +28,7 @@ export const createTooltip = once(function createTooltip(trigger, {
   tip.textContent = text;
   /** Everything outside an open modal is inert, so the tip lives in the dialog of its trigger. */
   function moveIn() {
-    const host = trigger.closest('dialog') ?? document.body;
+    const host = trigger.closest('dialog, reply-dialog') ?? document.body;
     if (tip.parentNode !== host) host.append(tip);
   }
   moveIn();
