@@ -1,0 +1,73 @@
+// Compiled by `npm run check:types`, never run. Each @ts-expect-error must be a real mistake.
+import 'small-replies/styles.css';
+import { createRef } from 'react';
+import { animate, createAnimatedList, createLoadingButton, createToaster, createTooltip, createValidatedForm, init } from 'small-replies';
+import type { SubmitResult } from 'small-replies';
+import * as R from 'small-replies/react';
+
+declare const button: HTMLButtonElement;
+declare const form: HTMLFormElement;
+declare const list: HTMLUListElement;
+declare function save(data: FormData): Promise<Response>;
+
+const cleanUp: () => void = init();
+cleanUp();
+createLoadingButton(button, { action: () => fetch('/save'), messages: { success: 'Saved' } }).destroy();
+createValidatedForm(form, {
+  validators: { email: (value) => (value.endsWith('@example.com') ? 'No' : undefined) },
+  onSubmit: async (data): Promise<SubmitResult | undefined> => ((await save(data)).ok ? undefined : { errors: { email: 'Taken' } }),
+});
+const toast = createToaster({ max: 2 });
+toast.error('Failed', { action: { label: 'Retry', onClick() {} } }).dismiss();
+void createAnimatedList(list).remove(button, { message: '' });
+void animate(button, [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast' });
+
+// @ts-expect-error: an option that does not exist
+createLoadingButton(button, { onClick() {} });
+// @ts-expect-error: a placement that does not exist
+createTooltip(button, { placement: 'left' });
+// @ts-expect-error: a form, not a button
+createValidatedForm(button);
+// @ts-expect-error: the message is required
+toast.show({ type: 'error' });
+
+function List() {
+  const { ref, update, remove } = R.useAnimatedList();
+  const typed = R.useAnimatedList<HTMLUListElement>();
+  const messages = R.useToast();
+  update(() => {});
+  return (
+    <>
+      <ul ref={ref}><li onClick={(event) => remove(event.currentTarget, () => {}, { message: 'Gone' })} /></ul>
+      <ul ref={typed.ref} onClick={() => messages.success('Saved')?.dismiss()} />
+    </>
+  );
+}
+
+const controls = createRef<R.PullToRefreshControls>();
+export const app = (
+  <R.ToastProvider max={3}>
+    <List />
+    <R.Button quiet ref={createRef<HTMLButtonElement>()} onClick={(event) => event.currentTarget.blur()} aria-label="x">Save</R.Button>
+    <R.ValidatedForm onSubmit={(data) => save(data)} className="wide" fieldsKey={2}>
+      <R.Field label="Email" name="email" type="email" required error="Enter an email" ref={createRef<HTMLInputElement>()} />
+      <R.LoadingButton type="submit">Send</R.LoadingButton>
+    </R.ValidatedForm>
+    <R.LikeButton count={3} onToggle={async (liked) => { liked.valueOf(); }} />
+    <R.Toggle name="news" onChange={(checked) => { checked.valueOf(); }}>News</R.Toggle>
+    <R.CheckboxGroup legend="Export" options={[{ value: 'a', label: 'A' }]} onChange={(values) => values.join()} />
+    <R.Menu label="File" items={[{ value: 'a', label: 'A' }]} onSelect={(value) => value.trim()} />
+    <R.PullToRefresh label="Inbox" controls={controls} onRefresh={() => fetch('/inbox')}><p>Mail</p></R.PullToRefresh>
+    <button onClick={() => controls.current?.refresh()}>Refresh</button>
+    <R.Skeleton loading lines={2}>Text</R.Skeleton>
+    <R.Accordion items={[{ id: 'a', title: 'A', content: <p /> }]} headingLevel={2} onToggle={(index, open) => [index, open]} />
+    <R.Tooltip text="Saves a draft"><button>Save</button></R.Tooltip>
+    <R.AnimatedNumber value={3} format={(value) => value.toFixed()} />
+    {/* @ts-expect-error: the label is required */}
+    <R.ProgressBar value={3} />
+    {/* @ts-expect-error: it keeps its own state */}
+    <R.Toggle checked>News</R.Toggle>
+    {/* @ts-expect-error: a prop that does not exist */}
+    <R.Skeleton loading shimmer />
+  </R.ToastProvider>
+);

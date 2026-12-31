@@ -1,23 +1,64 @@
 {
   "name": "small-replies",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Accessible micro-interactions in CSS and vanilla JavaScript, with React wrappers.",
+  "keywords": [
+    "micro-interactions",
+    "accessibility",
+    "animation",
+    "css",
+    "react",
+    "vue",
+    "svelte",
+    "ui"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kelseythejackson/small-replies.git"
+  },
   "type": "module",
+  "types": "./types/index.d.ts",
+  "files": [
+    "dist",
+    "index.css",
+    "index.js",
+    "interactions",
+    "react",
+    "shared",
+    "tokens",
+    "types",
+    "CHANGELOG.md"
+  ],
   "sideEffects": [
     "**/*.css"
   ],
   "exports": {
-    ".": "./index.js",
-    "./react": "./react/index.js",
-    "./styles.css": "./index.css",
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./styles.css": {
+      "types": "./types/styles.d.ts",
+      "default": "./index.css"
+    },
     "./*": "./*"
   },
   "scripts": {
     "demo": "python3 -m http.server 5199",
     "docs": "node scripts/build-docs.mjs",
     "share": "node scripts/build-share.mjs",
-    "build:test": "esbuild test/react.jsx --bundle --format=esm --jsx=automatic --outfile=test/react.bundle.js"
+    "build": "node scripts/build.mjs",
+    "prepare": "npm run build",
+    "build:test": "node scripts/build-test.mjs",
+    "check:types": "node scripts/check-types.mjs",
+    "pretest": "npm ci --prefix test/react-18 --no-audit --no-fund && npm run build:test",
+    "test": "npm run check:types && node scripts/test.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -32,8 +73,12 @@
     }
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
   }
 }

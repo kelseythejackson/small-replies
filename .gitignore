@@ -1,3 +1,6 @@
 node_modules
-test/react.bundle.js
+dist
+*.tgz
+test/*.bundle.js
 .DS_Store
+test/names.generated.ts

@@ -1,12 +1,28 @@
 # Small Replies
 
-18 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies and no build step.
+18 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
 
 ```bash
 npm run demo
 ```
 
 Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code.
+
+## Install
+
+It is not on npm yet. To install it in an app, make a package file in this folder:
+
+```bash
+npm install && npm pack
+```
+
+Then, in your app, install the file that made:
+
+```bash
+npm install ../small-replies/small-replies-0.4.0.tgz
+```
+
+Do not install the folder itself (`npm install ../small-replies`) in a React app. npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
 
 ## Quick start
 
@@ -35,7 +51,9 @@ import 'small-replies/styles.css';
 import { LikeButton, ToastProvider, useToast } from 'small-replies/react';
 ```
 
-Copy the folder into your source, or install it from a local path (`npm install ../small-replies`). The React files are `.jsx`, so your bundler has to compile them. In Next.js, add `transpilePackages: ['small-replies']`.
+[Install the package](#install). The components arrive compiled, for React 18 and 19, so your bundler has no JSX to handle.
+
+You can also copy the folder into your source and import `react/index.js`. Those files are `.jsx`, so your bundler has to compile them.
 
 ### Vue
 
@@ -61,7 +79,7 @@ onBeforeUnmount(() => toggle.destroy());
 </template>
 ```
 
-Install it from a local path (`npm install ../small-replies`). If you copy the folder into your source instead, import `index.js` and `index.css` by their path, such as `./small-replies/index.js`. There are no Vue components: you write the markup, set it up in `onMounted`, and call `destroy()` before the component goes away. Each README has a complete example.
+[Install the package](#install). If you copy the folder into your source instead, import `index.js` and `index.css` by their path, such as `./small-replies/index.js`. There are no Vue components: you write the markup, set it up in `onMounted`, and call `destroy()` before the component goes away. Each README has a complete example.
 
 ### Svelte
 
@@ -174,6 +192,10 @@ All timing, easing and color lives in [tokens/tokens.css](tokens/tokens.css). Ja
 
 Colors use `light-dark()`. Set `color-scheme: light dark` on `:root` to follow the system theme; without it you get the light colors.
 
+## TypeScript
+
+Types come with the package, for `small-replies` and `small-replies/react`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has no types.
+
 ## Reduced motion
 
 `tokens.css` handles the system setting for the whole library: distances and scales become 0, position changes become instant, and spinners pulse. Fades stay. If your app has its own switch, set `<html data-reply-motion="reduce">` or `"full"`.
@@ -190,6 +212,26 @@ Colors use `light-dark()`. Set `color-scheme: light dark` on `:root` to follow t
 - React components render the markup and reuse the same JavaScript. Toggle and LikeButton are uncontrolled, because they undo themselves when saving fails.
 - The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.
 - READMEs are generated from [catalog.js](catalog.js) with `npm run docs`. The demo runs the same examples.
+
+## Working on the library
+
+```bash
+npm install
+npm test
+```
+
+`npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
+
+- `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
+- `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
+- Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
+
+## Upgrading from 0.3
+
+See the [changelog](CHANGELOG.md). Check these first:
+
+- A loading button that submits a validated form no longer runs its own `action`. Move that work to the form's `onSubmit`.
+- A validated form whose `onSubmit` returns a promise ignores further submits until it settles.
 
 ## Upgrading from 0.2
 
