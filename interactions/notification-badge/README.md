@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Notification badge
 
 Pops once when something new arrives, then stays still.
@@ -40,6 +42,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="notific
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, NotificationBadge } from 'small-replies/react';
 
 <Button quiet onClick={openInbox}>
@@ -51,6 +54,7 @@ import { Button, NotificationBadge } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createNotificationBadge } from 'small-replies';
 
@@ -74,6 +78,7 @@ watch(unread, (count) => badge.set(count));
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { untrack } from 'svelte';
   import { createNotificationBadge } from 'small-replies';
 

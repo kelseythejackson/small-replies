@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Validated form
 
 Points out a mistake once, and confirms the moment it is fixed.
@@ -61,6 +63,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="validat
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Field, LoadingButton, ValidatedForm } from 'small-replies/react';
 
 // signUp returns a promise. Resolve to { errors: { email: '…' } } to show a server error by the field.
@@ -75,6 +78,7 @@ import { Field, LoadingButton, ValidatedForm } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createValidatedForm } from 'small-replies';
 
@@ -120,6 +124,7 @@ onBeforeUnmount(() => validated.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createValidatedForm } from 'small-replies';
 
   const validatedForm = (el) => createValidatedForm(el, {

@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Radio group
 
 The dot grows into the choice, and leaves the old one sooner.
@@ -32,6 +34,7 @@ No JavaScript needed.
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { RadioGroup } from 'small-replies/react';
 
 <RadioGroup
@@ -45,6 +48,7 @@ import { RadioGroup } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { ref } from 'vue';
 
 const summary = ref('weekly');
@@ -64,6 +68,8 @@ const summary = ref('weekly');
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
+
   let summary = $state('weekly');
 </script>
 

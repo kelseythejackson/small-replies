@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Autosave status
 
 Saves while people work, and always says whether their work is safe.
@@ -50,6 +52,7 @@ draft.addEventListener('input', () => autosave.change(draft.value));
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { AutosaveStatus } from 'small-replies/react';
 
 // saveDraft returns a promise. Reject it when saving fails.
@@ -61,6 +64,7 @@ import { AutosaveStatus } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createAutosaveStatus } from 'small-replies';
 
@@ -91,6 +95,7 @@ watch(draft, (text) => autosave.change(text));
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createAutosaveStatus } from 'small-replies';
 
   let autosave;

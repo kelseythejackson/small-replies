@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Content changes](../../README.md#content-changes)
+
 # Undo
 
 Removes at once, and leaves time to change your mind.
@@ -72,6 +74,7 @@ files.addEventListener('click', (event) => {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, useAnimatedList, useToast } from 'small-replies/react';
 
 const toast = useToast(); // needs a <ToastProvider> near the root of the app
@@ -118,6 +121,7 @@ function removeFile(file, row) {
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { announce, createAnimatedList, createToaster } from 'small-replies';
 
@@ -182,6 +186,7 @@ function removeFile(event, file) {
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { flushSync, onMount } from 'svelte';
   import { announce, createAnimatedList, createToaster } from 'small-replies';
 

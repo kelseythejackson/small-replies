@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # File upload
 
 Shows that a file was accepted, and how far along it is.
@@ -60,6 +62,7 @@ createFileUpload(document.querySelector('#attachments'), {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { FileUpload } from 'small-replies/react';
 
 // uploadFile returns a promise. Reject it when the upload fails.
@@ -76,6 +79,7 @@ import { FileUpload } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createFileUpload } from 'small-replies';
 
@@ -119,6 +123,7 @@ onBeforeUnmount(() => files.destroy()); // stops what is still uploading
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createFileUpload } from 'small-replies';
 
   // Your request. fetch() cannot tell how much was sent, so this uses XMLHttpRequest.

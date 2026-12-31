@@ -293,7 +293,15 @@ npm test
 
 ## Upgrading from 0.4
 
+The [changelog](CHANGELOG.md#050) also lists what was added and fixed. Check these first:
+
 - A dialog that contains fields no longer closes on a press outside it. Set `closeOnBackdrop: true` to bring that back.
+- An animated number shows the decimals of the value it counts to, up to 3, instead of rounding. Pass `format` to round. It counts in 280ms instead of 500ms.
+- In a menu, the item under the pointer takes focus, and there is no hover style anymore. Move your own hover styles to `.reply-menu__item:focus`.
+- Pull to refresh shows its result for 600ms instead of a second.
+- A character counter shows the count only near the limit. `warnAt` is now a tenth of `max`, at least 5, instead of always 20. To show the count all the time, set `warnAt` to the same number as `max`. In React, the ring needs the `ring` prop.
+- A validated form shows the green tick only after an error is fixed or one of your `validators` passes, not on every filled field.
+- Copy and loading buttons no longer shake on an error. The color, icon and message stay.
 - Only these paths can be imported from the package. Anything else fails with an error that the path is not exported:
 
 | Path | What it is |
@@ -304,7 +312,7 @@ npm test
 | `small-replies/tokens/tokens.css`, `small-replies/shared/base.css` | What every interaction needs, if you import the CSS one by one |
 | `small-replies/interactions/[name]/[name].js` and `.css` | One interaction |
 
-Files you copy into your source, or load by URL, are not affected.
+The import paths do not affect files you copy into your source, or load by URL. The other changes do.
 
 ## Upgrading from 0.3
 

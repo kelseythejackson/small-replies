@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Pull to refresh
 
 Refreshes a feed with a gesture that follows the finger.
@@ -49,6 +51,7 @@ document.querySelector('#feed-refresh').addEventListener('click', feed.refresh);
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, PullToRefresh } from 'small-replies/react';
 
 const controls = useRef(null);
@@ -63,6 +66,7 @@ const controls = useRef(null);
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createPullToRefresh } from 'small-replies';
 
@@ -93,6 +97,7 @@ const refresh = () => feed.refresh();
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createPullToRefresh } from 'small-replies';
 
   let messages = $state(['Design review moved to 3pm', 'Invoice paid', 'New comment on Homepage', 'Build finished']);

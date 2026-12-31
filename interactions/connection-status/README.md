@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Connection status
 
 Explains why saving fails for as long as it does, then says when it works again.
@@ -46,6 +48,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="connect
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { ConnectionStatus } from 'small-replies/react';
 
 // Once, first in the app:
@@ -56,6 +59,7 @@ import { ConnectionStatus } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createConnectionStatus } from 'small-replies';
 
@@ -76,6 +80,7 @@ onBeforeUnmount(() => connection.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createConnectionStatus } from 'small-replies';
 
   const connectionStatus = (el) => createConnectionStatus(el).destroy;

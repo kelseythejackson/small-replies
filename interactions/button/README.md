@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Actions](../../README.md#actions)
+
 # Button
 
 Confirms a button is clickable and that the press registered.
@@ -30,6 +32,7 @@ No JavaScript needed.
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button } from 'small-replies/react';
 
 <Button onClick={save}>Save changes</Button>
@@ -41,6 +44,8 @@ import { Button } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
+
 const save = () => console.log('Saved');
 const cancel = () => console.log('Canceled');
 const remove = () => console.log('Deleted');
@@ -57,6 +62,8 @@ const remove = () => console.log('Deleted');
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
+
   const save = () => console.log('Saved');
   const cancel = () => console.log('Canceled');
   const remove = () => console.log('Deleted');

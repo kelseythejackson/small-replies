@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Checkbox group
 
 Draws the check, so the change is easy to notice in a long list.
@@ -41,6 +43,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="checkbo
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { CheckboxGroup } from 'small-replies/react';
 
 <CheckboxGroup
@@ -54,6 +57,7 @@ import { CheckboxGroup } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createCheckboxGroup } from 'small-replies';
 
@@ -84,6 +88,7 @@ onBeforeUnmount(() => group.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createCheckboxGroup } from 'small-replies';
 
   // Kept up to date by onChange. bind:group would miss changes made by “Everything”.

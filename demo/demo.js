@@ -1,5 +1,5 @@
 import * as mi from '../index.js';
-import { catalog, categories } from '../catalog.js';
+import { catalog, categories, examples } from '../catalog.js';
 import { arrive } from '../landing/arrive.js';
 import { setupNight } from '../landing/night.js';
 import { setupFavicon } from '../landing/favicon.js';
@@ -35,19 +35,21 @@ const code = (title, label, text) => `
     <pre tabindex="0" aria-label="${label} code for ${title}"><code>${escape(text)}</code></pre>
   </div>`;
 
-// The markup and its script together, ready to paste into a page.
+// The CSS, the markup and its script together, ready to paste into a page.
 function native(c) {
-  if (!c.js) return c.html;
+  const html = `<link rel="stylesheet" href="/small-replies/index.css">\n\n${c.html}`;
+  if (!c.js) return html;
   const js = `import { ${c.imports ?? c.create} } from '/small-replies/index.js';\n\n${c.js}`;
-  return `${c.html}\n\n<script type="module">\n${js.replace(/^(?=.)/gm, '  ')}\n</script>`;
+  return `${html}\n\n<script type="module">\n${js.replace(/^(?=.)/gm, '  ')}\n</script>`;
 }
 function codeTabs(c) {
   const title = c.title.toLowerCase();
+  const { jsx, vue, svelte } = examples(c);
   const versions = [
     ['Native', native(c)],
-    ['React', `import { ${c.jsxImport} } from 'small-replies/react';\n\n${c.jsx}`],
-    ['Vue', c.vue],
-    ['Svelte', c.svelte],
+    ['React', jsx],
+    ['Vue', vue],
+    ['Svelte', svelte],
   ];
   return `
     <div class="reply-tabs">
@@ -79,6 +81,7 @@ function specimen(c) {
         <summary>Accessibility notes for ${c.title.toLowerCase()}</summary>
         <ul class="notes">${c.a11y.map((note) => `<li>${inline(note)}</li>`).join('')}</ul>
       </details>
+      <a class="readme" href="https://github.com/kelseythejackson/small-replies/blob/main/interactions/${c.id}/README.md">README for ${c.title.toLowerCase()}: options and files</a>
     </article>`;
 }
 

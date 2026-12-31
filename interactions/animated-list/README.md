@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Content changes](../../README.md#content-changes)
+
 # Animated list
 
 Shows which item came or went, and where the others moved.
@@ -50,6 +52,7 @@ document.querySelector('#add-task').addEventListener('click', () => {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, useAnimatedList } from 'small-replies/react';
 
 const { ref, update, remove } = useAnimatedList();
@@ -72,6 +75,7 @@ const { ref, update, remove } = useAnimatedList();
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { createAnimatedList } from 'small-replies';
 
@@ -112,6 +116,7 @@ const remove = (event, task) => list.remove(event.currentTarget.closest('li'), {
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { flushSync } from 'svelte';
   import { createAnimatedList } from 'small-replies';
 

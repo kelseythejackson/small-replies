@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Actions](../../README.md#actions)
+
 # Loading button
 
 Shows an action is running, then whether it worked, in the place people are already looking.
@@ -40,6 +42,7 @@ createLoadingButton(document.querySelector('#publish'), {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { LoadingButton } from 'small-replies/react';
 
 <LoadingButton action={() => publish(post)} messages={{ success: 'Post published' }}>
@@ -51,6 +54,7 @@ import { LoadingButton } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createLoadingButton } from 'small-replies';
 
@@ -80,6 +84,7 @@ onBeforeUnmount(() => loading.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createLoadingButton } from 'small-replies';
 
   // Return a promise. If it rejects, the error state shows.

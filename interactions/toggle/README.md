@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Toggle
 
 Shows a setting is on or off, and that it changed right away.
@@ -46,6 +48,7 @@ createToggle(document.querySelector('#digest-toggle'), {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Toggle } from 'small-replies/react';
 
 <Toggle defaultChecked onChange={(checked) => saveSetting({ email: checked })}>
@@ -57,6 +60,7 @@ import { Toggle } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createToggle } from 'small-replies';
 
@@ -83,6 +87,7 @@ onBeforeUnmount(() => toggle.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createToggle } from 'small-replies';
 
   // Switches at once, and goes back with a message if this rejects.

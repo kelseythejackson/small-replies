@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Reveal](../../README.md#reveal)
+
 # Dialog
 
 Asks for one answer before anything else can happen.
@@ -46,6 +48,7 @@ document.querySelector('#delete-project').addEventListener('click', () => dialog
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, Dialog } from 'small-replies/react';
 
 const [asking, setAsking] = useState(false);
@@ -73,6 +76,7 @@ const [asking, setAsking] = useState(false);
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createDialog } from 'small-replies';
 
@@ -109,6 +113,7 @@ const ask = () => dialog.open();
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createDialog } from 'small-replies';
 
   const deleteProject = () => console.log('Project deleted');
