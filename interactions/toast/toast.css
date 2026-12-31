@@ -5,6 +5,10 @@
   width: min(360px, calc(100vw - 32px));
   margin: 0;
   padding: 0;
+  /* Undo the browser's popover box, used inside a dialog */
+  border: 0;
+  background: none;
+  overflow: visible;
   list-style: none;
   pointer-events: none;
 }

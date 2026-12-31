@@ -57,6 +57,36 @@ await test('toast: text is not HTML, timers, focus return, destroy', async () =>
   await sleep(350); eq(fixture.querySelectorAll('.reply-toast').length, 0, 'gone');
   t.destroy(); ok(!$('.reply-toaster'), 'destroyed');
 });
+await test('toast: a full stack keeps errors and actions, and new ones wait', async () => {
+  const t = mi.createToaster({ container: fixture, max: 3 });
+  const shown = () => [...fixture.querySelectorAll('.reply-toast:not([inert]) .reply-toast__message')].map((el) => el.textContent).join();
+  t.show({ message: 'undo', action: { label: 'Undo', onClick() {} } }); t.error('error');
+  t.success('a'); t.success('b'); eq(shown(), 'undo,error,b', 'only the timed one left');
+  const c = t.error('c'); eq(shown(), 'undo,error,c', 'timed one gives way to an error');
+  t.success('d'); const e = t.success('e'); eq(shown(), 'undo,error,c', 'd and e wait');
+  e.dismiss(); c.dismiss(); eq(shown(), 'undo,error,d', 'd takes the free place');
+  $('.reply-toast:not([inert]) .reply-toast__button').click(); eq(shown(), 'error,d', 'e was dismissed while waiting');
+  t.success('f'); $('.reply-toast[data-type=success]:not([inert]) button').focus(); t.success('g');
+  eq(shown(), 'error,d,g', 'the one with focus stays');
+  t.destroy();
+});
+await test('toast: usable inside modals, and comes back out', async () => {
+  // A transform makes the dialog the containing block for fixed children.
+  fixture.innerHTML = '<div id="home"></div><dialog style="transform:scale(1);overflow:hidden;width:200px;height:80px"><button>in</button><dialog>inner</dialog></dialog>';
+  const [outer, inner] = fixture.querySelectorAll('dialog'); const t = mi.createToaster({ container: $('#home') });
+  const region = $('.reply-toaster').parentElement; const undo = () => $('.reply-toast__button');
+  const reachable = () => { const r = undo().getBoundingClientRect(); undo().focus(); return document.activeElement === undo() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === undo(); };
+  t.show({ message: 'Archived', action: { label: 'Undo', onClick() {} } }); await sleep(300); ok(reachable(), 'before');
+  const corner = $('.reply-toaster').getBoundingClientRect().right;
+  outer.showModal(); await sleep(20); eq(region.parentElement, outer, 'follows a dialog that opens'); ok(reachable(), 'in dialog');
+  eq($('.reply-toaster').getBoundingClientRect().right, corner, 'same corner');
+  inner.showModal(); await sleep(20); eq(region.parentElement, inner, 'nested'); ok(reachable(), 'in nested dialog');
+  inner.close(); await sleep(20); eq(region.parentElement, outer, 'back to the outer one'); ok(reachable(), 'in outer again');
+  outer.remove(); await sleep(20); eq(region.parentElement, $('#home'), 'survives the dialog being removed'); ok(reachable(), 'after');
+  undo().click(); await sleep(300);
+  fixture.append(outer); outer.close(); outer.showModal(); t.success('Saved'); eq(region.parentElement, outer, 'shown from a dialog');
+  outer.close(); await sleep(20); eq(region.parentElement, $('#home'), 'home'); t.destroy(); ok(!$('.reply-toaster'), 'destroyed');
+});
 await test('tooltip: describes, opens, Escape closes, keeps other ids', async () => {
   use('tooltip'); const b = $('button'); b.setAttribute('aria-describedby', 'other');
   const t = mi.createTooltip(b); const tip = document.getElementById(b.getAttribute('aria-describedby').split(' ')[1]);

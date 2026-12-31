@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { createAnimatedNumber } from './animated-number.js';
-import { useEnhancer } from '../../react/useEnhancer.js';
+import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-export function AnimatedNumber({ value, format, className = '', ...props }) {
+export const AnimatedNumber = forwardRef(function AnimatedNumber({ value, format, className = '', ...props }, forwardedRef) {
   const [initial] = useState(value);
-  const [ref, api] = useEnhancer(createAnimatedNumber, { value: initial, format });
+  const [node, api] = useEnhancer(createAnimatedNumber, { value: initial, format });
+  const ref = useMergedRefs(node, forwardedRef);
   useEffect(() => { api.current?.set(value); }, [api, value]);
   return <span ref={ref} className={`reply-animated-number ${className}`} {...props} />;
-}
+});

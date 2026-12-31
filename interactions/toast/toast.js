@@ -1,18 +1,48 @@
-import { announce } from '../../shared/a11y.js';
+import { announce, topModal } from '../../shared/a11y.js';
 import { animate } from '../../shared/motion.js';
 
 /**
  * Creates one notification stack. Make one per app and share it.
  * show({ message, type, duration, action }) returns { dismiss }.
+ * While a modal <dialog> is open the stack moves inside it, so it stays usable.
  */
 export function createToaster({ container = document.body, label = 'Notifications', max = 4 } = {}) {
+  const limit = Math.max(1, max);
   const region = document.createElement('section');
   region.setAttribute('aria-label', label);
   const list = document.createElement('ol');
   list.className = 'reply-toaster';
   region.append(list);
   container.append(region);
-  const live = new Map(); // element -> { dismiss, stop }
+  const live = new Map(); // element -> { dismiss, leave, stop, isRunning }
+  const waiting = []; // toasts that had no room yet
+
+  let away = null; // the dialog the stack is in, if it left its own place
+  let home;
+  function moveTo(dialog) {
+    if (dialog === away && region.isConnected) return;
+    if (!away) home = { parent: region.parentNode ?? container, next: region.nextSibling };
+    away = dialog;
+    if (dialog) {
+      dialog.append(region);
+      // Top layer: a transform or overflow on the dialog cannot shift or clip it.
+      list.popover = 'manual';
+      list.showPopover();
+    } else {
+      list.removeAttribute('popover');
+      const parent = home.parent.isConnected ? home.parent : container;
+      parent.insertBefore(region, home.next?.parentNode === parent ? home.next : null);
+    }
+  }
+  function place() {
+    if (!away && !region.isConnected) return; // the app removed our container
+    const dialog = topModal();
+    const own = away ? home.parent : region.parentNode;
+    if (dialog && !dialog.contains(own)) moveTo(dialog);
+    else if (away) moveTo(null);
+  }
+  // Dialogs may open, close or be removed while a toast shows. Runs only then.
+  const observer = new MutationObserver(place);
 
   function button(text, onClick, ariaLabel) {
     const el = document.createElement('button');
@@ -32,7 +62,28 @@ export function createToaster({ container = document.body, label = 'Notification
    *   toasts with an action default to 0, so nobody has to race a timer.
    * @param {{ label: string, onClick: () => void }} [toast.action]
    */
-  function show({ message, type = 'info', action, duration = type === 'error' || action ? 0 : 5000 }) {
+  function show(toast) {
+    const entry = {
+      toast,
+      dismiss() { // replaced once it shows
+        const i = waiting.indexOf(entry);
+        if (i >= 0) waiting.splice(i, 1);
+      },
+    };
+    // Make room by ending the oldest toast that was going to leave anyway. Errors,
+    // toasts with an action, and one being read all stay; the new one waits.
+    if (live.size >= limit && !waiting.length) [...live.values()].find((other) => other.isRunning())?.leave();
+    waiting.push(entry);
+    fill();
+    return { dismiss: () => entry.dismiss() };
+  }
+
+  function fill() {
+    while (waiting.length && live.size < limit) render(waiting.shift());
+  }
+
+  function render(entry) {
+    const { message, type = 'info', action, duration = type === 'error' || action ? 0 : 5000 } = entry.toast;
     const returnFocus = document.activeElement;
     const el = document.createElement('li');
     el.className = 'reply-toast';
@@ -60,7 +111,7 @@ export function createToaster({ container = document.body, label = 'Notification
       timer = setTimeout(dismiss, Math.max(remaining, 1000));
     };
 
-    async function dismiss() {
+    async function leave() {
       if (!live.has(el)) return;
       stop();
       live.delete(el);
@@ -76,6 +127,13 @@ export function createToaster({ container = document.body, label = 'Notification
         { opacity: 0, height: '0px', marginBlockStart: '0px', paddingBlock: '0px', transform: 'translateX(24px)' },
       ], { duration: 'fast', easing: 'in', fill: 'forwards' });
       el.remove();
+      if (live.size) return;
+      observer.disconnect();
+      if (away) moveTo(null);
+    }
+    function dismiss() {
+      leave();
+      fill();
     }
 
     el.append(icon, text);
@@ -89,15 +147,20 @@ export function createToaster({ container = document.body, label = 'Notification
     el.addEventListener('pointerleave', () => { hovered = false; sync(); });
     el.addEventListener('focusin', stop);
     el.addEventListener('focusout', () => setTimeout(sync));
-    el.addEventListener('keydown', (event) => { if (event.key === 'Escape') dismiss(); });
+    el.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault(); // or it would close the dialog around it too
+      dismiss();
+    });
 
-    live.set(el, { dismiss, stop });
+    entry.dismiss = dismiss;
+    if (!live.size) observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    live.set(el, { dismiss, leave, stop, isRunning: () => timer !== undefined && !el.contains(document.activeElement) });
+    place();
     list.append(el);
     animate(el, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }]);
     announce(message, { assertive: type === 'error' });
-    if (live.size > max) live.values().next().value.dismiss();
     start();
-    return { dismiss };
   }
 
   return {
@@ -105,9 +168,12 @@ export function createToaster({ container = document.body, label = 'Notification
     success: (message, options) => show({ ...options, message, type: 'success' }),
     error: (message, options) => show({ ...options, message, type: 'error' }),
     destroy() {
+      observer.disconnect();
+      waiting.length = 0;
       live.forEach(({ stop }) => stop());
       live.clear();
       region.remove();
+      away = null;
     },
   };
 }

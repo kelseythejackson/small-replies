@@ -1,14 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { createAccordion } from './accordion.js';
-import { useEnhancer } from '../../react/useEnhancer.js';
+import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** items: [{ id, title, content }]. Set headingLevel to fit the page outline. */
-export function Accordion({ items, single = false, defaultOpen, headingLevel = 3, onToggle, className = '', ...props }) {
+export const Accordion = forwardRef(function Accordion({ items, single = false, defaultOpen, headingLevel = 3, onToggle, className = '', ...props }, forwardedRef) {
   const [initial] = useState(defaultOpen);
   const ids = items.map((item) => item.id).join();
-  const [ref] = useEnhancer(createAccordion, { single, onToggle }, [ids]);
+  const [node] = useEnhancer(createAccordion, { single, onToggle }, [ids]);
+  const ref = useMergedRefs(node, forwardedRef);
   const Heading = `h${headingLevel}`;
   return (
     <div ref={ref} className={`reply-accordion ${className}`} {...props}>
@@ -24,4 +25,4 @@ export function Accordion({ items, single = false, defaultOpen, headingLevel = 3
       ))}
     </div>
   );
-}
+});

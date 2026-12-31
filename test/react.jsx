@@ -1,4 +1,4 @@
-import { StrictMode, useRef, useState } from 'react';
+import { StrictMode, createRef, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import * as R from '../react/index.js';
@@ -72,6 +72,42 @@ export async function runReactTests({ test, eq, ok, sleep, root }) {
   await test('React: list add and remove', async () => {
     $('#r-add').click(); await sleep(400); eq($('#r-list').children.length, 3, 'added');
     $('#r-list li button').click(); await sleep(500); eq($('#r-list').children.length, 2, 'removed'); ok(!$('#r-list').textContent.includes('Three'), 'right one');
+  });
+  await test('React: every component takes a ref and still works', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host);
+    const cases = {
+      Button: ['button'], LoadingButton: ['button', { action: async () => {} }], CopyButton: ['button', { text: 'x' }], LikeButton: ['button'],
+      Menu: ['div', { label: 'M', items: [] }], Toggle: ['input'], Checkbox: ['input'], CheckboxGroup: ['fieldset', { options: [] }],
+      ValidatedForm: ['form'], Field: ['input', { label: 'F' }], CharacterCounter: ['textarea', { label: 'C' }], ProgressBar: ['div', { value: 1 }],
+      Skeleton: ['div', { loading: true }], PullToRefresh: ['div'], Tabs: ['div', { items: [{ id: 'a', label: 'A' }] }], Accordion: ['div', { items: [] }], AnimatedNumber: ['span', { value: 1 }],
+    };
+    const missing = Object.keys(R).filter((name) => !cases[name] && !['Tooltip', 'ToastProvider', 'useToast', 'useAnimatedList'].includes(name));
+    eq(missing.join(), '', 'components without a ref test');
+    const refs = Object.fromEntries(Object.keys(cases).map((name) => [name, createRef()]));
+    flushSync(() => extra.render(<StrictMode>{Object.entries(cases).map(([name, [, props]]) => { const C = R[name]; return <C key={name} ref={refs[name]} {...props} />; })}</StrictMode>));
+    await sleep(50);
+    for (const [name, [tag]] of Object.entries(cases)) eq(refs[name].current?.localName, tag, name);
+    eq(refs.LoadingButton.current.dataset.state, 'idle', 'still set up');
+    flushSync(() => extra.unmount()); eq(refs.CopyButton.current, null, 'cleared'); host.remove();
+  });
+  await test('React: tooltip on a library button keeps both, and the child ref', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host);
+    const own = createRef(); const calls = [];
+    // A new callback on every render, as people usually write it.
+    const show = () => flushSync(() => extra.render(<StrictMode><R.Tooltip text="Tip"><R.LoadingButton ref={own} minDuration={0} action={async () => {}}>Go</R.LoadingButton></R.Tooltip><R.Tooltip text="Tip"><R.CopyButton ref={(el) => { calls.push(el ? 'on' : 'off'); }} text="x" /></R.Tooltip></StrictMode>));
+    show(); await sleep(50); show(); await sleep(50);
+    const [go, copy] = host.querySelectorAll('button');
+    ok(own.current === go, 'child ref'); eq(calls.at(-1), 'on', 'callback ref'); ok(go.hasAttribute('aria-describedby') && copy.hasAttribute('aria-describedby'), 'tooltips');
+    go.click(); await sleep(30); eq(go.dataset.state, 'success', 'button works');
+    flushSync(() => extra.unmount()); eq(calls.at(-1), 'off', 'released'); eq(own.current, null, 'cleared'); host.remove(); await sleep(20);
+  });
+  await test('React: validators see new state', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host);
+    const show = (password) => flushSync(() => extra.render(<StrictMode><R.ValidatedForm validators={{ confirm: (value) => (value === password ? '' : `not ${password}`) }} onSubmit={() => {}}><R.Field label="Confirm" name="confirm" /></R.ValidatedForm></StrictMode>));
+    const submit = (value) => { host.querySelector('input').value = value; host.querySelector('form').requestSubmit(); return host.querySelector('.reply-field').dataset.state; };
+    show('old'); await sleep(20); eq(submit('old'), 'valid', 'first value');
+    show('new'); await sleep(20); eq(submit('old'), 'invalid', 'old value rejected'); eq(host.querySelector('.reply-field__error').textContent, 'not new', 'message'); eq(submit('new'), 'valid', 'new value accepted');
+    flushSync(() => extra.unmount()); host.remove();
   });
   await test('React: unmount cleans up, no console errors', async () => {
     app.unmount(); await sleep(50);

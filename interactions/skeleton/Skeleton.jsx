@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { createSkeleton } from './skeleton.js';
-import { useEnhancer } from '../../react/useEnhancer.js';
+import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-export function Skeleton({ loading, lines = 3, loadedMessage, children, ...props }) {
+export const Skeleton = forwardRef(function Skeleton({ loading, lines = 3, loadedMessage, children, ...props }, forwardedRef) {
   // The first value only: later changes go through the enhancer, so they animate.
   const [initial] = useState(loading);
-  const [ref, api] = useEnhancer(createSkeleton, { loading: initial, loadedMessage });
+  const [node, api] = useEnhancer(createSkeleton, { loading: initial, loadedMessage });
+  const ref = useMergedRefs(node, forwardedRef);
   useEffect(() => { api.current?.setLoading(loading); }, [api, loading]);
   return (
     <div ref={ref} {...props}>
@@ -19,4 +20,4 @@ export function Skeleton({ loading, lines = 3, loadedMessage, children, ...props
       <div className="reply-skeleton__content" hidden={initial}>{children}</div>
     </div>
   );
-}
+});

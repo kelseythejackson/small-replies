@@ -186,6 +186,7 @@ Colors use `light-dark()`. Set `color-scheme: light dark` on `:root` to follow t
 - Setting up an element twice is safe. A second `create*()` call replaces the first, and `init()` skips elements that are already set up.
 - `init()` reads HTML attributes only. To pass a callback, call the `create*()` function.
 - State lives in `aria-*` and `data-*` attributes, so you can style and test against it.
+- React components pass `ref` to their main element: the control for `Toggle`, `Checkbox`, `Field` and `CharacterCounter`, the outer element for the rest. `Tooltip` renders nothing itself, so put the `ref` on its child.
 - React components render the markup and reuse the same JavaScript. Toggle and LikeButton are uncontrolled, because they undo themselves when saving fails.
 - The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.
 - READMEs are generated from [catalog.js](catalog.js) with `npm run docs`. The demo runs the same examples.

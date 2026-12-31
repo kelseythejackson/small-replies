@@ -722,14 +722,14 @@ const archive = () => toast.show({
     options: [
       ['container', 'HTMLElement', 'document.body', 'Where the stack is added. Not available in React.'],
       ['label', 'string', '"Notifications"', 'Names the region for screen readers.'],
-      ['max', 'number', '4', 'How many toasts show at once. The oldest leaves first.'],
+      ['max', 'number', '4', 'How many toasts show at once. To make room, the oldest timed toast leaves. If all are errors, have an action or are being read, the new one waits.'],
     ],
     returns: [
       ['show({ message, type, duration, action })', 'Shows a toast and returns `{ dismiss }`. `type` is `info`, `success` or `error`. `duration` is in ms: 5000 by default, or 0 (stays until dismissed) for errors and toasts with an action. `action` is `{ label, onClick }`.'],
       ['success(message, options)', 'Shortcut for `show` with `type: \'success\'`.'],
       ['error(message, options)', 'Shortcut for `show` with `type: \'error\'`.'],
     ],
-    a11y: ['Success is announced politely, errors immediately. Focus never moves to a toast.', 'Errors and toasts with an action stay until dismissed. The rest pause while hovered or focused.', 'Escape dismisses the focused toast, and focus goes to the next toast or back where it was.', 'Reduced motion: fades only.'],
+    a11y: ['Success is announced politely, errors immediately. Focus never moves to a toast.', 'Errors and toasts with an action stay until dismissed. The rest pause while hovered or focused.', 'While a modal `<dialog>` is open the stack moves inside it, so it stays visible and reachable.', 'Escape dismisses the focused toast, and focus goes to the next toast or back where it was.', 'Reduced motion: fades only.'],
   },
   {
     category: 'status', id: 'progress-bar', title: 'Progress bar', css: ['progress-bar'], create: 'createProgressBar', react: 'ProgressBar.jsx',
@@ -1214,7 +1214,7 @@ onBeforeUnmount(() => accordion.destroy());
     jsx: `<Tooltip text="Downloads a CSV of the current view">
   <Button quiet>Export</Button>
 </Tooltip>`,
-    jsxNote: 'The child must be one element that accepts a `ref`.',
+    jsxNote: 'The child must be one element that accepts a `ref`, such as any button in this library. A `ref` of its own keeps working.',
     jsxImport: 'Button, Tooltip',
     vue: `<script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';

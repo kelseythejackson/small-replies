@@ -45,7 +45,7 @@ import { Button, Tooltip } from 'small-replies/react';
 </Tooltip>
 ```
 
-The child must be one element that accepts a `ref`.
+The child must be one element that accepts a `ref`, such as any button in this library. A `ref` of its own keeps working.
 
 ## Vue
 

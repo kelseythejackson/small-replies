@@ -1,12 +1,14 @@
 'use client';
 
+import { forwardRef } from 'react';
 import { createTabs } from './tabs.js';
-import { useEnhancer } from '../../react/useEnhancer.js';
+import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** items: [{ id, label, content }] */
-export function Tabs({ items, label, onChange, className = '', ...props }) {
+export const Tabs = forwardRef(function Tabs({ items, label, onChange, className = '', ...props }, forwardedRef) {
   const ids = items.map((item) => item.id).join();
-  const [ref] = useEnhancer(createTabs, { onChange }, [ids]);
+  const [node] = useEnhancer(createTabs, { onChange }, [ids]);
+  const ref = useMergedRefs(node, forwardedRef);
   return (
     <div ref={ref} className={`reply-tabs ${className}`} {...props}>
       <div className="reply-tabs__list" aria-label={label}>
@@ -16,4 +18,4 @@ export function Tabs({ items, label, onChange, className = '', ...props }) {
       {items.map((item) => <div key={item.id} className="reply-tabs__panel">{item.content}</div>)}
     </div>
   );
-}
+});
