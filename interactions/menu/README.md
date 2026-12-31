@@ -103,9 +103,10 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 
 Pass these to `createMenu(element, options)`. The React version takes the same names as props.
 
-| Option | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `onSelect` | `(value, item) => void` | – | Runs when an item is chosen. `value` is its `data-value`, or its text. |
+| Option | Type | Default | What it does | HTML attribute |
+| --- | --- | --- | --- | --- |
+| `onSelect` | `(value, item) => void` | – | Runs when an item is chosen. `value` is its `data-value`, or its text. | – |
+| `align` | `"start" or "end"` | `"start"` | Which edge of the button the list lines up with. Use `end` for a button at the right of a card or toolbar. | `data-reply-align` |
 
 `createMenu(element, options)` returns:
 
@@ -126,7 +127,7 @@ React only:
 
 - Follows the ARIA menu button pattern; JavaScript adds the roles.
 - Arrow keys, Home, End and typing a letter move between items. Escape closes and returns focus to the button.
-- Opens upward when there is no room below.
+- Stays on screen: it opens upward, or lines up with the other edge of its button, when there is no room. A long list scrolls. Nothing around it can clip it.
 - Reduced motion: fades without scaling.
 
 ## Files
@@ -134,5 +135,5 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/menu/menu.css](menu.css)
-- **JavaScript:** [interactions/menu/menu.js](menu.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/menu/menu.js](menu.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/menu/Menu.jsx](Menu.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

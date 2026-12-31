@@ -48,9 +48,6 @@ main > section:not(.hero) { padding-block-start: clamp(96px, 11vw, 176px); }
 .field--content-changes .field__stage { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .field--content-changes .piece { max-width: none; }
 .piece--toast { justify-content: start; }
-/* The menu button sits at the right edge here, so its list hangs from that side. */
-.piece--menu .reply-menu .reply-menu__list { inset-inline: auto 0; transform-origin: 100% 0; }
-.piece--menu .reply-menu[data-flip] .reply-menu__list { transform-origin: 100% 100%; }
 .piece__name { font-weight: 700; }
 .piece > :is(.reply-tabs, form, fieldset, .reply-animated-list, .reply-progress-bar) { width: 100%; min-width: 0; }
 .piece form { display: grid; gap: 16px; justify-items: start; }

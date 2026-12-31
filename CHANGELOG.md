@@ -8,7 +8,9 @@
 - **Validated form:** when `onSubmit` returns a promise, further submits are ignored until it settles.
 - **Like button:** the default error message is now "Couldn’t save that. Try again."
 - **Skeleton:** the shapes wait 200ms before they appear, then stay at least 400ms. Set `delay` and `minDuration` to change that.
-- **Pull to refresh:** `messages.done` now also shows above the list for a second. Set it to `''` to skip it.
+- **Loading button:** the label stays for 150ms before the spinner appears, and `minDuration` counts from then. A fast action goes straight to its result. Set `delay` to change that.
+- **Pull to refresh:** `messages.done` now also shows above the list for a second, and says "Updated" instead of "Up to date". Set it to `''` to skip it.
+- **Menu:** the list is now a popover that JavaScript positions. Remove your own CSS for its `position`, `inset` or `z-index`. To line it up with the right edge of its button, set `align: 'end'`. The `--reply-z-menu` token is gone.
 - **Timing:** `--reply-duration-slow` is 280ms instead of 320ms.
 - **React:** `small-replies/react` is now compiled, so Next.js no longer needs `transpilePackages`.
 
@@ -19,7 +21,8 @@
 - Toast: `onEnd({ actionUsed })` runs once, however the toast ends, also when the page closes.
 - Types for the plain functions and the React components.
 - Validated form: server errors by field, `onError` and `errorMessage`.
-- Loading button: `track(promise)`.
+- Loading button: `track(promise)` and `delay`.
+- Pull to refresh: `onRefresh` can resolve to `{ message }`, such as "3 new".
 - React components pass their `ref` on.
 - A license (MIT).
 
@@ -32,6 +35,9 @@
 - Animated number: it showed old values when updates came quickly.
 - Animated list: an element that was removed can be put back. It used to stay invisible.
 - Menu: Escape also closed the dialog around it.
+- Menu: it could run off the side of the screen, or be cut off by the element around it.
+- Tooltip: inside a dialog, it closed when the pointer moved onto it.
+- Button: disabled and busy buttons, and disabled menu items, reacted to hover.
 - Toasts and announcements: with two dialogs open, they could end up in the one behind.
 - Pull to refresh: it reacted to sideways swipes.
 - Toggle and like button: after quick changes, or a value set from code, a failed save could go back to the wrong state.

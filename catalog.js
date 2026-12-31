@@ -52,7 +52,7 @@ const cancel = () => console.log('Canceled');
     purpose: 'Shows an action is running, then whether it worked, in the place people are already looking.',
     use: 'Actions that take roughly 0.3 to 10 seconds. For longer ones, use a progress bar.',
     trigger: 'Click',
-    timing: [['Label and icon swap', 'fast', 'out'], ['Spinner turn', 'loop', 'linear'], ['Error shake', 'slow', 'in-out']],
+    timing: [['Label and icon swap', 'fast', 'out'], ['Wait before spinner', '150ms', ''], ['Spinner turn', 'loop', 'linear'], ['Error shake', 'slow', 'in-out']],
     html: `<button type="button" class="reply-button reply-loading-button" id="publish">
   <span class="reply-loading-button__label">Publish post</span>
   <span class="reply-loading-button__status" aria-hidden="true"></span>
@@ -110,7 +110,8 @@ onBeforeUnmount(() => loading.destroy());
       ['action', '(event) => Promise', 'does nothing', 'The work to run. If it rejects, the error state shows. Leave it out on the submit button of a validated form, where `onSubmit` does this.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
       ['messages', '{ loading, success, error }', '"Loading", "Done", "That didn’t work. Try again."', 'Announced to screen readers. `error` is also shown after the button. Set one to `\'\'` to skip it.'],
-      ['minDuration', 'number', '400', 'Shortest time the spinner shows, in ms, so it never flashes.'],
+      ['delay', 'number', '150', 'How long the label stays before the spinner appears, in ms. Faster actions go straight to the result.'],
+      ['minDuration', 'number', '400', 'Shortest time the spinner shows once it has appeared, in ms, so it never flashes.'],
       ['resetAfter', 'number', '1600', 'How long the success or error icon stays, in ms.'],
     ],
     returns: [
@@ -316,6 +317,7 @@ onBeforeUnmount(() => menu.destroy());
 </div>`,
     options: [
       ['onSelect', '(value, item) => void', '–', 'Runs when an item is chosen. `value` is its `data-value`, or its text.'],
+      ['align', '"start" or "end"', '"start"', 'Which edge of the button the list lines up with. Use `end` for a button at the right of a card or toolbar.', 'data-reply-align'],
     ],
     returns: [
       ['open(index)', 'Opens the menu and focuses an item, the first by default.'],
@@ -325,7 +327,7 @@ onBeforeUnmount(() => menu.destroy());
       ['label', 'string', 'required', 'The button text.'],
       ['items', '{ value, label, disabled }[]', 'required', 'The actions, in order.'],
     ],
-    a11y: ['Follows the ARIA menu button pattern; JavaScript adds the roles.', 'Arrow keys, Home, End and typing a letter move between items. Escape closes and returns focus to the button.', 'Opens upward when there is no room below.', 'Reduced motion: fades without scaling.'],
+    a11y: ['Follows the ARIA menu button pattern; JavaScript adds the roles.', 'Arrow keys, Home, End and typing a letter move between items. Escape closes and returns focus to the button.', 'Stays on screen: it opens upward, or lines up with the other edge of its button, when there is no room. A long list scrolls. Nothing around it can clip it.', 'Reduced motion: fades without scaling.'],
   },
 
   {
@@ -1041,11 +1043,11 @@ const refresh = () => feed.refresh();
 </div>
 <button type="button" class="reply-button reply-button--quiet" onclick={() => feed.refresh()}>Refresh</button>`,
     options: [
-      ['onRefresh', '() => Promise', 'does nothing', 'Fetches the new content.'],
+      ['onRefresh', '() => Promise', 'does nothing', 'Fetches the new content. Resolve to `{ message }`, such as `3 new`, to show that instead of `messages.done`.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
       ['threshold', 'number', '64', 'How far the list must move before letting go refreshes it, in px. The list resists, so 64 takes about 100px of finger travel. It never moves more than 120.'],
       ['mouse', 'boolean', 'false', 'Also allows dragging with a mouse.'],
-      ['messages', '{ loading, done, error }', '"Refreshing", "Up to date", "Couldn’t refresh. Try again."', 'Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `\'\'` to skip it.'],
+      ['messages', '{ loading, done, error }', '"Refreshing", "Updated", "Couldn’t refresh. Try again."', 'Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `\'\'` to skip it.'],
     ],
     returns: [
       ['refresh()', 'Refreshes. Call it from your visible refresh button.'],

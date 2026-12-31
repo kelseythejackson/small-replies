@@ -10,6 +10,7 @@ Shows an action is running, then whether it worked, in the place people are alre
 | Motion | Duration | Easing |
 | --- | --- | --- |
 | Label and icon swap | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Wait before spinner | 150ms | – |
 | Spinner turn | 800ms (`loop`) | linear |
 | Error shake | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
@@ -108,7 +109,8 @@ Pass these to `createLoadingButton(element, options)`. The React version takes t
 | `action` | `(event) => Promise` | does nothing | The work to run. If it rejects, the error state shows. Leave it out on the submit button of a validated form, where `onSubmit` does this. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
 | `messages` | `{ loading, success, error }` | `"Loading", "Done", "That didn’t work. Try again."` | Announced to screen readers. `error` is also shown after the button. Set one to `''` to skip it. |
-| `minDuration` | `number` | `400` | Shortest time the spinner shows, in ms, so it never flashes. |
+| `delay` | `number` | `150` | How long the label stays before the spinner appears, in ms. Faster actions go straight to the result. |
+| `minDuration` | `number` | `400` | Shortest time the spinner shows once it has appeared, in ms, so it never flashes. |
 | `resetAfter` | `number` | `1600` | How long the success or error icon stays, in ms. |
 
 `createLoadingButton(element, options)` returns:
