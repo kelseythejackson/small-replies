@@ -70,9 +70,22 @@ export function setupReplies() {
     }, { capture: true });
   });
 
-  // Toasts show in the corner wherever they are in the page. Beside their buttons, the next Tab reaches them.
-  find('#toast-undo', (button) => {
-    const region = document.querySelector('.reply-toaster')?.parentElement;
-    if (region) { region.classList.add('toasts'); button.after(region); }
+  find('#confirm-delete', (dialog) => {
+    const button = document.querySelector('#delete-project');
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue === 'delete') reply(button, 'Project deleted. Not really: this is only a demo.', { speak: true });
+      else reply(button, 'Nothing was deleted.', { speak: true });
+    });
   });
+
+  // Toasts show in the corner wherever they are in the page. Beside the example in use, the next Tab reaches them.
+  const region = document.querySelector('.reply-toaster')?.parentElement;
+  region?.classList.add('toasts');
+  for (const selector of ['#files', '#toast-undo']) {
+    find(selector, (el) => {
+      const move = () => { if (!region.querySelector('li')) el.after(region); };
+      hostOf(el).addEventListener('click', move, { capture: true });
+      move();
+    });
+  }
 }

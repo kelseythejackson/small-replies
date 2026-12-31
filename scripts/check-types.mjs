@@ -28,6 +28,7 @@ const lines = [
 const names = (rows = []) => rows.map(([name]) => name);
 const union = (list) => list.map((name) => `'${name}'`).join(' | ');
 for (const c of catalog) {
+  if (c.uses) continue; // a recipe has no names of its own
   const key = c.id.replace(/\W/g, '_');
   const add = (what, type, list) => { if (list.length) lines.push(`export type ${key}_${what} = Has<${type}, ${union(list)}>;`); };
   if (c.create) {

@@ -3,7 +3,9 @@
    vue, svelte: whole components that call the same create*() functions, shown in the demo and READMEs
    options: [name, type, default, what it does, HTML attribute]
    returns: [method, what it does]; every create*() also returns destroy()
-   props:   [name, type, default, what it does], for React only */
+   props:   [name, type, default, what it does], for React only
+   uses:    the interactions a recipe is made of. A recipe has no code of its own, so it has
+            `imports` for its example and `notes` instead of create, react and options */
 export const categories = [
   { id: 'actions', title: 'Actions', intro: 'Do something, and see that it happened.' },
   { id: 'inputs', title: 'Inputs', intro: 'Enter or choose something, and correct it easily.' },
@@ -756,7 +758,7 @@ const archive = () => toast.show({
       ['max', 'number', '4', 'How many toasts show at once. To make room, the oldest timed toast leaves. If all are errors, have an action or are being read, the new one waits.'],
     ],
     returns: [
-      ['show({ message, type, duration, action })', 'Shows a toast and returns `{ dismiss }`. `type` is `info`, `success` or `error`. `duration` is in ms: 5000 by default, or 0 (stays until dismissed) for errors and toasts with an action. `action` is `{ label, onClick }`.'],
+      ['show({ message, type, duration, action, onEnd })', 'Shows a toast and returns `{ dismiss }`. `type` is `info`, `success` or `error`. `duration` is in ms: 5000 by default, or 0 (stays until dismissed) for errors and toasts with an action. `action` is `{ label, onClick }`. `onEnd({ actionUsed })` runs once, however the toast ends, also when the page closes: see [undo](../undo/README.md).'],
       ['success(message, options)', 'Shortcut for `show` with `type: \'success\'`.'],
       ['error(message, options)', 'Shortcut for `show` with `type: \'error\'`.'],
     ],
@@ -1285,6 +1287,119 @@ onBeforeUnmount(() => tooltip.destroy());
   },
 
   {
+    category: 'reveal', id: 'dialog', title: 'Dialog', css: ['button', 'dialog'], create: 'createDialog', react: 'Dialog.jsx',
+    purpose: 'Asks for one answer before anything else can happen.',
+    use: 'Actions that cannot be undone, and short tasks that need full attention. When it can be undone, skip the question and offer undo instead.',
+    trigger: 'Click on the button that opens it',
+    timing: [['Enter', 'base', 'out'], ['Exit', 'fast', 'in']],
+    html: `<button type="button" class="reply-button reply-button--quiet" id="delete-project">Delete project</button>
+
+<dialog class="reply-dialog" id="confirm-delete">
+  <form method="dialog">
+    <h2 class="reply-dialog__title">Delete this project?</h2>
+    <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
+    <div class="reply-dialog__actions">
+      <button type="submit" class="reply-button reply-button--quiet">Keep it</button>
+      <button type="submit" class="reply-button" value="delete">Delete project</button>
+    </div>
+  </form>
+</dialog>`,
+    js: `const dialog = createDialog(document.querySelector('#confirm-delete'), {
+  onClose: (value) => { if (value === 'delete') console.log('Project deleted'); },
+});
+document.querySelector('#delete-project').addEventListener('click', () => dialog.open());`,
+    jsx: `const [asking, setAsking] = useState(false);
+
+<Button quiet onClick={() => setAsking(true)}>Delete project</Button>
+<Dialog
+  open={asking}
+  title="Delete this project?"
+  onClose={(value) => {
+    setAsking(false);
+    if (value === 'delete') deleteProject();
+  }}
+>
+  <form method="dialog">
+    <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
+    <div className="reply-dialog__actions">
+      <Button type="submit" quiet>Keep it</Button>
+      <Button type="submit" value="delete">Delete project</Button>
+    </div>
+  </form>
+</Dialog>`,
+    jsxImport: 'Button, Dialog',
+    vue: `<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { createDialog } from 'small-replies';
+
+const deleteProject = () => console.log('Project deleted');
+
+const root = ref(null);
+let dialog;
+onMounted(() => {
+  dialog = createDialog(root.value, {
+    onClose: (value) => { if (value === 'delete') deleteProject(); },
+  });
+});
+onBeforeUnmount(() => dialog.destroy());
+const ask = () => dialog.open();
+</script>
+
+<template>
+  <button type="button" class="reply-button reply-button--quiet" @click="ask">Delete project</button>
+
+  <dialog ref="root" class="reply-dialog">
+    <form method="dialog">
+      <h2 class="reply-dialog__title">Delete this project?</h2>
+      <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
+      <div class="reply-dialog__actions">
+        <button type="submit" class="reply-button reply-button--quiet">Keep it</button>
+        <button type="submit" class="reply-button" value="delete">Delete project</button>
+      </div>
+    </form>
+  </dialog>
+</template>`,
+    svelte: `<script>
+  import { createDialog } from 'small-replies';
+
+  const deleteProject = () => console.log('Project deleted');
+
+  let dialog;
+  function confirmDelete(el) {
+    dialog = createDialog(el, {
+      onClose: (value) => { if (value === 'delete') deleteProject(); },
+    });
+    return dialog.destroy;
+  }
+</script>
+
+<button type="button" class="reply-button reply-button--quiet" onclick={() => dialog.open()}>Delete project</button>
+
+<dialog {@attach confirmDelete} class="reply-dialog">
+  <form method="dialog">
+    <h2 class="reply-dialog__title">Delete this project?</h2>
+    <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
+    <div class="reply-dialog__actions">
+      <button type="submit" class="reply-button reply-button--quiet">Keep it</button>
+      <button type="submit" class="reply-button" value="delete">Delete project</button>
+    </div>
+  </form>
+</dialog>`,
+    options: [
+      ['onClose', '(value) => void', '–', 'Runs once, when the dialog is gone. `value` is the `value` of the button that closed it, or `\'\'` when it was dismissed.'],
+      ['closeOnBackdrop', 'boolean', 'true', 'Whether a press outside the dialog closes it. Set it to `false` when people could lose what they typed.'],
+    ],
+    returns: [
+      ['open()', 'Opens it as a modal. On its way out, it turns around.'],
+      ['close(value)', 'Closes it with motion. The promise it returns resolves when the dialog is gone and focus is back.'],
+    ],
+    props: [
+      ['open', 'boolean', 'false', 'Whether it shows. Your app owns this, so set it to `false` in `onClose`.'],
+      ['title', 'ReactNode', '–', 'The heading, which also names the dialog. Without it, pass `aria-label`.'],
+    ],
+    a11y: ['Uses `<dialog>` and `showModal()`: focus stays inside, the page behind is inert, and focus returns to where it was.', '`.reply-dialog__title` names the dialog, unless it has its own `aria-label` or `aria-labelledby`.', 'Focus starts on the first button or field, so put the safe choice first. In plain HTML, `autofocus` picks another.', 'Escape always closes it. A press only counts as outside when it starts and ends there.', 'Toasts move inside while it is open. Escape on a toast dismisses only the toast.', 'Reduced motion: fades only.'],
+  },
+  {
     category: 'content-changes', id: 'animated-list', title: 'Animated list', css: ['animated-list'], create: 'createAnimatedList', react: 'useAnimatedList.jsx',
     purpose: 'Shows which item came or went, and where the others moved.',
     use: 'Tasks, carts, and lists people edit. Skip it for hundreds of items at once.',
@@ -1397,6 +1512,217 @@ const remove = (event, task) => list.remove(event.currentTarget.closest('li'), {
     ],
     reactNote: '`useAnimatedList()` takes no options and returns `{ ref, update, remove }`. Here `remove(item, setState, { message })` takes your state change second.',
     a11y: ['When a focused item goes, focus moves to its neighbor, or to the list if it was the last one.', 'Removals are announced. Give each remove button a name that includes its item.', 'Reduced motion: items fade and nothing slides.'],
+  },
+  {
+    category: 'content-changes', id: 'undo', title: 'Undo', css: ['animated-list', 'toast'], uses: ['animated-list', 'toast'],
+    purpose: 'Removes at once, and leaves time to change your mind.',
+    use: 'Deleting or archiving something you can still bring back. If a mistake would be serious, ask first with a dialog.',
+    trigger: 'Item removed',
+    timing: [['Leave', 'fast', 'in'], ['Come back', 'base', 'out'], ['Time to undo', '10000ms', '']],
+    html: `<ul class="reply-animated-list" id="files" aria-label="Files">
+  <li data-name="Budget">Budget <button type="button" class="reply-toast__button" aria-label="Delete Budget">Delete</button></li>
+  <li data-name="Contract">Contract (locked) <button type="button" class="reply-toast__button" aria-label="Delete Contract">Delete</button></li>
+  <li data-name="Floor plan">Floor plan <button type="button" class="reply-toast__button" aria-label="Delete Floor plan">Delete</button></li>
+</ul>`,
+    imports: 'announce, createAnimatedList, createToaster',
+    js: `const files = document.querySelector('#files');
+const list = createAnimatedList(files);
+const toast = createToaster(); // one per app
+const order = [...files.children];
+
+// Your request. Use fetch(url, { method: 'DELETE', keepalive: true }), so it still
+// arrives when the page closes, and throw if the response is not ok.
+const deleteFile = async (name) => {
+  if (name === 'Contract') throw new Error('Locked');
+};
+
+files.addEventListener('click', (event) => {
+  const row = event.target.closest('button')?.closest('li');
+  if (!row || row.inert) return;
+  const { name } = row.dataset;
+  const gone = list.remove(row, { message: '' }); // the toast speaks instead
+  const restore = async () => {
+    await gone;
+    const next = order.slice(order.indexOf(row) + 1).find((other) => other.isConnected);
+    list.update(() => files.insertBefore(row, next ?? null));
+  };
+  toast.show({
+    message: \`\${name} deleted\`,
+    duration: 10000,
+    action: { label: 'Undo', onClick: () => { restore(); announce(\`\${name} is back\`); } },
+    onEnd: async ({ actionUsed }) => {
+      if (actionUsed) return;
+      try {
+        await deleteFile(name);
+      } catch {
+        restore();
+        toast.error(\`Couldn’t delete \${name}. It’s back in the list.\`);
+      }
+    },
+  });
+});`,
+    jsx: `const toast = useToast(); // needs a <ToastProvider> near the root of the app
+const { ref, update, remove } = useAnimatedList();
+const [files, setFiles] = useState(initialFiles); // [{ id, name }]
+// Deleted files stay in the state, so each one comes back to its own place.
+const mark = (id, deleted) => setFiles((all) => all.map((file) => (file.id === id ? { ...file, deleted } : file)));
+
+function removeFile(file, row) {
+  const gone = remove(row, () => mark(file.id, true), { message: '' }); // the toast speaks instead
+  const restore = async () => {
+    await gone;
+    update(() => mark(file.id, false));
+  };
+  toast.show({
+    message: \`\${file.name} deleted\`,
+    duration: 10000,
+    action: { label: 'Undo', onClick: () => { restore(); announce(\`\${file.name} is back\`); } },
+    onEnd: async ({ actionUsed }) => {
+      if (actionUsed) return;
+      try {
+        await deleteFile(file.id); // your request, with keepalive: true
+      } catch {
+        restore();
+        toast.error(\`Couldn’t delete \${file.name}. It’s back in the list.\`);
+      }
+    },
+  });
+}
+
+<ul ref={ref} className="reply-animated-list" aria-label="Files">
+  {files.filter((file) => !file.deleted).map((file) => (
+    <li key={file.id}>
+      {file.name}
+      <Button quiet aria-label={\`Delete \${file.name}\`} onClick={(event) => removeFile(file, event.currentTarget.closest('li'))}>Delete</Button>
+    </li>
+  ))}
+</ul>`,
+    jsxImport: 'Button, useAnimatedList, useToast',
+    jsxNote: '`announce` comes from `small-replies`.',
+    vue: `<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { announce, createAnimatedList, createToaster } from 'small-replies';
+
+// Your request. Use fetch(url, { method: 'DELETE', keepalive: true }), and throw if the response is not ok.
+const deleteFile = async (id) => console.log('Deleted', id);
+
+const files = ref([{ id: 1, name: 'Budget' }, { id: 2, name: 'Contract' }, { id: 3, name: 'Floor plan' }]);
+// Deleted files stay in the state, so each one comes back to its own place.
+const shown = computed(() => files.value.filter((file) => !file.deleted));
+
+const root = ref(null);
+let list;
+let toast; // one per app: do this in your root component, and share it with provide()
+onMounted(() => {
+  list = createAnimatedList(root.value);
+  toast = createToaster();
+});
+onBeforeUnmount(() => {
+  list.destroy();
+  toast.destroy(); // saves what is still waiting
+});
+
+// Vue changes the page a moment later, so return nextTick() to wait for it.
+const mark = (file, deleted) => {
+  file.deleted = deleted;
+  return nextTick();
+};
+function removeFile(event, file) {
+  const gone = list.remove(event.currentTarget.closest('li'), { message: '', mutate: () => mark(file, true) });
+  const restore = async () => {
+    await gone;
+    list.update(() => mark(file, false));
+  };
+  toast.show({
+    message: \`\${file.name} deleted\`,
+    duration: 10000,
+    action: { label: 'Undo', onClick: () => { restore(); announce(\`\${file.name} is back\`); } },
+    onEnd: async ({ actionUsed }) => {
+      if (actionUsed) return;
+      try {
+        await deleteFile(file.id);
+      } catch {
+        restore();
+        toast.error(\`Couldn’t delete \${file.name}. It’s back in the list.\`);
+      }
+    },
+  });
+}
+</script>
+
+<template>
+  <ul ref="root" class="reply-animated-list" aria-label="Files">
+    <li v-for="file in shown" :key="file.id">
+      {{ file.name }}
+      <button type="button" class="reply-toast__button" :aria-label="\`Delete \${file.name}\`" @click="removeFile($event, file)">Delete</button>
+    </li>
+  </ul>
+</template>`,
+    svelte: `<script>
+  import { flushSync, onMount } from 'svelte';
+  import { announce, createAnimatedList, createToaster } from 'small-replies';
+
+  // Your request. Use fetch(url, { method: 'DELETE', keepalive: true }), and throw if the response is not ok.
+  const deleteFile = async (id) => console.log('Deleted', id);
+
+  let files = $state([{ id: 1, name: 'Budget' }, { id: 2, name: 'Contract' }, { id: 3, name: 'Floor plan' }]);
+  // Deleted files stay in the state, so each one comes back to its own place.
+  const shown = $derived(files.filter((file) => !file.deleted));
+
+  let list;
+  function animatedList(el) {
+    list = createAnimatedList(el);
+    return list.destroy;
+  }
+  let toast; // one per app: do this in your root component, and share it with setContext()
+  onMount(() => {
+    toast = createToaster();
+    return toast.destroy; // saves what is still waiting
+  });
+
+  // flushSync: the page has to change before the list measures it again.
+  const mark = (file, deleted) => flushSync(() => { file.deleted = deleted; });
+  function removeFile(event, file) {
+    const gone = list.remove(event.currentTarget.closest('li'), { message: '', mutate: () => mark(file, true) });
+    const restore = async () => {
+      await gone;
+      list.update(() => mark(file, false));
+    };
+    toast.show({
+      message: \`\${file.name} deleted\`,
+      duration: 10000,
+      action: { label: 'Undo', onClick: () => { restore(); announce(\`\${file.name} is back\`); } },
+      onEnd: async ({ actionUsed }) => {
+        if (actionUsed) return;
+        try {
+          await deleteFile(file.id);
+        } catch {
+          restore();
+          toast.error(\`Couldn’t delete \${file.name}. It’s back in the list.\`);
+        }
+      },
+    });
+  }
+</script>
+
+<ul {@attach animatedList} class="reply-animated-list" aria-label="Files">
+  {#each shown as file (file.id)}
+    <li>
+      {file.name}
+      <button type="button" class="reply-toast__button" aria-label="Delete {file.name}" onclick={(event) => removeFile(event, file)}>Delete</button>
+    </li>
+  {/each}
+</ul>`,
+    options: [],
+    notes: [
+      'This is a recipe, not a function of its own. It uses the options of the [toast](../toast/README.md) and the [animated list](../animated-list/README.md).',
+      '- **When it saves:** when the toast ends without Undo. That is after 10 seconds, when it is dismissed, or when a fifth toast needs its place.',
+      '- **When saving fails:** the item comes back to its place, and an error toast says so.',
+      '- **When the page closes:** the toast ends, so waiting removals are saved then. Browsers let a request outlive the page only with `keepalive: true`. If the browser is stopped before that, as phones do with apps in the background, nothing is deleted and the item is there next time.',
+      '- **Several at once:** each item has its own toast and its own Undo.',
+      '- **More time:** leave out `duration` and the toast stays until someone answers it. Nothing is saved until then.',
+    ],
+    a11y: ['Focus moves to the next item, not to the toast. The toast is announced.', 'The 10 seconds pause while the toast is hovered or focused. Some people need longer, so also offer another way back, such as a list of recently deleted items.', 'Coming back is announced.', 'Reduced motion: fades only.'],
   },
   {
     category: 'content-changes', id: 'animated-number', title: 'Animated number', css: ['animated-number'], create: 'createAnimatedNumber', react: 'AnimatedNumber.jsx',

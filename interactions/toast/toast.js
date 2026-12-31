@@ -3,7 +3,7 @@ import { animate } from '../../shared/motion.js';
 
 /**
  * Creates one notification stack. Make one per app and share it.
- * show({ message, type, duration, action }) returns { dismiss }.
+ * show({ message, type, duration, action, onEnd }) returns { dismiss }.
  * While a modal <dialog> is open the stack moves inside it, so it stays usable.
  */
 export function createToaster({ container = document.body, label = 'Notifications', max = 4 } = {}) {
@@ -14,8 +14,13 @@ export function createToaster({ container = document.body, label = 'Notification
   list.className = 'reply-toaster';
   region.append(list);
   container.append(region);
-  const live = new Map(); // element -> { dismiss, leave, stop, isRunning }
+  const live = new Map(); // element -> { entry, dismiss, leave, stop, isRunning }
   const waiting = []; // toasts that had no room yet
+
+  /** Tells the app, once, that a toast is over. Its error must not leave the toast stuck. */
+  function end({ toast, actionUsed = false }) {
+    try { toast.onEnd?.({ actionUsed }); } catch (error) { reportError(error); }
+  }
 
   let away = null; // the dialog the stack is in, if it left its own place
   let home;
@@ -61,13 +66,17 @@ export function createToaster({ container = document.body, label = 'Notification
    * @param {number} [toast.duration] ms; 0 stays until dismissed. Errors and
    *   toasts with an action default to 0, so nobody has to race a timer.
    * @param {{ label: string, onClick: () => void }} [toast.action]
+   * @param {(result: { actionUsed: boolean }) => void} [toast.onEnd] runs once, however
+   *   the toast ends: action, dismissal, timer, making room, destroy() or leaving the page
    */
   function show(toast) {
     const entry = {
       toast,
       dismiss() { // replaced once it shows
         const i = waiting.indexOf(entry);
-        if (i >= 0) waiting.splice(i, 1);
+        if (i < 0) return;
+        waiting.splice(i, 1);
+        end(entry);
       },
     };
     // Make room by ending the oldest toast that was going to leave anyway. Errors,
@@ -122,6 +131,7 @@ export function createToaster({ container = document.body, label = 'Notification
       const { height } = el.getBoundingClientRect();
       el.style.overflow = 'hidden';
       el.inert = true;
+      end(entry);
       await animate(el, [
         { opacity: 1, height: `${height}px`, transform: 'none' },
         { opacity: 0, height: '0px', marginBlockStart: '0px', paddingBlock: '0px', transform: 'translateX(24px)' },
@@ -137,7 +147,7 @@ export function createToaster({ container = document.body, label = 'Notification
     }
 
     el.append(icon, text);
-    if (action) el.append(button(action.label, () => { action.onClick(); dismiss(); }));
+    if (action) el.append(button(action.label, () => { entry.actionUsed = true; action.onClick(); dismiss(); }));
     el.append(button('✕', dismiss, 'Dismiss notification'));
 
     // Reading or tabbing through a toast pauses its timer.
@@ -155,7 +165,7 @@ export function createToaster({ container = document.body, label = 'Notification
 
     entry.dismiss = dismiss;
     if (!live.size) observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
-    live.set(el, { dismiss, leave, stop, isRunning: () => timer !== undefined && !el.contains(document.activeElement) });
+    live.set(el, { entry, dismiss, leave, stop, isRunning: () => timer !== undefined && !el.contains(document.activeElement) });
     place();
     list.append(el);
     animate(el, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }]);
@@ -163,17 +173,28 @@ export function createToaster({ container = document.body, label = 'Notification
     start();
   }
 
+  // Leaving the page ends every toast that someone is waiting on. The page may come
+  // back from the browser's cache, so the others stay.
+  function leavePage() {
+    [...waiting].filter(({ toast }) => toast.onEnd).forEach((entry) => entry.dismiss());
+    [...live.values()].filter(({ entry }) => entry.toast.onEnd).forEach(({ leave }) => leave());
+  }
+  addEventListener('pagehide', leavePage);
+
   return {
     show,
     success: (message, options) => show({ ...options, message, type: 'success' }),
     error: (message, options) => show({ ...options, message, type: 'error' }),
     destroy() {
+      removeEventListener('pagehide', leavePage);
       observer.disconnect();
+      const ended = [...live.values()].map(({ entry }) => entry).concat(waiting);
       waiting.length = 0;
       live.forEach(({ stop }) => stop());
       live.clear();
       region.remove();
       away = null;
+      ended.forEach(end);
     },
   };
 }

@@ -80,7 +80,7 @@ export async function runReactTests({ test, eq, ok, sleep, root }) {
       Button: ['button'], LoadingButton: ['button', { action: async () => {} }], CopyButton: ['button', { text: 'x' }], LikeButton: ['button'],
       Menu: ['div', { label: 'M', items: [] }], Toggle: ['input'], Checkbox: ['input'], CheckboxGroup: ['fieldset', { options: [] }],
       ValidatedForm: ['form'], Field: ['input', { label: 'F' }], CharacterCounter: ['textarea', { label: 'C' }], ProgressBar: ['div', { value: 1 }],
-      Skeleton: ['div', { loading: true }], PullToRefresh: ['div'], Tabs: ['div', { items: [{ id: 'a', label: 'A' }] }], Accordion: ['div', { items: [] }], AnimatedNumber: ['span', { value: 1 }],
+      Skeleton: ['div', { loading: true }], PullToRefresh: ['div'], Tabs: ['div', { items: [{ id: 'a', label: 'A' }] }], Accordion: ['div', { items: [] }], AnimatedNumber: ['span', { value: 1 }], Dialog: ['dialog', { 'aria-label': 'D' }],
     };
     const missing = Object.keys(R).filter((name) => !cases[name] && !['Tooltip', 'ToastProvider', 'useToast', 'useAnimatedList'].includes(name));
     eq(missing.join(), '', 'components without a ref test');
@@ -101,6 +101,20 @@ export async function runReactTests({ test, eq, ok, sleep, root }) {
     ok(own.current === go, 'child ref'); eq(calls.at(-1), 'on', 'callback ref'); ok(go.hasAttribute('aria-describedby') && copy.hasAttribute('aria-describedby'), 'tooltips');
     go.click(); await sleep(30); eq(go.dataset.state, 'success', 'button works');
     flushSync(() => extra.unmount()); eq(calls.at(-1), 'off', 'released'); eq(own.current, null, 'cleared'); host.remove(); await sleep(20);
+  });
+  await test('React: dialog follows open, and gives focus back when removed', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); const values = [];
+    function Ask({ mounted }) {
+      const [open, setOpen] = useState(false);
+      return <>{<button id="ask" onClick={() => setOpen(true)}>ask</button>}{mounted && <R.Dialog open={open} title="Sure?" onClose={(v) => { values.push(v); setOpen(false); }}><form method="dialog"><button value="yes">Yes</button></form></R.Dialog>}</>;
+    }
+    const show = (mounted) => flushSync(() => extra.render(<StrictMode><Ask mounted={mounted} /></StrictMode>));
+    show(true); await sleep(50); const ask = host.querySelector('#ask'); const dialog = host.querySelector('dialog');
+    ask.focus(); ask.click(); await sleep(50); ok(dialog.matches(':modal'), 'open'); eq(document.getElementById(dialog.getAttribute('aria-labelledby')).textContent, 'Sure?', 'named');
+    dialog.querySelector('button').click(); await sleep(300); ok(!dialog.open, 'closed'); eq(values.join(), 'yes', 'once'); eq(document.activeElement?.id, 'ask', 'focus');
+    ask.click(); await sleep(50); ok(dialog.open, 'again'); show(false); await sleep(50); eq(document.activeElement?.id, 'ask', 'focus after removal'); eq(values.length, 1, 'no late callback');
+    flushSync(() => extra.render(<StrictMode key="new"><R.Dialog open aria-label="x">Hi</R.Dialog></StrictMode>)); await sleep(300); ok(host.querySelector('dialog').matches(':modal'), 'open from the start');
+    flushSync(() => extra.unmount()); host.remove();
   });
   await test('React: validators see new state', async () => {
     const host = document.createElement('div'); root.append(host); const extra = createRoot(host);

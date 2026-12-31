@@ -77,6 +77,7 @@ export const createAnimatedList = once(function createAnimatedList(list) {
       target.focus();
     }
     const { opacity } = measure(item);
+    const { cssText } = item.style;
     item.inert = true;
     if (message) announce(message);
     let y = 0;
@@ -86,7 +87,13 @@ export const createAnimatedList = once(function createAnimatedList(list) {
       { opacity, transform: `translateY(${y}px)` },
       { opacity: 0, transform: `translate(-16px, ${y}px)` },
     ], { duration: 'fast', easing: 'in', fill: 'forwards' });
+    const played = item.getAnimations(); // an element outside the page lists none
     await update(mutate);
+    if (item.isConnected) return;
+    // Leave the element as it was, so it can be put back.
+    played.forEach((animation) => animation.cancel());
+    item.inert = false;
+    item.style.cssText = cssText;
   }
 
   return { update, remove, destroy() {} };

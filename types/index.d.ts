@@ -139,6 +139,11 @@ export interface ToastOptions {
   /** In ms; 0 stays until dismissed. Errors and toasts with an action default to 0. */
   duration?: number;
   action?: { label: string; onClick: () => void };
+  /**
+   * Runs once, however the toast ends: its action, a dismissal, the timer, making room for
+   * another toast, `destroy()`, or leaving the page. Save a change here that people can undo.
+   */
+  onEnd?: (result: { actionUsed: boolean }) => void;
 }
 export interface Toast extends ToastOptions {
   message: string;
@@ -245,6 +250,19 @@ export interface TooltipInstance extends Instance {
   hide(): void;
 }
 export function createTooltip(trigger: HTMLElement, options?: TooltipOptions): TooltipInstance;
+
+export interface DialogOptions {
+  /** Runs once it is gone. `value` is the value of the button that closed it, or `''`. */
+  onClose?: (value: string) => void;
+  /** Default true. Set it to false when people could lose what they typed. */
+  closeOnBackdrop?: boolean;
+}
+export interface DialogInstance extends Instance {
+  open(): void;
+  /** Resolves when the dialog is gone and focus is back. */
+  close(value?: string): Promise<void>;
+}
+export function createDialog(dialog: HTMLDialogElement, options?: DialogOptions): DialogInstance;
 
 /* ---- Content changes ---- */
 

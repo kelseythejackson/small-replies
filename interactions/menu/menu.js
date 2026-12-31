@@ -72,6 +72,7 @@ export const createMenu = once(function createMenu(root, { onSelect } = {}) {
       all[target].focus();
     } else if (event.key === 'Escape') {
       event.stopPropagation();
+      event.preventDefault(); // or it would close a dialog around it too
       close();
     } else if (event.key === 'Tab') {
       close(); // focus returns to the trigger, then Tab moves on from there

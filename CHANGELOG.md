@@ -14,6 +14,9 @@
 
 ### Added
 
+- Dialog: `createDialog` and `<Dialog>`, a native modal that also leaves with motion.
+- Undo: a recipe that removes at once and saves when the toast ends.
+- Toast: `onEnd({ actionUsed })` runs once, however the toast ends, also when the page closes.
 - Types for the plain functions and the React components.
 - Validated form: server errors by field, `onError` and `errorMessage`.
 - Loading button: `track(promise)`.
@@ -27,6 +30,9 @@
 - Toasts: they could not be used while a dialog was open, and a full stack dropped errors and toasts with an action.
 - Animated list: rows jumped when a second change arrived during an animation. The gap now closes while a removed item fades.
 - Animated number: it showed old values when updates came quickly.
+- Animated list: an element that was removed can be put back. It used to stay invisible.
+- Menu: Escape also closed the dialog around it.
+- Toasts and announcements: with two dialogs open, they could end up in the one behind.
 - Pull to refresh: it reacted to sideways swipes.
 
 ## 0.3.0

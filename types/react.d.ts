@@ -3,7 +3,7 @@ import type {
   ComponentPropsWithoutRef, ElementType, ForwardRefExoticComponent, ReactElement, ReactNode, Ref, RefAttributes, RefObject,
 } from 'react';
 import type {
-  AccordionOptions, AnimatedNumberOptions, CharacterCounterOptions, CheckboxGroupOptions, CopyButtonOptions, LikeButtonOptions,
+  AccordionOptions, AnimatedNumberOptions, CharacterCounterOptions, CheckboxGroupOptions, CopyButtonOptions, DialogOptions, LikeButtonOptions,
   LoadingButtonOptions, MenuOptions, ProgressBarOptions, PullToRefreshOptions, RemoveOptions, SkeletonOptions, TabsOptions,
   Toast, ToasterOptions, ToastHandle, ToastOptions, ToggleOptions, TooltipOptions, ValidatedFormOptions,
 } from './index.js';
@@ -133,6 +133,15 @@ export interface TooltipProps extends TooltipOptions {
   children: ReactElement;
 }
 export function Tooltip(props: TooltipProps): ReactElement;
+
+export type DialogProps = Props<'dialog', DialogOptions & {
+  /** Your app owns this: set it to false in `onClose`. */
+  open?: boolean;
+  /** The heading, which also names the dialog. Without it, pass `aria-label`. */
+  title?: ReactNode;
+  children?: ReactNode;
+}>;
+export const Dialog: Component<DialogProps, HTMLDialogElement>;
 
 /** Name the element, as in `useAnimatedList<HTMLUListElement>()`, for a typed `ref.current`. */
 export function useAnimatedList<El extends HTMLElement = any>(): {

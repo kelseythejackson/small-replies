@@ -1,6 +1,6 @@
 # Small Replies
 
-18 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
+20 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
 
 ```bash
 npm run demo
@@ -150,6 +150,7 @@ See more without leaving your place.
 | [Tabs](interactions/tabs/README.md) | Click, arrow keys | Indicator slide: 220ms (`base`), `in-out` | `createTabs` |
 | [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 280ms (`slow`), `out` | `createAccordion` |
 | [Tooltip](interactions/tooltip/README.md) | Hover for 400ms, or keyboard focus at once | Enter: 150ms (`fast`), `out` | `createTooltip` |
+| [Dialog](interactions/dialog/README.md) | Click on the button that opens it | Enter: 220ms (`base`), `out` | `createDialog` |
 
 ### Content changes
 
@@ -158,6 +159,7 @@ Notice what’s different, and where it went.
 | Interaction | Trigger | Main timing | JavaScript |
 | --- | --- | --- | --- |
 | [Animated list](interactions/animated-list/README.md) | Item added, removed or reordered | Enter: 220ms (`base`), `out` | `createAnimatedList` |
+| [Undo](interactions/undo/README.md) | Item removed | Leave: 150ms (`fast`), `in` | Recipe |
 | [Animated number](interactions/animated-number/README.md) | Value update | Count: 500ms (`slower`), `cubic out` | `createAnimatedNumber` |
 
 <!-- list:end -->
@@ -203,7 +205,7 @@ Types come with the package, for `small-replies` and `small-replies/react`. Opti
 ## Conventions
 
 - `interactions/[name]/` holds `name.css`, `name.js`, a React file and a README. Categories live only in the catalog, so regrouping never changes a path.
-- Each interaction has one name, used for its folder, its `reply-` class, its `create*()` function, its `data-reply` value and its React component. Parts keep their own names, such as `Field` inside `ValidatedForm`, or `createToaster` for the stack that holds toasts.
+- Each interaction has one name, used for its folder, its `reply-` class, its `create*()` function, its `data-reply` value and its React component. Undo has no code of its own: it is a recipe made of the animated list and the toast. Parts keep their own names, such as `Field` inside `ValidatedForm`, or `createToaster` for the stack that holds toasts.
 - Every `create*()` takes an element and options, and returns methods plus `destroy()`.
 - Setting up an element twice is safe. A second `create*()` call replaces the first, and `init()` skips elements that are already set up.
 - `init()` reads HTML attributes only. To pass a callback, call the `create*()` function.

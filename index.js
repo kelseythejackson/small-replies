@@ -14,6 +14,7 @@ export { createPullToRefresh } from './interactions/pull-to-refresh/pull-to-refr
 export { createToggle } from './interactions/toggle/toggle.js';
 export { createLikeButton } from './interactions/like-button/like-button.js';
 export { createProgressBar } from './interactions/progress-bar/progress-bar.js';
+export { createDialog } from './interactions/dialog/dialog.js';
 export { createAnimatedList } from './interactions/animated-list/animated-list.js';
 export { createAnimatedNumber } from './interactions/animated-number/animated-number.js';
 export { announce } from './shared/a11y.js';

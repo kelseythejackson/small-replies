@@ -126,7 +126,7 @@ Pass these to `createToaster(options)`. The React version takes the same names a
 
 | Method | What it does |
 | --- | --- |
-| `show({ message, type, duration, action })` | Shows a toast and returns `{ dismiss }`. `type` is `info`, `success` or `error`. `duration` is in ms: 5000 by default, or 0 (stays until dismissed) for errors and toasts with an action. `action` is `{ label, onClick }`. |
+| `show({ message, type, duration, action, onEnd })` | Shows a toast and returns `{ dismiss }`. `type` is `info`, `success` or `error`. `duration` is in ms: 5000 by default, or 0 (stays until dismissed) for errors and toasts with an action. `action` is `{ label, onClick }`. `onEnd({ actionUsed })` runs once, however the toast ends, also when the page closes: see [undo](../undo/README.md). |
 | `success(message, options)` | Shortcut for `show` with `type: 'success'`. |
 | `error(message, options)` | Shortcut for `show` with `type: 'error'`. |
 | `destroy()` | Removes the stack and every toast in it. |
