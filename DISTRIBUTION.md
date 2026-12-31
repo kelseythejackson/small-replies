@@ -614,7 +614,7 @@ Svelte 5 sets a property when the element has one, otherwise an attribute. Event
 - **On the server, `ripple={false}` becomes `ripple="false"`, which means on.** Tested. Write `ripple={value || undefined}` for any boolean that is not a standard HTML one.
 - `bind:value` does not work on custom elements. Pass the property and listen to the event.
 - SvelteKit: importing element files on the server is safe. The tags are unstyled text until the client loads them.
-- Types go in `SvelteHTMLElements` from `svelte/elements`, generated like the React ones (*untested*).
+- Types go in `SvelteHTMLElements` from `svelte/elements`, generated like the React ones.
 
 ---
 
@@ -703,7 +703,7 @@ Also add `themes` to `files`.
 | `dist/cdn/elements/*.js` with shared chunks | CDN, single elements | Later. Everything is 26 kB gzipped, and Lit alone is 7 |
 | CommonJS | – | **No.** `require('small-replies')` already works in current Node (tested in 22). A CJS copy would duplicate the shared state |
 
-**The manifest** comes from `@custom-elements-manifest/analyzer`. It read your JSDoc correctly, but found no tag names, because `define()` hides them. Adding `@tag reply-button` to each class comment fixes that; tested.
+**The manifest** comes from `@custom-elements-manifest/analyzer`. It read your JSDoc correctly, but found no tag names, because `define()` hides them. `scripts/build-manifest.mjs` reads them from those calls.
 
 ### Versions and changelog
 
@@ -723,7 +723,7 @@ Ordered by reach for the effort. S is a few files, M is a pull request with desi
 | **1** | Merge `more-components`, release 0.8.0 | S | 2 to 13 interactions in every framework |
 | | Token fallback in the CDN bundle | S | One script tag works |
 | | Fix the three elements that throw on a server | S | Blocks SvelteKit, Next.js and Lit SSR users who render them |
-| **2** | `@tag` comments, manifest, React and Svelte types from it | M | Autocomplete everywhere, from one source |
+| **2** | Manifest, React and Svelte types from it (done) | M | Autocomplete everywhere, from one source |
 | | Four framework pages, with `examples/` run in CI | M | People look for their framework's name first |
 | **3** | Ripple as CSS, JS and element. `ripple` on React's `<Button>` | S | Closes the gap; already prototyped |
 | | `--reply-radius-control`, `--reply-space`, three theme files | M | Fits a host without custom CSS |

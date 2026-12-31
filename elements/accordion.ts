@@ -14,8 +14,8 @@ import { send } from './events.js';
  * @slot - What it shows
  * @csspart button - The native button
  * @csspart content - The part that opens
- * @fires reply-open - A person opened it
- * @fires reply-close - A person closed it. Not when it closes because another one opened.
+ * @fires {ReplyOpenEvent} reply-open - A person opened it
+ * @fires {ReplyCloseEvent} reply-close - A person closed it. Not when it closes because another one opened.
  */
 export class ReplyAccordionItem extends LitElement {
   static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
@@ -33,7 +33,7 @@ export class ReplyAccordionItem extends LitElement {
 
   /** Setting it opens or closes the section, without an event. */
   @property({ type: Boolean, reflect: true })
-  get open() { return this.isOpen; }
+  get open(): boolean { return this.isOpen; }
   set open(open: boolean) {
     this.isOpen = open;
     if (open) this.accordion?.closeOthers(this);
@@ -96,7 +96,7 @@ export class ReplyAccordion extends LitElement {
 
   private get items() { return [...this.children].filter((el) => el instanceof ReplyAccordionItem); }
 
-  /** For its items. */
+  /** For its items. @internal */
   closeOthers(opened: ReplyAccordionItem) {
     if (this.single) this.items.forEach((item) => { if (item !== opened) item.open = false; });
   }

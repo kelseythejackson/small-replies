@@ -28,7 +28,7 @@ export class ReplyTab extends LitElement {
 
   /** Setting it chooses the tab, without an event. */
   @property({ type: Boolean, reflect: true })
-  get selected() { return this.isSelected; }
+  get selected(): boolean { return this.isSelected; }
   set selected(selected: boolean) {
     this.isSelected = selected;
     if (selected && this.parentElement instanceof ReplyTabs) this.parentElement.pick(this);
@@ -65,7 +65,7 @@ export class ReplyTabPanel extends LitElement {
  * @slot - A <reply-tab-panel> for each, in the same order
  * @csspart list - The row of tabs
  * @csspart indicator - The line under the chosen one
- * @fires reply-select - A person chose another tab
+ * @fires {ReplyTabSelectEvent} reply-select - A person chose another tab
  */
 export class ReplyTabs extends LitElement {
   static override styles = [
@@ -86,9 +86,9 @@ export class ReplyTabs extends LitElement {
   private enhancer = new Enhancer<TabsInstance>(this, () => this.start(), () => [this.version]);
 
   /** Position of the chosen tab, or -1. */
-  get selectedIndex() { return this.tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'); }
+  get selectedIndex(): number { return this.tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'); }
 
-  /** Chooses a tab without an event. For the tabs themselves: set `selected` on one. */
+  /** Chooses a tab without an event. For the tabs themselves: set `selected` on one. @internal */
   pick(tab: ReplyTab) {
     if (tab.getAttribute('aria-selected') === 'true') return;
     const index = this.tabs.indexOf(tab);

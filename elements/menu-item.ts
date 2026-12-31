@@ -7,7 +7,7 @@ import { define } from './define.js';
  * One action in a <reply-menu-button>.
  * @slot - The text, which names it
  * @slot start - An icon before the text. Give it aria-hidden="true".
- * @fires click - Chosen, by pointer or keyboard. The menu is closed by then. Cancel it to stop reply-select.
+ * @fires {MouseEvent} click - Chosen, by pointer or keyboard. The menu is closed by then. Cancel it to stop reply-select.
  */
 export class ReplyMenuItem extends LitElement {
   static override styles = [

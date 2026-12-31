@@ -16,8 +16,8 @@ export type { ReplyErrorEvent } from './events.js';
 /**
  * @slot - The label. "Like" by default. It stays the same when liked.
  * @csspart button - The native button
- * @fires reply-change - The person liked or unliked it
- * @fires reply-error - Saving failed. Cancel it to keep the error out of the console.
+ * @fires {ReplyLikeChangeEvent} reply-change - The person liked or unliked it
+ * @fires {ReplyErrorEvent} reply-error - Saving failed. Cancel it to keep the error out of the console.
  */
 export class ReplyLikeButton extends ButtonElement {
   static override styles = [
@@ -40,9 +40,11 @@ export class ReplyLikeButton extends ButtonElement {
     onError: (error) => reportError(this, error),
   }), () => [this.messages]);
 
-  /** Not stored here: the enhancer can roll it back, so the button is the one to ask. */
+  /** Goes back by itself when saving fails. Setting it sends no event. */
   @property({ type: Boolean })
-  get liked() { return this.button ? this.button.getAttribute('aria-pressed') === 'true' : this.initial; }
+  get liked(): boolean { // not stored here: the enhancer can roll it back, so the button is the one to ask
+    return this.button ? this.button.getAttribute('aria-pressed') === 'true' : this.initial;
+  }
   set liked(liked: boolean) {
     this.initial = liked;
     if (this.enhancer.api) this.enhancer.api.set({ liked });

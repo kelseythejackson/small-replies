@@ -43,6 +43,7 @@ npm test
 - One with several parts is a parent with a child element for each, as `<reply-tabs>` is. The children may come and go, because a framework may be in charge of them, so never add, move or remove any.
 - One that renders something else depending on its children asks `Children` in [elements/children.ts](elements/children.ts) for them. A server does not know them, and the first render in the browser has to match the server's.
 - What one adds to the page itself, outside its shadow DOM, needs its CSS in [elements/page-styles.ts](elements/page-styles.ts), for pages that load only the CDN file.
+- The manifest and the types for React and Svelte are made from the source by [scripts/build-manifest.mjs](scripts/build-manifest.mjs), so there is nothing to add by hand. Write what people should know in the comments, and the type of each event, as in `@fires {ReplyPressEvent} reply-press`. Export that type from `elements/index.ts`. `@internal` leaves a public method out.
 - The demo runs them from `dist/`, so run `npm run build` after a change to see it there.
 - A new one needs a line in [scripts/build.mjs](scripts/build.mjs), `elements/index.ts` and [scripts/check-size.mjs](scripts/check-size.mjs), tests in [test/elements.js](test/elements.js), and a place in [test/server-markup.js](test/server-markup.js). For the demo, give its interaction in [catalog.js](catalog.js) an `element`.
 

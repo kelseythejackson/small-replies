@@ -10,7 +10,7 @@ Semantic versioning. Motion and behavior are public API, just like code.
 | --- | --- | --- | --- |
 | **Timing and easing** | A shared token's default moves more than 20%, or its curve changes character | Smaller token change, or one interaction is retuned | Restores the documented timing |
 | **Variants and options** | Removed, renamed, or a default changes | New variant, option, token or interaction | An existing option now works as documented |
-| **Markup and CSS** | Required markup, a `reply-*` class or a `data-reply` value changes | New optional part | Visual bug fix with no markup change |
+| **Markup and CSS** | Required markup, a `reply-*` class or a `data-reply` value changes, or a tag, attribute, event, slot or part of a web component is renamed or removed | New optional part | Visual bug fix with no markup change |
 | **Behavior** | Trigger, keyboard, focus or callback timing changes | New opt-in behavior | Race condition or cleanup fix |
 | **Accessibility** | The fix requires consumers to change code | New opt-in support | The fix needs no consumer changes, including removing unsafe motion |
 | **Platform** | Higher browser or React minimum | New framework or browser support | Compatibility fix |

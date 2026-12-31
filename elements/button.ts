@@ -12,7 +12,7 @@ export type ReplyPressEvent = CustomEvent<{ input: 'pointer' | 'keyboard' }>;
  * @slot - The label
  * @csspart button - The native button
  * @cssprop [--reply-ripple-color=currentColor]
- * @fires reply-press - On activation. Cancel it to stop a submit or reset.
+ * @fires {ReplyPressEvent} reply-press - On activation. Cancel it to stop a submit or reset.
  */
 export class ReplyButton extends ButtonElement {
   static formAssociated = true;

@@ -23,6 +23,7 @@
   "bugs": "https://github.com/kelseythejackson/small-replies/issues",
   "type": "module",
   "types": "./types/index.d.ts",
+  "customElements": "./dist/custom-elements.json",
   "files": [
     "dist",
     "index.css",
@@ -52,6 +53,13 @@
       "types": "./dist/elements/index.d.ts",
       "default": "./dist/elements/index.js"
     },
+    "./elements/react-jsx": {
+      "types": "./dist/elements/react-jsx.d.ts"
+    },
+    "./elements/svelte": {
+      "types": "./dist/elements/svelte.d.ts"
+    },
+    "./custom-elements.json": "./dist/custom-elements.json",
     "./elements/*.js": {
       "types": "./dist/elements/*.d.ts",
       "default": "./dist/elements/*.js"
@@ -109,6 +117,7 @@
     }
   },
   "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
     "@lit-labs/ssr": "^4.1.0",
     "@lit-labs/ssr-client": "^1.1.8",
     "@types/react": "^19.3.4",
@@ -119,6 +128,7 @@
     "playwright-core": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "svelte": "^5.64.0",
     "typescript": "^7.1.2"
   }
 }
