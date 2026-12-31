@@ -11,7 +11,7 @@ import { once } from '../../shared/setup.js';
 export const createLikeButton = once(function createLikeButton(button, {
   onToggle,
   onError = (error) => console.error(error),
-  errorMessage = 'That like didn’t stick. Try again.',
+  errorMessage = 'Couldn’t save that. Try again.',
 } = {}) {
   const countEl = button.querySelector('.reply-like-button__count');
   const ac = new AbortController();

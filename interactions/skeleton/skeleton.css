@@ -1,6 +1,12 @@
 @keyframes reply-shimmer { to { background-position: -100% 0; } }
 
-.reply-skeleton__placeholder { display: grid; gap: 10px; }
+/* The space is held at once, but the shapes wait, so a fast load never flashes.
+   In CSS, so it also works before JavaScript has loaded. */
+.reply-skeleton__placeholder {
+  display: grid;
+  gap: 10px;
+  animation: reply-appear var(--reply-duration-base) var(--reply-ease-out) var(--reply-skeleton-delay, 200ms) backwards;
+}
 .reply-skeleton__line {
   height: 14px;
   border-radius: 4px;

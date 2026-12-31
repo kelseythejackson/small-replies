@@ -119,9 +119,9 @@ Know what the app is doing, and how it went.
 | Interaction | Trigger | Main timing | JavaScript |
 | --- | --- | --- | --- |
 | [Toast](interactions/toast/README.md) | An action completes or fails | Enter: 220ms (`base`), `out` | `createToaster` |
-| [Progress bar](interactions/progress-bar/README.md) | Progress events | Fill: 320ms (`slow`), `out` | `createProgressBar` |
+| [Progress bar](interactions/progress-bar/README.md) | Progress events | Fill: 280ms (`slow`), `out` | `createProgressBar` |
 | [Skeleton](interactions/skeleton/README.md) | Data request starts and ends | Content fade in: 220ms (`base`), `out` | `createSkeleton` |
-| [Pull to refresh](interactions/pull-to-refresh/README.md) | Pull down past 64px at the top of the list | Settle: 320ms (`slow`), `out` | `createPullToRefresh` |
+| [Pull to refresh](interactions/pull-to-refresh/README.md) | Pull the list down past 64px from its top | Settle: 280ms (`slow`), `out` | `createPullToRefresh` |
 
 ### Reveal
 
@@ -130,7 +130,7 @@ See more without leaving your place.
 | Interaction | Trigger | Main timing | JavaScript |
 | --- | --- | --- | --- |
 | [Tabs](interactions/tabs/README.md) | Click, arrow keys | Indicator slide: 220ms (`base`), `in-out` | `createTabs` |
-| [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 320ms (`slow`), `out` | `createAccordion` |
+| [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 280ms (`slow`), `out` | `createAccordion` |
 | [Tooltip](interactions/tooltip/README.md) | Hover for 400ms, or keyboard focus at once | Enter: 150ms (`fast`), `out` | `createTooltip` |
 
 ### Content changes
@@ -153,7 +153,7 @@ All timing, easing and color lives in [tokens/tokens.css](tokens/tokens.css). Ja
 | `--reply-duration-instant` | 100ms | Press, hover |
 | `--reply-duration-fast` | 150ms | Exits, fades, small color changes |
 | `--reply-duration-base` | 220ms | Most enters and state changes |
-| `--reply-duration-slow` | 320ms | Size and position |
+| `--reply-duration-slow` | 280ms | Size and position |
 | `--reply-duration-slower` | 500ms | Rare celebrations |
 | `--reply-duration-loop` | 800ms | One spinner turn |
 

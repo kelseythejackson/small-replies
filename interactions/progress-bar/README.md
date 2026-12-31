@@ -9,7 +9,7 @@ Shows how far along a long task is.
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
-| Fill | 320ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Fill | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Complete color | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Unknown length | 1400ms (`loop` × 1.75) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 

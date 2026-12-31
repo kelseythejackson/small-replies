@@ -241,7 +241,7 @@ onBeforeUnmount(() => like.destroy());
     options: [
       ['onToggle', '(liked) => Promise or void', '–', 'Saves the change. If it rejects, the button goes back.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
-      ['errorMessage', 'string', '"That like didn’t stick. Try again."', 'Shown and announced when saving fails.'],
+      ['errorMessage', 'string', '"Couldn’t save that. Try again."', 'Shown and announced when saving fails.'],
     ],
     props: [
       ['count', 'number', '0', 'Starting count, including the person\'s own like.'],
@@ -820,9 +820,9 @@ watch(percent, (value) => bar.set(value));
   {
     category: 'status', id: 'skeleton', title: 'Skeleton', css: ['skeleton'], create: 'createSkeleton', react: 'Skeleton.jsx',
     purpose: 'Holds the layout while content loads, so nothing jumps when it arrives.',
-    use: 'Content whose shape you know. Skip it for loads under about 300ms.',
+    use: 'Content whose shape you know. Loads faster than `delay` never show it.',
     trigger: 'Data request starts and ends',
-    timing: [['Content fade in', 'base', 'out'], ['Shimmer', 'loop × 2', 'linear']],
+    timing: [['Content fade in', 'base', 'out'], ['Wait before showing', '200ms', ''], ['Shimmer', 'loop × 2', 'linear']],
     html: `<div id="profile">
   <div class="reply-skeleton__placeholder" aria-hidden="true">
     <div class="reply-skeleton__line"></div>
@@ -919,6 +919,8 @@ watch(loading, (value) => skeleton.setLoading(value));
     options: [
       ['loading', 'boolean', 'true', 'Whether to start with the placeholder.'],
       ['loadedMessage', 'string', '"Loaded"', 'Announced when content appears. Set to `\'\'` to skip it.'],
+      ['delay', 'number', '200', 'How long to wait before the shapes appear, in ms. Their space is held from the start.'],
+      ['minDuration', 'number', '400', 'Shortest time the shapes show once they have appeared, in ms, so they never flash.'],
     ],
     returns: [
       ['setLoading(isLoading)', 'Shows the placeholder (`true`) or the content (`false`).'],
@@ -932,8 +934,8 @@ watch(loading, (value) => skeleton.setLoading(value));
     category: 'status', id: 'pull-to-refresh', title: 'Pull to refresh', css: ['pull-to-refresh'], create: 'createPullToRefresh', react: 'PullToRefresh.jsx',
     purpose: 'Refreshes a feed with a gesture that follows the finger.',
     use: 'Touch-first feeds and inboxes, together with a refresh button.',
-    trigger: 'Pull down past 64px at the top of the list',
-    timing: [['Settle', 'slow', 'out'], ['Spinner turn', 'loop', 'linear'], ['While pulling', '0ms', '']],
+    trigger: 'Pull the list down past 64px from its top',
+    timing: [['Settle', 'slow', 'out'], ['Spinner turn', 'loop', 'linear'], ['Result stays', '1000ms', ''], ['While pulling', '0ms', '']],
     html: `<div class="reply-pull-to-refresh" id="feed" role="region" aria-label="Messages" tabindex="0" style="height: 168px">
   <div class="reply-pull-to-refresh__indicator" aria-hidden="true"></div>
   <ul class="reply-pull-to-refresh__content reply-animated-list">
@@ -1008,9 +1010,9 @@ const refresh = () => feed.refresh();
     options: [
       ['onRefresh', '() => Promise', 'does nothing', 'Fetches the new content.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
-      ['threshold', 'number', '64', 'How far the list must move before letting go refreshes it, in px. It never moves more than 120.'],
+      ['threshold', 'number', '64', 'How far the list must move before letting go refreshes it, in px. The list resists, so 64 takes about 100px of finger travel. It never moves more than 120.'],
       ['mouse', 'boolean', 'false', 'Also allows dragging with a mouse.'],
-      ['messages', '{ loading, done, error }', '"Refreshing", "Up to date", "Couldn’t refresh. Try again."', 'Announced to screen readers. `error` is also shown after the list.'],
+      ['messages', '{ loading, done, error }', '"Refreshing", "Up to date", "Couldn’t refresh. Try again."', 'Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `\'\'` to skip it.'],
     ],
     returns: [
       ['refresh()', 'Refreshes. Call it from your visible refresh button.'],
@@ -1019,7 +1021,7 @@ const refresh = () => feed.refresh();
       ['label', 'string', 'required', 'Names the scroll area for screen readers.'],
       ['controls', 'ref', '–', 'Receives `{ refresh }`, for your refresh button.'],
     ],
-    a11y: ['The gesture needs a visible button that does the same thing (WCAG 2.5.7).', 'Announces refreshing, then the result, and sets `aria-busy`.', 'A failed refresh also shows a message after the list. It stays until the next try; set it with `messages.error`.', 'The scroll area is focusable, so keyboard users can scroll it.', 'Reduced motion: still follows the finger, but snaps back instead of gliding.'],
+    a11y: ['The gesture needs a visible button that does the same thing (WCAG 2.5.7).', 'Sideways swipes are left alone, so carousels inside the list still work.', 'Announces refreshing, then the result, and sets `aria-busy`.', 'A failed refresh also shows a message after the list. It stays until the next try; set it with `messages.error`.', 'The scroll area is focusable, so keyboard users can scroll it.', 'Reduced motion: still follows the finger, but snaps back instead of gliding.'],
   },
 
   {
@@ -1360,7 +1362,7 @@ const remove = (event, task) => list.remove(event.currentTarget.closest('li'), {
     options: [],
     returns: [
       ['update(change)', 'Runs `change`, which edits the list, and animates the difference. If `change` returns a promise, it waits for that first.'],
-      ['remove(item, { mutate, message })', 'Fades an item out, then removes it. `mutate` replaces the default removal. `message` is announced: "Item removed" by default.'],
+      ['remove(item, { mutate, message })', 'Fades an item out while the gap closes, then removes it. `mutate` replaces the default removal. `message` is announced: "Item removed" by default.'],
     ],
     reactNote: '`useAnimatedList()` takes no options and returns `{ ref, update, remove }`. Here `remove(item, setState, { message })` takes your state change second.',
     a11y: ['When a focused item goes, focus moves to its neighbor, or to the list if it was the last one.', 'Removals are announced. Give each remove button a name that includes its item.', 'Reduced motion: items fade and nothing slides.'],
@@ -1368,7 +1370,7 @@ const remove = (event, task) => list.remove(event.currentTarget.closest('li'), {
   {
     category: 'content-changes', id: 'animated-number', title: 'Animated number', css: ['animated-number'], create: 'createAnimatedNumber', react: 'AnimatedNumber.jsx',
     purpose: 'Counts to the new value, so people notice it changed and in which direction.',
-    use: 'Totals and stats that respond to an action. Avoid it for values that update constantly.',
+    use: 'Totals and stats that respond to an action. Values that arrive less than 500ms apart show at once, without counting.',
     trigger: 'Value update',
     timing: [['Count', 'slower', 'cubic out']],
     html: `<p style="margin: 0; font-size: 40px"><span class="reply-animated-number" id="total"></span></p>

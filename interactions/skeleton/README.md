@@ -3,13 +3,14 @@
 
 Holds the layout while content loads, so nothing jumps when it arrives.
 
-**When to use:** Content whose shape you know. Skip it for loads under about 300ms.
+**When to use:** Content whose shape you know. Loads faster than `delay` never show it.
 
 **Trigger:** Data request starts and ends
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
 | Content fade in | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Wait before showing | 200ms | – |
 | Shimmer | 1600ms (`loop` × 2) | linear |
 
 ## HTML and JavaScript
@@ -146,6 +147,8 @@ Pass these to `createSkeleton(element, options)`. The React version takes the sa
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `true` | Whether to start with the placeholder. |
 | `loadedMessage` | `string` | `"Loaded"` | Announced when content appears. Set to `''` to skip it. |
+| `delay` | `number` | `200` | How long to wait before the shapes appear, in ms. Their space is held from the start. |
+| `minDuration` | `number` | `400` | Shortest time the shapes show once they have appeared, in ms, so they never flash. |
 
 `createSkeleton(element, options)` returns:
 

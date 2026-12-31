@@ -11,7 +11,7 @@ Points out a mistake once, and confirms the moment it is fixed.
 | --- | --- | --- |
 | Message opens | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Icon | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
-| Shake on submit | 320ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
+| Shake on submit | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
 ## HTML and JavaScript
 

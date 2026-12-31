@@ -5,12 +5,13 @@ Refreshes a feed with a gesture that follows the finger.
 
 **When to use:** Touch-first feeds and inboxes, together with a refresh button.
 
-**Trigger:** Pull down past 64px at the top of the list
+**Trigger:** Pull the list down past 64px from its top
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
-| Settle | 320ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Settle | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Spinner turn | 800ms (`loop`) | linear |
+| Result stays | 1000ms | – |
 | While pulling | 0ms | – |
 
 ## HTML and JavaScript
@@ -126,9 +127,9 @@ Pass these to `createPullToRefresh(element, options)`. The React version takes t
 | --- | --- | --- | --- |
 | `onRefresh` | `() => Promise` | does nothing | Fetches the new content. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
-| `threshold` | `number` | `64` | How far the list must move before letting go refreshes it, in px. It never moves more than 120. |
+| `threshold` | `number` | `64` | How far the list must move before letting go refreshes it, in px. The list resists, so 64 takes about 100px of finger travel. It never moves more than 120. |
 | `mouse` | `boolean` | `false` | Also allows dragging with a mouse. |
-| `messages` | `{ loading, done, error }` | `"Refreshing", "Up to date", "Couldn’t refresh. Try again."` | Announced to screen readers. `error` is also shown after the list. |
+| `messages` | `{ loading, done, error }` | `"Refreshing", "Up to date", "Couldn’t refresh. Try again."` | Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `''` to skip it. |
 
 `createPullToRefresh(element, options)` returns:
 
@@ -147,6 +148,7 @@ React only:
 ## Accessibility
 
 - The gesture needs a visible button that does the same thing (WCAG 2.5.7).
+- Sideways swipes are left alone, so carousels inside the list still work.
 - Announces refreshing, then the result, and sets `aria-busy`.
 - A failed refresh also shows a message after the list. It stays until the next try; set it with `messages.error`.
 - The scroll area is focusable, so keyboard users can scroll it.
