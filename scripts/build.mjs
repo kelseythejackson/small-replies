@@ -1,7 +1,9 @@
 // Compiles the React components to dist/react.js, so apps do not have to compile JSX.
 // The plain JavaScript stays outside the bundle and is shared with index.js. That
 // matters: shared/setup.js remembers which elements are already set up.
-// It also puts all the CSS in one file and all the plain JavaScript in another, for pages that load them from a CDN.
+// It also compiles the web components to dist/elements/, one file each, with their types.
+// And it puts all the CSS in one file and all the plain JavaScript in another, for pages that load them from a CDN.
+import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +54,24 @@ await build({
   logLevel: 'warning',
 });
 
+// The web components hold their CSS as text. Lit and the plain JavaScript stay outside, for the same
+// reason as above. A new element needs a line here and in elements/index.ts.
+const elements = {
+  bundle: true, format: 'esm', target: 'es2022', loader: { '.css': 'text' },
+  tsconfig: resolve(root, 'elements/tsconfig.json'), logLevel: 'warning',
+};
+await build({
+  ...elements,
+  entryPoints: ['index', 'button', 'like-button'].map((name) => resolve(root, `elements/${name}.ts`)),
+  outdir: resolve(outdir, 'elements'), splitting: true, chunkNames: 'chunk-[hash]',
+  external: ['lit', 'lit/*', 'small-replies', 'small-replies/*'],
+});
+await build({
+  ...elements,
+  entryPoints: { 'small-replies-elements.min': resolve(root, 'elements/index.ts') },
+  outdir, minify: true, banner: { js: banner }, // for CDNs, with Lit inside
+});
+
 // Types for importing one file, such as small-replies/interactions/toast/toast.js.
 for (const { id, create } of catalog) {
   if (!create) continue;
@@ -59,3 +79,7 @@ for (const { id, create } of catalog) {
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, `export { ${create} } from '../../../types/index.js';\nexport type * from '../../../types/index.js';\n`);
 }
+
+// Types of the web components. Last, because they use the ones above.
+const { status } = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'elements'], { cwd: root, stdio: 'inherit' });
+if (status !== 0) throw new Error('The web components have type errors');

@@ -10,6 +10,8 @@
     "react",
     "vue",
     "svelte",
+    "web-components",
+    "lit",
     "ui"
   ],
   "license": "MIT",
@@ -34,7 +36,8 @@
     "UPGRADING.md"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/elements/*.js"
   ],
   "exports": {
     ".": {
@@ -44,6 +47,14 @@
     "./react": {
       "types": "./types/react.d.ts",
       "default": "./dist/react.js"
+    },
+    "./elements": {
+      "types": "./dist/elements/index.d.ts",
+      "default": "./dist/elements/index.js"
+    },
+    "./elements/*.js": {
+      "types": "./dist/elements/*.d.ts",
+      "default": "./dist/elements/*.js"
     },
     "./styles.css": {
       "types": "./types/styles.d.ts",
@@ -82,10 +93,14 @@
     "test": "npm run check:types && node scripts/test.mjs"
   },
   "peerDependencies": {
+    "lit": "^3.3.0",
     "react": ">=18",
     "react-dom": ">=18"
   },
   "peerDependenciesMeta": {
+    "lit": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -96,7 +111,9 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
+    "lit": "^3.3.3",
     "playwright-core": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

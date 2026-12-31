@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Nothing to change in your code.
+
+### Added
+
+- **Web components:** `<reply-button>` and `<reply-like-button>`, built with Lit, from `small-replies/elements/button.js` and `small-replies/elements/like-button.js`. `small-replies/elements` has both. Install `lit` to use them; nothing else needs it. For CDNs, `dist/small-replies-elements.min.js` includes it. They work with the keyboard and in forms, and use the same tokens, styles and JavaScript as the rest.
+- `<reply-button ripple>` spreads a ripple from where it is pressed, or from the middle with the keyboard. With reduced motion there is none, and the color change stays.
+
 ## 0.6.0
 
 Released 2026-12-31. Nothing to change in your code.

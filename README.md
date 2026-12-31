@@ -116,6 +116,39 @@ onBeforeUnmount(() => toggle.destroy());
 
 Install or copy it the same way as for Vue. There are no Svelte components: you write the markup, and `{@attach}` sets it up and removes it. That needs Svelte 5.29 or newer.
 
+### Web components
+
+The button and the like button also come as web components, built with [Lit](https://lit.dev). They work in plain HTML and in any framework. In React, use `small-replies/react` instead.
+
+```bash
+npm install small-replies lit
+```
+
+```js
+import 'small-replies/styles.css'; // once per app
+import 'small-replies/elements/button.js';
+import 'small-replies/elements/like-button.js';
+
+document.querySelector('reply-like-button').addEventListener('reply-change', (event) => {
+  event.detail.waitUntil(saveLike(event.detail.liked)); // rolls back if it rejects
+});
+```
+
+```html
+<reply-button ripple>Save</reply-button>
+<reply-like-button count="5"></reply-like-button>
+```
+
+| Element | Attributes | Events |
+| --- | --- | --- |
+| `<reply-button>` | `quiet`, `danger`, `disabled`, `ripple`, `type` (`button`, `submit` or `reset`), `label` to name a button with only an icon | `reply-press`. Cancel it to stop a submit or reset. |
+| `<reply-like-button>` | `count`, `liked`. The `messages` property holds the texts; set it before the element is on the page. | `reply-change`, and `reply-error` when saving fails. Cancel that one to keep the error out of the console. |
+
+- **Styles:** the [tokens](#tokens) apply. Your classes do not reach inside, so use `reply-button::part(button)`. `--reply-ripple-color` sets the color of the ripple. With reduced motion there is no ripple.
+- **Forms:** `<reply-button type="submit">` checks and submits its form, but does not send a name and value. Pressing Enter in a form with several fields needs a native `<button class="reply-button">`.
+- **Vue:** set `compilerOptions.isCustomElement` to `(tag) => tag.startsWith('reply-')`.
+- **Without a bundler:** load `dist/small-replies-elements.min.js`, which includes Lit, and `index.css`.
+
 ### One interaction only
 
 Copy `tokens/`, `shared/` and the interaction's folder, and keep them in the same places relative to each other: the scripts import from `../../shared/`. For React, copy `react/useEnhancer.js` too. A few interactions also need the CSS of another one, such as the button. The Files section in each README lists everything.
@@ -345,7 +378,7 @@ For motion and announcements of your own that match the library. Import them fro
 
 ## TypeScript
 
-Types come with the package, for `small-replies` and `small-replies/react`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has them too.
+Types come with the package, for `small-replies`, `small-replies/react` and `small-replies/elements`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has them too.
 
 ## Conventions
 

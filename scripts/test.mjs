@@ -40,6 +40,7 @@ async function runPage(name, engine, options, path, { context, react, bundled } 
       swapped.add(type);
       await route.fulfill({ response: await route.fetch({ url: `${server.origin}/dist/small-replies.min.${type}` }) });
     });
+    await page.exposeFunction('pressKey', (key) => page.keyboard.press(key)); // a real key, which a page cannot send itself
     await page.goto(`${server.origin}/test/${path}`);
     await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
     const { results, version } = await page.evaluate(() => ({ results: window.results, version: window.reactVersion }));
@@ -59,6 +60,7 @@ const runReact = (name, engine, options, react) => run(`${name}, React ${react}`
 const runBundled = (name, engine, options) => run(`${name}, bundled files`, engine, options, '', { bundled: true });
 /** Every interaction, with the system asking for less motion. */
 const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
+const runElements = (name, engine, options) => run(`${name}, web components`, engine, options, 'elements.html');
 
 /**
  * The landing and demo pages read tokens from the CSS, and Safari runs scripts before the CSS is
@@ -110,6 +112,7 @@ const suites = {
     runReact('Chrome', chromium, chrome, '18'),
     runReducedMotion('Chrome', chromium, chrome),
     runBundled('Chrome', chromium, chrome),
+    runElements('Chrome', chromium, chrome),
     openPages('Chrome', chromium, chrome, false),
     openPages('Chrome, late styles', chromium, chrome, true),
   ],
@@ -118,12 +121,14 @@ const suites = {
     runReact('WebKit', webkit, {}, '19'),
     runReducedMotion('WebKit', webkit, {}),
     runBundled('WebKit', webkit, {}),
+    runElements('WebKit', webkit, {}),
     openPages('WebKit, late styles', webkit, {}, true),
   ],
   firefox: () => [
     runReact('Firefox', firefox, {}, '19'),
     runReducedMotion('Firefox', firefox, {}),
     runBundled('Firefox', firefox, {}),
+    runElements('Firefox', firefox, {}),
     openPages('Firefox', firefox, {}, false),
   ],
 };

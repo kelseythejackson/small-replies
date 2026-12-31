@@ -23,7 +23,7 @@ To try a change you made to the library in an app, run `npm pack` in this folder
 npm test
 ```
 
-`npm test` checks the types against the code. Then it runs every test, plays every interaction with reduced motion, and opens the landing and demo pages, in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only, React 19 in all three. Browsers you do not have are skipped, except Chrome. To add them: `npx playwright-core install webkit firefox`. On a Mac, Chrome sometimes freezes as it starts, so its checks run in Playwright’s Chromium if you have it: `npx playwright-core install chromium`. To run one, use `BROWSER=webkit npm test`. Set `CHROME` to the path of another Chromium browser to use that instead, such as Chrome itself on a Mac. GitHub runs the same checks in all three on every pull request.
+`npm test` checks the types against the code. Then it runs every test, plays every interaction with reduced motion, tests the web components, and opens the landing and demo pages, in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only, React 19 in all three. Browsers you do not have are skipped, except Chrome. To add them: `npx playwright-core install webkit firefox`. On a Mac, Chrome sometimes freezes as it starts, so its checks run in Playwright’s Chromium if you have it: `npx playwright-core install chromium`. To run one, use `BROWSER=webkit npm test`. Set `CHROME` to the path of another Chromium browser to use that instead, such as Chrome itself on a Mac. GitHub runs the same checks in all three on every pull request.
 
 ## Change the docs
 
@@ -37,8 +37,13 @@ npm test
 - A new interaction needs a scenario in [test/reduced-motion.js](test/reduced-motion.js). The tests fail without one.
 - Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
 
+## Change a web component
+
+- They are in `elements/`, in TypeScript. They reuse the CSS and the `create*()` functions, so fix a behavior there and not in the element. `Enhancer` in [elements/enhancer.ts](elements/enhancer.ts) connects the two.
+- A new one needs a line in [scripts/build.mjs](scripts/build.mjs), `elements/index.ts` and [scripts/check-size.mjs](scripts/check-size.mjs), and tests in [test/elements.js](test/elements.js).
+
 ## Other commands
 
 - `npm run screenshots` draws the most changed interactions as they were on `main` and as they are now, and shows what looks different in `test/screenshots/index.html`. There are no stored images to update. The moments it compares are in [test/screenshots.js](test/screenshots.js).
-- `npm run build` compiles the React components to `dist/`, and bundles the CSS and the plain JavaScript into one file each for CDNs: `small-replies.min.css` and `small-replies.min.js`. It also runs by itself on `npm install` and `npm pack` in this folder.
+- `npm run build` compiles the React components and the web components to `dist/`, and bundles the CSS and the plain JavaScript into one file each for CDNs: `small-replies.min.css` and `small-replies.min.js`. The web components get one too: `small-replies-elements.min.js`. It also runs by itself on `npm install` and `npm pack` in this folder.
 - The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.

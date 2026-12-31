@@ -6,6 +6,8 @@ import { configure } from 'small-replies';
 import type { SubmitResult } from 'small-replies';
 import { createToaster as fromFile, type Toaster } from 'small-replies/interactions/toast/toast.js';
 import * as R from 'small-replies/react';
+import type { ReplyLikeChangeEvent } from 'small-replies/elements';
+import { ReplyButton } from 'small-replies/elements/button.js';
 
 declare const button: HTMLButtonElement;
 declare const form: HTMLFormElement;
@@ -101,3 +103,12 @@ export const app = (
     <R.Skeleton loading shimmer />
   </R.ToastProvider>
 );
+
+const replyButton: ReplyButton = document.createElement('reply-button');
+replyButton.type = 'submit';
+// @ts-expect-error: a type that does not exist
+replyButton.type = 'link';
+replyButton.addEventListener('reply-press', (event) => event.detail.input === 'keyboard');
+document.createElement('reply-like-button').addEventListener('reply-change', (event) => {
+  (event as ReplyLikeChangeEvent).detail.waitUntil(fetch('/like'));
+});
