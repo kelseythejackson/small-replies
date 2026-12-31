@@ -1,8 +1,9 @@
-import { LitElement, css, html, nothing, unsafeCSS } from 'lit';
-import { property, query, state } from 'lit/decorators.js';
+import { css, html, nothing, unsafeCSS } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import { animate, prefersReducedMotion } from 'small-replies';
 import baseCss from '../shared/base.css';
 import buttonCss from '../interactions/button/button.css';
+import { ButtonElement } from './button-element.js';
 import { define } from './define.js';
 
 export type ReplyPressEvent = CustomEvent<{ input: 'pointer' | 'keyboard' }>;
@@ -13,9 +14,8 @@ export type ReplyPressEvent = CustomEvent<{ input: 'pointer' | 'keyboard' }>;
  * @cssprop [--reply-ripple-color=currentColor]
  * @fires reply-press - On activation. Cancel it to stop a submit or reset.
  */
-export class ReplyButton extends LitElement {
+export class ReplyButton extends ButtonElement {
   static formAssociated = true;
-  static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
   static override styles = [
     unsafeCSS(baseCss),
@@ -43,11 +43,9 @@ export class ReplyButton extends LitElement {
   @property() label = '';
 
   @state() private fieldsetDisabled = false;
-  @query('button') private button!: HTMLButtonElement | null;
   private internals = this.attachInternals();
 
   formDisabledCallback(disabled: boolean) { this.fieldsetDisabled = disabled; }
-  override click() { this.button?.click(); }
 
   protected override render() {
     const variant = `${this.quiet ? ' reply-button--quiet' : ''}${this.danger ? ' reply-button--danger' : ''}`;

@@ -118,7 +118,7 @@ Install or copy it the same way as for Vue. There are no Svelte components: you 
 
 ### Web components
 
-The button and the like button also come as web components, built with [Lit](https://lit.dev). They work in plain HTML and in any framework. In React, use `small-replies/react` instead.
+Thirteen interactions also come as web components, built with [Lit](https://lit.dev). They work in plain HTML and in any framework. In React, use `small-replies/react` instead. To try them, pick “Web component” under an example in the [demo](https://kelseythejackson.github.io/small-replies/demo/#like-button-specimen).
 
 ```bash
 npm install small-replies lit
@@ -126,28 +126,99 @@ npm install small-replies lit
 
 ```js
 import 'small-replies/styles.css'; // once per app
-import 'small-replies/elements/button.js';
+import 'small-replies/elements/loading-button.js';
 import 'small-replies/elements/like-button.js';
 
+document.querySelector('reply-loading-button').addEventListener('reply-action', (event) => {
+  event.detail.waitUntil(publish()); // your promise. If it rejects, the error state shows.
+});
 document.querySelector('reply-like-button').addEventListener('reply-change', (event) => {
   event.detail.waitUntil(saveLike(event.detail.liked)); // rolls back if it rejects
 });
 ```
 
 ```html
-<reply-button ripple>Save</reply-button>
+<reply-loading-button>Publish post</reply-loading-button>
 <reply-like-button count="5"></reply-like-button>
 ```
 
-| Element | Attributes | Events |
+Import one file per element, or all of them from `small-replies/elements`.
+
+| Element | Attributes | Events and methods |
 | --- | --- | --- |
 | `<reply-button>` | `quiet`, `danger`, `disabled`, `ripple`, `type` (`button`, `submit` or `reset`), `label` to name a button with only an icon | `reply-press`. Cancel it to stop a submit or reset. |
-| `<reply-like-button>` | `count`, `liked`. The `messages` property holds the texts; set it before the element is on the page. | `reply-change`, and `reply-error` when saving fails. Cancel that one to keep the error out of the console. |
+| `<reply-loading-button>` | `quiet`, `danger`, `disabled`, `delay`, `min-duration`, `reset-after` | `reply-action`, `reply-error`, `track(promise)` |
+| `<reply-copy-button>` | `text`, or `from` with a selector for the element whose text to copy; `reset-after`. Put another text for "Copied" in `<span slot="copied">`. | `copy()` |
+| `<reply-like-button>` | `count`, `liked` | `reply-change`, `reply-error` |
+| `<reply-progress-bar>` | `label` (required), `value` from 0 to 100. Without `value` the length is unknown. | – |
+| `<reply-notification-badge>` | `count`, `max`. Put it inside a button or link. | – |
+| `<reply-animated-number>` | `value` | – |
+| `<reply-tooltip>` | `text`, `placement` (`top` or `bottom`), `delay`. Goes around one button or link. | `show()`, `hide()` |
 
-- **Styles:** the [tokens](#tokens) apply. Your classes do not reach inside, so use `reply-button::part(button)`. `--reply-ripple-color` sets the color of the ripple. With reduced motion there is no ripple.
-- **Forms:** `<reply-button type="submit">` checks and submits its form, but does not send a name and value. Pressing Enter in a form with several fields needs a native `<button class="reply-button">`.
+Some have a child element for each part, so there are no class names to write:
+
+```html
+<reply-tabs label="Project">
+  <reply-tab slot="tab" selected>Overview</reply-tab>
+  <reply-tab slot="tab">Activity</reply-tab>
+  <reply-tab-panel>Due Friday.</reply-tab-panel>
+  <reply-tab-panel>2 files were updated this morning.</reply-tab-panel>
+</reply-tabs>
+
+<reply-accordion single heading-level="3">
+  <reply-accordion-item open>
+    <span slot="summary">Can I change plans later?</span>
+    <p>Yes. Changes apply from your next billing date.</p>
+  </reply-accordion-item>
+</reply-accordion>
+
+<reply-segmented-control label="View" name="view">
+  <reply-segment value="day" checked>Day</reply-segment>
+  <reply-segment value="week">Week</reply-segment>
+</reply-segmented-control>
+
+<reply-dialog>
+  <h2 slot="heading">Delete this project?</h2>
+  <p>You can’t get it back.</p>
+  <reply-button slot="footer" quiet>Keep it</reply-button>
+  <reply-button slot="footer" danger>Delete</reply-button>
+</reply-dialog>
+
+<reply-menu-button quiet size="s" label="More actions for Harbour fees 2026.pdf">
+  <svg slot="button" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+    <circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/>
+  </svg>
+  <reply-menu-item value="rename">Rename…</reply-menu-item>
+  <hr>
+  <reply-menu-item value="delete">Delete</reply-menu-item>
+</reply-menu-button>
+```
+
+| Element | Attributes | Events and methods |
+| --- | --- | --- |
+| `<reply-tabs>` | `label` (required) | `reply-select` with `tab`, `index` and `value` |
+| `<reply-tab>` | `selected`, `label` for a tab with only an icon. Slots `start` and `end` go around the text. | – |
+| `<reply-tab-panel>` | One for each tab, in the same order | – |
+| `<reply-accordion>` | `single` for one open at a time, `heading-level` (3 by default) | – |
+| `<reply-accordion-item>` | `open`, `heading-level`. Its button shows the `summary` slot. | `reply-open`, `reply-close` |
+| `<reply-segmented-control>` | `label` (required), `name`, `disabled` | `input`, `change`, and `value` to read or set |
+| `<reply-segment>` | `value`, `checked`, `disabled` | – |
+| `<reply-dialog>` | `open`, `label` if it has no heading, `close-on-backdrop` or `close-on-backdrop="false"` | `reply-close` with `value`, `show()`, `hide()`, `requestClose(value)` |
+| `<reply-menu-button>` | `quiet`, `danger`, `disabled`, `size` (`s` or `m`), `align` (`start` or `end`), `label` for a button with only an icon. Its text or icon has `slot="button"`. | `reply-select` with `value` and `item`, `show()`, `hide()` |
+| `<reply-menu-item>` | `value`, `disabled`. Slot `start` is for an icon. | `click`. Cancel it to stop `reply-select`. |
+
+- **Events are for what people do.** Setting `selected`, `open`, `checked` or `value` from code sends none, and neither do `show()` and `hide()`.
+- **They bubble,** so with one inside another, such as a menu in a tab panel, check `event.target`.
+- **Closing a dialog:** call `requestClose(value)` from its buttons. Native buttons in a `<form method="dialog">` close it by themselves.
+- **After a menu closes,** its button has focus before the item gets its `click`. So an item can open a dialog, and focus returns to the button after it.
+- **Properties:** `messages` and `format` take what they take elsewhere, but only from JavaScript: `element.messages = { success: 'Published' }`.
+- **Errors:** `reply-error` also logs to the console. Cancel it to prevent that.
+- **Styles:** the [tokens](#tokens) apply. Your classes do not reach inside, so use a part: `reply-button::part(button)`. What you put in a panel, section or dialog is yours to style. The parts are `button`, `menu`, `list`, `option`, `indicator`, `content`, `dialog`, `footer`, `bar`, `badge` and `number`. `--reply-ripple-color` sets the color of the ripple. With reduced motion there is no ripple.
+- **Forms:** `<reply-button type="submit">` checks and submits its form, but does not send a name and value. Pressing Enter in a form with several fields needs a native `<button class="reply-button">`. A loading button that submits a form needs the [native markup](interactions/loading-button/README.md) too.
+- **Native buttons:** the button in a tooltip has to be a native `<button>`, not `<reply-button>`. Screen readers cannot follow its description into a web component.
 - **Vue:** set `compilerOptions.isCustomElement` to `(tag) => tag.startsWith('reply-')`.
-- **Without a bundler:** load `dist/small-replies-elements.min.js`, which includes Lit, and `index.css`.
+- **Without a bundler:** load `dist/small-replies-elements.min.js`. It includes Lit and the styles the web components need, so one script is enough. To use the CSS classes too, also load `dist/small-replies.min.css`.
+- **Rendering on a server:** they work with [`@lit-labs/ssr`](https://lit.dev/docs/ssr/overview/), which is experimental. In the browser, import `@lit-labs/ssr-client/lit-element-hydrate-support.js` before anything else that uses Lit, or everything shows twice. A segmented control does not show which option is chosen until then.
 
 ### One interaction only
 

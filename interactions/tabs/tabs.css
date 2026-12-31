@@ -1,11 +1,13 @@
 @layer reply {
+  /* The web components have these styles in their shadow DOM. A tab and a panel are :host there. */
   .reply-tabs__list {
     position: relative;
     display: flex;
     overflow-x: auto;
     border-block-end: 1px solid var(--reply-color-border);
   }
-  .reply-tabs__tab {
+  .reply-tabs__tab,
+  :host(reply-tab) {
     flex: none;
     min-height: 44px;
     padding: 0 16px;
@@ -18,8 +20,10 @@
     transition: color var(--reply-duration-fast) var(--reply-ease-out);
   }
   .reply-tabs__tab:hover,
-  .reply-tabs__tab[aria-selected='true'] { color: var(--reply-color-text); }
+  .reply-tabs__tab[aria-selected='true'],
+  :host(reply-tab:is(:hover, [aria-selected='true'])) { color: var(--reply-color-text); }
   .reply-tabs__tab:focus-visible { outline-offset: -4px; border-radius: 6px; }
+  :host(reply-tab:focus-visible) { outline: 2px solid var(--reply-color-focus); outline-offset: -4px; border-radius: 6px; }
   .reply-tabs__indicator {
     position: absolute;
     inset: auto auto 0 0;
@@ -32,8 +36,10 @@
   .reply-tabs__list[data-ready] .reply-tabs__indicator {
     transition: transform calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-in-out);
   }
-  .reply-tabs__panel { padding-block: 16px; }
-  .reply-tabs__panel[hidden] { display: none; }
+  .reply-tabs__panel,
+  :host(reply-tab-panel) { padding-block: 16px; }
+  .reply-tabs__panel[hidden],
+  :host(reply-tab-panel[hidden]) { display: none; }
   @media (forced-colors: active) {
     .reply-tabs__indicator { background: Highlight; }
   }

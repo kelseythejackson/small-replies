@@ -4,17 +4,21 @@ import { lacks, once } from '../../shared/setup.js';
 
 const GAP = 6; // between the button and the list
 const EDGE = 8; // between the list and the edge of the window
+const ITEM = ':is(.reply-menu__item, reply-menu-item)';
 
 /**
  * Menu button for actions. For site navigation, use a list of links instead.
  * @param {HTMLElement} root
  * @param {{ onSelect?: (value: string, item: HTMLElement) => void, align?: 'start' | 'end' }} [options]
  *   value is the item's data-value, or its text
+ * In the web component the button and list are in the shadow DOM of root, and the items are its children.
  */
 export const createMenu = once(function createMenu(root, { onSelect, align = root.dataset.replyAlign ?? 'start' } = {}) {
-  const trigger = root.querySelector('.reply-menu__trigger');
-  const list = root.querySelector('.reply-menu__list');
-  const items = () => [...list.querySelectorAll('.reply-menu__item:not(:disabled)')];
+  const inside = root.shadowRoot ?? root;
+  const trigger = inside.querySelector('.reply-menu__trigger');
+  const list = inside.querySelector('.reply-menu__list');
+  const items = () => [...root.querySelectorAll(`${ITEM}:not(:disabled)`)];
+  const focused = () => root.getRootNode().activeElement;
   const ac = new AbortController();
   const { signal } = ac;
   let typed = '';
@@ -90,7 +94,7 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
   }, { signal });
 
   list.addEventListener('click', (event) => {
-    const item = event.target.closest('.reply-menu__item');
+    const item = event.target.closest(ITEM);
     if (!item) return;
     close();
     onSelect?.(item.dataset.value ?? item.textContent.trim(), item);
@@ -99,13 +103,13 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
   // Focus is the only highlight, so the pointer moves it. pointermove, not pointerenter: a list
   // that opens or scrolls under a resting pointer must not take focus from the keyboard.
   list.addEventListener('pointermove', (event) => {
-    const item = event.target.closest('.reply-menu__item:not(:disabled)');
-    if (event.pointerType !== 'touch' && item && item !== document.activeElement) item.focus({ preventScroll: true });
+    const item = event.target.closest(`${ITEM}:not(:disabled)`);
+    if (event.pointerType !== 'touch' && item && item !== focused()) item.focus({ preventScroll: true });
   }, { signal });
 
   list.addEventListener('keydown', (event) => {
     const all = items();
-    const i = all.indexOf(document.activeElement);
+    const i = all.indexOf(focused());
     const target = {
       ArrowDown: (i + 1) % all.length,
       ArrowUp: (i - 1 + all.length) % all.length,
@@ -137,7 +141,7 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
   }, { signal });
 
   // The list does not move with the page, so it follows its button.
-  addEventListener('scroll', (event) => { if (isOpen() && event.target.contains(trigger)) place(); }, { signal, capture: true, passive: true });
+  addEventListener('scroll', (event) => { if (isOpen() && event.target.contains(root)) place(); }, { signal, capture: true, passive: true });
   addEventListener('resize', () => { if (isOpen()) { chooseSide(); place(); } }, { signal });
 
   return {
@@ -153,4 +157,4 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
       list.style.removeProperty('max-height');
     },
   };
-}, lacks('.reply-menu__trigger', '.reply-menu__list'));
+}, (root) => lacks('.reply-menu__trigger', '.reply-menu__list')(root.shadowRoot ?? root));

@@ -61,6 +61,8 @@ const runBundled = (name, engine, options) => run(`${name}, bundled files`, engi
 /** Every interaction, with the system asking for less motion. */
 const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
 const runElements = (name, engine, options) => run(`${name}, web components`, engine, options, 'elements.html');
+const runServer = (name, engine, options) => run(`${name}, web components from a server`, engine, options, 'server.html');
+const runCdn = (name, engine, options) => run(`${name}, web components from a CDN`, engine, options, 'cdn.html');
 
 /**
  * The landing and demo pages read tokens from the CSS, and Safari runs scripts before the CSS is
@@ -98,6 +100,17 @@ async function openBoth(name, engine, options, late) {
       const wrong = times.filter((time) => !/^[1-9]/.test(time) && !/^0ms( linear)?$/.test(time));
       if (!times.length || wrong.length) fail(`times without a number: ${wrong.slice(0, 3).join(', ') || 'none shown'}`);
       if (path === '/' && !theme) fail('no theme code');
+      if (path === '/demo/') {
+        const width = await page.evaluate(() => document.querySelector('.specimen:not([hidden]) .handle').getAttribute('aria-valuenow'));
+        if (!(width > 0)) fail(`the resize handle has no value for screen readers: ${width}`);
+        // Picking the web component swaps every example that has one.
+        await page.evaluate(() => document.querySelector('[data-pick="Web component"]').click());
+        await page.waitForFunction(() => {
+          const examples = [...document.querySelectorAll('[data-element]')];
+          return examples.length && examples.every((one) => !one.hidden && one.previousElementSibling.hidden
+            && one.childElementCount && !one.querySelector(':not(:defined)'));
+        }, null, { timeout: 10_000 }).catch(() => fail('the web components did not show'));
+      }
     }));
     console.log(`${name}: opened the landing and demo pages`);
   } finally {
@@ -113,6 +126,8 @@ const suites = {
     runReducedMotion('Chrome', chromium, chrome),
     runBundled('Chrome', chromium, chrome),
     runElements('Chrome', chromium, chrome),
+    runServer('Chrome', chromium, chrome),
+    runCdn('Chrome', chromium, chrome),
     openPages('Chrome', chromium, chrome, false),
     openPages('Chrome, late styles', chromium, chrome, true),
   ],
@@ -122,6 +137,8 @@ const suites = {
     runReducedMotion('WebKit', webkit, {}),
     runBundled('WebKit', webkit, {}),
     runElements('WebKit', webkit, {}),
+    runServer('WebKit', webkit, {}),
+    runCdn('WebKit', webkit, {}),
     openPages('WebKit, late styles', webkit, {}, true),
   ],
   firefox: () => [
@@ -129,6 +146,8 @@ const suites = {
     runReducedMotion('Firefox', firefox, {}),
     runBundled('Firefox', firefox, {}),
     runElements('Firefox', firefox, {}),
+    runServer('Firefox', firefox, {}),
+    runCdn('Firefox', firefox, {}),
     openPages('Firefox', firefox, {}, false),
   ],
 };

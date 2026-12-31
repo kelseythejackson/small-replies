@@ -62,14 +62,17 @@ const elements = {
 };
 await build({
   ...elements,
-  entryPoints: ['index', 'button', 'like-button'].map((name) => resolve(root, `elements/${name}.ts`)),
+  entryPoints: [
+    'index', 'accordion', 'animated-number', 'button', 'copy-button', 'dialog', 'like-button', 'loading-button', 'menu-button',
+    'notification-badge', 'progress-bar', 'segmented-control', 'tabs', 'tooltip',
+  ].map((name) => resolve(root, `elements/${name}.ts`)),
   outdir: resolve(outdir, 'elements'), splitting: true, chunkNames: 'chunk-[hash]',
   external: ['lit', 'lit/*', 'small-replies', 'small-replies/*'],
 });
 await build({
   ...elements,
-  entryPoints: { 'small-replies-elements.min': resolve(root, 'elements/index.ts') },
-  outdir, minify: true, banner: { js: banner }, // for CDNs, with Lit inside
+  entryPoints: { 'small-replies-elements.min': resolve(root, 'elements/cdn.ts') },
+  outdir, minify: true, banner: { js: banner }, // for CDNs, with Lit and the styles inside
 });
 
 // Types for importing one file, such as small-replies/interactions/toast/toast.js.

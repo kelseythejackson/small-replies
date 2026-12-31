@@ -45,7 +45,7 @@ export function search(query, catalog, situations) {
     if (words.some((word) => split(situation.words).some((one) => alike(one, word)))) add(situation.title, membersOf(situation));
   }
   add('Also mentioned in', catalog.filter((c) => {
-    const text = split(`${c.title} ${c.purpose} ${c.use} ${c.trigger}`);
+    const text = split(`${c.title} ${c.purpose} ${c.use} ${c.trigger} ${c.element ? 'web component' : ''}`);
     return words.every((word) => text.some((one) => one.startsWith(stem(word))));
   }));
   return groups;

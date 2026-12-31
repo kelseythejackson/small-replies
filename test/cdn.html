@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>Small Replies web components from a CDN tests</title><link rel="icon" href="data:,">
+  <!-- No index.css here: one script has to be enough. -->
+  <style>body { font: 16px/1.5 Georgia, serif; margin: 24px; } .fail { color: #b00; font-weight: 700; } .themed { --reply-color-accent: rgb(1, 2, 3); }</style>
+</head>
+<body>
+  <h1>Web components from a CDN</h1>
+  <p id="summary">Running…</p>
+  <div id="fixture"></div>
+  <ol id="results"></ol>
+  <script type="module" src="../dist/small-replies-elements.min.js"></script>
+  <script type="module" src="cdn.js"></script>
+</body>
+</html>

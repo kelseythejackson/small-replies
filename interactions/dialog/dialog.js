@@ -4,7 +4,11 @@ import { once } from '../../shared/setup.js';
 
 /** Anything people can fill in or choose, so closing by accident could lose it. */
 const FIELDS = `:is(input:not([type='hidden'], [type='button'], [type='submit'], [type='reset'], [type='image']), textarea, select):enabled:not([readonly]),
-  [contenteditable]:not([contenteditable='false'])`;
+  [contenteditable]:not([contenteditable='false']), reply-segmented-control`;
+
+/** Also looks at what slots show in it, for a dialog in shadow DOM. */
+const hasFields = (dialog) => Boolean(dialog.querySelector(FIELDS))
+  || [...dialog.querySelectorAll('slot')].some((slot) => slot.assignedElements({ flatten: true }).some((el) => el.matches(FIELDS) || el.querySelector(FIELDS)));
 
 /**
  * Opens a <dialog> as a modal, and lets it leave with motion. The browser keeps
@@ -75,7 +79,7 @@ export const createDialog = once(function createDialog(dialog, { onClose, closeO
   dialog.addEventListener('submit', (event) => {
     const { target: form, submitter } = event;
     const method = submitter?.hasAttribute('formmethod') ? submitter.formMethod : form.getAttribute('method');
-    if (event.defaultPrevented || method?.toLowerCase() !== 'dialog' || form.closest('dialog') !== dialog) return;
+    if (event.defaultPrevented || method?.toLowerCase() !== 'dialog' || event.composedPath().find((el) => el.localName === 'dialog') !== dialog) return;
     event.preventDefault();
     close(submitter?.value || undefined);
   }, { signal });
@@ -90,7 +94,7 @@ export const createDialog = once(function createDialog(dialog, { onClose, closeO
   dialog.addEventListener('pointerdown', (event) => { pressed = onBackdrop(event); }, { signal });
   dialog.addEventListener('click', (event) => {
     if (!pressed || !onBackdrop(event)) return;
-    if (closeOnBackdrop ?? !dialog.querySelector(FIELDS)) close(); // checked now, as fields may come and go
+    if (closeOnBackdrop ?? !hasFields(dialog)) close(); // checked now, as fields may come and go
   }, { signal });
 
   return {

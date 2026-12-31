@@ -346,7 +346,10 @@
   width: 100%;
   max-width: 640px;
 }
-.stage__inner--panel > :not(button, p) {
+.stage__inner[hidden] {
+  display: none;
+}
+.stage__inner--panel > :not(button, reply-button, p) {
   width: 100%;
   min-width: 0;
 }
@@ -573,6 +576,29 @@
     width: 100%;
   }
 }
+/* Where the frameworks and Source do not fit in one row: the frameworks, then Source. */
+@media (max-width: 740px), (min-width: 861px) and (max-width: 1100px) {
+  .bar {
+    flex-direction: column-reverse;
+  }
+  .bar__source {
+    flex: none;
+    border-end-end-radius: var(--round);
+  }
+  .bar .bar__source {
+    border-block-start: var(--edge);
+  }
+  .bar .bar__frameworks button {
+    flex: 1 1 auto;
+    padding: 0;
+  }
+  .bar .bar__frameworks button:first-child {
+    border-inline-start: 0;
+  }
+  .bar__frameworks button:last-child {
+    border-end-end-radius: 0;
+  }
+}
 @media (max-width: 560px) {
   .specimen {
     margin-inline: -8px;
@@ -608,25 +634,16 @@
   .helps .text-button {
     min-height: 44px;
   }
-  /* Two rows: the frameworks, then Source. */
-  .bar {
-    flex-direction: column-reverse;
-  }
-  .bar__source {
-    flex: none;
-    border-end-end-radius: var(--round);
-  }
-  .bar .bar__source {
-    border-block-start: var(--edge);
-  }
+}
+/* Room for five frameworks. */
+@media (max-width: 400px) {
   .bar .bar__frameworks button {
-    flex: 1;
-    padding: 0;
+    font-size: 14px;
+    line-height: 1.2;
   }
-  .bar .bar__frameworks button:first-child {
-    border-inline-start: 0;
-  }
-  .bar__frameworks button:last-child {
-    border-end-end-radius: 0;
+}
+@media (max-width: 360px) {
+  .bar .bar__frameworks [data-pick="Web component"] {
+    width: min-content; /* on two lines */
   }
 }

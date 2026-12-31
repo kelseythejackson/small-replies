@@ -47,8 +47,8 @@ CI runs these on every pull request:
 
 - types, and all tests in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only.
 - every interaction with reduced motion: nothing moves, and it still completes
-- the web components, in all three browsers
-- the size of Button, Toggle and `<reply-button>` when imported alone, and of the three CDN files
+- the web components, in all three browsers: with a bundler, from a CDN without the CSS, and rendered on a server first
+- the size of Button, Toggle and each web component when imported alone, and of the three CDN files
 - that the READMEs match [catalog.js](catalog.js)
 
 The `screenshots` check compares six interactions with `main`: button, loading button, menu, toast, skeleton and character counter, in light, dark and right to left. It turns red when one looks different, or moves differently, but does not block the merge. Download the pictures from the run page and open `index.html`. If you meant the change, merge and describe it in the changelog.
@@ -62,7 +62,7 @@ Check these by hand for each interaction that changed:
 
 ### Size budgets
 
-Minified and gzipped. CI checks the last three, and the CDN files `small-replies.min.css` (8 kB), `small-replies.min.js` (21 kB) and `small-replies-elements.min.js` (12.5 kB). The others are targets.
+Minified and gzipped. CI checks the last three, and the CDN files `small-replies.min.css` (8 kB), `small-replies.min.js` (21 kB) and `small-replies-elements.min.js` (26.5 kB). The others are targets.
 
 | Bundle | At 0.7.0 | Budget |
 | --- | --- | --- |

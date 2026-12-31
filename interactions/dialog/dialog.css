@@ -1,4 +1,6 @@
 @layer reply {
+  /* The web component: its content does not flash before the script arrives. */
+  reply-dialog:not(:defined) { display: none; }
   .reply-dialog,
   .reply-dialog::backdrop {
     /* Keeps the page behind from scrolling. Hiding its scrollbar would shift the layout. */

@@ -6,7 +6,7 @@ import { configure } from 'small-replies';
 import type { SubmitResult } from 'small-replies';
 import { createToaster as fromFile, type Toaster } from 'small-replies/interactions/toast/toast.js';
 import * as R from 'small-replies/react';
-import type { ReplyLikeChangeEvent } from 'small-replies/elements';
+import type { ReplyLikeChangeEvent, ReplyMenuSelectEvent, ReplyTabSelectEvent } from 'small-replies/elements';
 import { ReplyButton } from 'small-replies/elements/button.js';
 
 declare const button: HTMLButtonElement;
@@ -112,3 +112,28 @@ replyButton.addEventListener('reply-press', (event) => event.detail.input === 'k
 document.createElement('reply-like-button').addEventListener('reply-change', (event) => {
   (event as ReplyLikeChangeEvent).detail.waitUntil(fetch('/like'));
 });
+const publish = document.createElement('reply-loading-button');
+publish.messages = { success: 'Published' };
+publish.addEventListener('reply-action', (event) => event.detail.waitUntil(fetch('/publish')));
+publish.addEventListener('reply-error', (event) => console.log(event.detail.error));
+void publish.track(fetch('/publish'));
+void document.createElement('reply-copy-button').copy();
+document.createElement('reply-progress-bar').value = null;
+document.createElement('reply-notification-badge').messages = { label: (count) => `${count} new` };
+document.createElement('reply-animated-number').format = (value) => `€${value}`;
+document.createElement('reply-tabs').addEventListener('reply-select', (event) => (event as ReplyTabSelectEvent).detail.index.toFixed());
+document.createElement('reply-tab').selected = true;
+document.createElement('reply-accordion').headingLevel = 4;
+document.createElement('reply-accordion-item').addEventListener('reply-open', (event) => event.detail.open === true);
+document.createElement('reply-menu-button').addEventListener('reply-select', (event) => { (event as ReplyMenuSelectEvent).detail.item.disabled = true; });
+void document.createElement('reply-menu-button').show();
+document.createElement('reply-menu-item').value = 'rename';
+document.createElement('reply-segmented-control').value = 'week';
+document.createElement('reply-segment').checked = true;
+const replyDialog = document.createElement('reply-dialog');
+replyDialog.closeOnBackdrop = false;
+replyDialog.addEventListener('reply-close', (event) => event.detail.value?.trim());
+void replyDialog.show().then(() => replyDialog.requestClose('later'));
+document.createElement('reply-tooltip').placement = 'bottom';
+// @ts-expect-error: a text that does not exist
+publish.messages = { oops: 'x' };

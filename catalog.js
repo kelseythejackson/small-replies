@@ -1,6 +1,7 @@
 /* One source for the READMEs (npm run docs) and the demo page, which runs every
    `html` + `js` example below exactly as written.
    vue, svelte: whole components that call the same create*() functions, shown in the demo and READMEs
+   element: the web component, if there is one. files: which of elements/ to import. The demo runs and shows it
    options: [name, type, default, what it does, HTML attribute]
    returns: [method, what it does]; every create*() also returns destroy()
    props:   [name, type, default, what it does], for React only
@@ -133,6 +134,12 @@ export const catalog = [
     html: `<button type="button" class="reply-button">Save changes</button>
 <button type="button" class="reply-button reply-button--quiet">Cancel</button>
 <button type="button" class="reply-button reply-button--danger">Delete</button>`,
+    element: {
+      files: ["button"],
+      html: `<reply-button ripple>Save changes</reply-button>
+<reply-button quiet>Cancel</reply-button>
+<reply-button danger>Delete</reply-button>`,
+    },
     jsx: `<Button onClick={save}>Save changes</Button>
 <Button quiet onClick={cancel}>Cancel</Button>
 <Button danger onClick={remove}>Delete</Button>`,
@@ -207,6 +214,16 @@ const remove = () => console.log('Deleted');
   action: () => new Promise((resolve) => setTimeout(resolve, 1200)),
   messages: { loading: 'Publishing', success: 'Post published' },
 });`,
+    element: {
+      files: ["loading-button"],
+      html: `<reply-loading-button>Publish post</reply-loading-button>`,
+      js: `const publish = document.querySelector('reply-loading-button');
+publish.messages = { loading: 'Publishing', success: 'Post published' };
+publish.addEventListener('reply-action', (event) => {
+  // Pass your promise. If it rejects, the error state shows.
+  event.detail.waitUntil(new Promise((resolve) => setTimeout(resolve, 1200)));
+});`,
+    },
     jsx: `<LoadingButton action={() => publish(post)} messages={{ success: 'Post published' }}>
   Publish post
 </LoadingButton>`,
@@ -330,6 +347,10 @@ onBeforeUnmount(() => loading.destroy());
   </span>
 </button>`,
     js: `createCopyButton(document.querySelector('#copy-link'));`,
+    element: {
+      files: ["copy-button"],
+      html: `<reply-copy-button text="https://example.com/invite/8f3k">Copy link</reply-copy-button>`,
+    },
     jsx: `<CopyButton text={inviteUrl} label="Copy link" />`,
     jsxImport: "CopyButton",
     vue: `<script setup>
@@ -416,6 +437,14 @@ onBeforeUnmount(() => copy.destroy());
   // Updates at once, and goes back if this rejects.
   onChange: (liked) => new Promise((resolve) => setTimeout(resolve, 400)),
 });`,
+    element: {
+      files: ["like-button"],
+      html: `<reply-like-button count="128"></reply-like-button>`,
+      js: `document.querySelector('reply-like-button').addEventListener('reply-change', (event) => {
+  // Updates at once, and goes back if this rejects. event.detail.liked says which way it went.
+  event.detail.waitUntil(new Promise((resolve) => setTimeout(resolve, 400)));
+});`,
+    },
     jsx: `<LikeButton count={post.likes} defaultLiked={post.liked} onChange={(liked) => saveLike(post.id, liked)} />`,
     jsxImport: "LikeButton",
     vue: `<script setup>
@@ -530,6 +559,20 @@ onBeforeUnmount(() => like.destroy());
     js: `createMenu(document.querySelector('#file-menu'), {
   onSelect: (value) => console.log('Chose', value),
 });`,
+    element: {
+      files: ["menu-button"],
+      html: `<reply-menu-button quiet>
+  <span slot="button">File actions</span>
+  <reply-menu-item value="rename">Rename</reply-menu-item>
+  <reply-menu-item value="duplicate">Duplicate</reply-menu-item>
+  <reply-menu-item value="move">Move to folder</reply-menu-item>
+  <hr>
+  <reply-menu-item value="delete">Delete</reply-menu-item>
+</reply-menu-button>`,
+      js: `document.querySelector('reply-menu-button').addEventListener('reply-select', (event) => {
+  console.log('Chose', event.detail.value);
+});`,
+    },
     jsx: `<Menu
   label="File actions"
   items={[{ value: 'rename', label: 'Rename' }, { value: 'move', label: 'Move to folder' }]}
@@ -923,6 +966,17 @@ const summary = ref('weekly');
     js: `createSegmentedControl(document.querySelector('#view'), {
   onChange: (value) => console.log('View', value),
 });`,
+    element: {
+      files: ["segmented-control"],
+      html: `<reply-segmented-control label="View" name="calendar-view">
+  <reply-segment value="day">Day</reply-segment>
+  <reply-segment value="week" checked>Week</reply-segment>
+  <reply-segment value="month">Month</reply-segment>
+</reply-segmented-control>`,
+      js: `document.querySelector('reply-segmented-control').addEventListener('change', (event) => {
+  console.log('View', event.target.value);
+});`,
+    },
     jsx: `<SegmentedControl
   legend="View" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]}
   defaultValue="week" onChange={setView}
@@ -1806,6 +1860,28 @@ document.querySelector('#upload-unknown').addEventListener('click', () => {
   clearInterval(ticking);
   progress.set(null);
 });`,
+    element: {
+      files: ["progress-bar", "button"],
+      html: `<reply-progress-bar label="Uploading photos" value="35"></reply-progress-bar>
+<reply-button quiet id="start-upload">Upload</reply-button>
+<reply-button quiet id="unknown-length">Unknown length</reply-button>`,
+      js: `const progress = document.querySelector('reply-progress-bar');
+progress.messages = { complete: 'Photos uploaded' };
+
+let ticking;
+document.querySelector('#start-upload').addEventListener('click', () => {
+  progress.value = 0;
+  clearInterval(ticking);
+  ticking = setInterval(() => {
+    progress.value += 20;
+    if (progress.value >= 100) clearInterval(ticking);
+  }, 500);
+});
+document.querySelector('#unknown-length').addEventListener('click', () => {
+  clearInterval(ticking);
+  progress.value = null;
+});`,
+    },
     jsx: `<ProgressBar label="Uploading photos" value={percent} />
 <ProgressBar label="Preparing" value={null} />`,
     jsxImport: "ProgressBar",
@@ -2496,6 +2572,14 @@ const badge = createNotificationBadge(inbox.querySelector('.reply-notification-b
 let unread = 2;
 document.querySelector('#new-message').addEventListener('click', () => badge.set(unread += 1));
 inbox.addEventListener('click', () => badge.set(unread = 0));`,
+    element: {
+      files: ["notification-badge", "button"],
+      html: `<reply-button quiet id="open-inbox">Inbox <reply-notification-badge count="2"></reply-notification-badge></reply-button>
+<reply-button quiet id="send-message">Send a message</reply-button>`,
+      js: `const badge = document.querySelector('reply-notification-badge');
+document.querySelector('#send-message').addEventListener('click', () => { badge.count += 1; });
+document.querySelector('#open-inbox').addEventListener('click', () => { badge.count = 0; });`,
+    },
     jsx: `<Button quiet onClick={openInbox}>
   Inbox <NotificationBadge count={unread} />
 </Button>`,
@@ -2596,6 +2680,20 @@ watch(unread, (count) => badge.set(count));
     js: `createTabs(document.querySelector('#plan-tabs'), {
   onChange: (value) => console.log('Tab', value),
 });`,
+    element: {
+      files: ["tabs"],
+      html: `<reply-tabs label="Project">
+  <reply-tab slot="tab" selected>Overview</reply-tab>
+  <reply-tab slot="tab">Activity</reply-tab>
+  <reply-tab slot="tab">Team members</reply-tab>
+  <reply-tab-panel>Due Friday. 4 of 6 milestones are done.</reply-tab-panel>
+  <reply-tab-panel>2 files were updated this morning.</reply-tab-panel>
+  <reply-tab-panel>3 editors, and 1 viewer with opinions.</reply-tab-panel>
+</reply-tabs>`,
+      js: `document.querySelector('reply-tabs').addEventListener('reply-select', (event) => {
+  console.log('Tab', event.detail.value);
+});`,
+    },
     jsx: `<Tabs label="Project" items={[
   { id: 'overview', label: 'Overview', content: <Overview /> },
   { id: 'activity', label: 'Activity', content: <Activity /> },
@@ -2711,6 +2809,19 @@ onBeforeUnmount(() => tabs.destroy());
   </div>
 </div>`,
     js: `createAccordion(document.querySelector('#faq'), { single: true });`,
+    element: {
+      files: ["accordion"],
+      html: `<reply-accordion single heading-level="4">
+  <reply-accordion-item open>
+    <span slot="summary">Can I change plans later?</span>
+    <p>Yes. Changes apply from your next billing date.</p>
+  </reply-accordion-item>
+  <reply-accordion-item>
+    <span slot="summary">Who can see my projects?</span>
+    <p>Only the people you invite, unless you share a public link.</p>
+  </reply-accordion-item>
+</reply-accordion>`,
+    },
     jsx: `<Accordion single defaultOpen="plans" items={[
   { id: 'plans', title: 'Can I change plans later?', content: 'Yes.' },
   { id: 'privacy', title: 'Who can see my projects?', content: 'Only the people you invite, unless you share a public link.' },
@@ -2839,6 +2950,12 @@ onBeforeUnmount(() => accordion.destroy());
   Export
 </button>`,
     js: `createTooltip(document.querySelector('#export'));`,
+    element: {
+      files: ["tooltip"],
+      html: `<reply-tooltip text="Downloads a CSV of the current view">
+  <button type="button" class="reply-button reply-button--quiet">Export</button>
+</reply-tooltip>`,
+    },
     jsx: `<Tooltip text="Downloads a CSV of the current view">
   <Button quiet>Export</Button>
 </Tooltip>`,
@@ -2925,6 +3042,24 @@ onBeforeUnmount(() => tooltip.destroy());
   onClose: (value) => { if (value === 'delete') console.log('Project deleted'); },
 });
 document.querySelector('#delete-project').addEventListener('click', () => dialog.open());`,
+    element: {
+      files: ["dialog", "button"],
+      html: `<reply-button quiet id="remove-project">Delete project</reply-button>
+
+<reply-dialog>
+  <h3 slot="heading">Delete this project?</h3>
+  <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
+  <reply-button slot="footer" quiet id="keep-project">Keep it</reply-button>
+  <reply-button slot="footer" danger id="really-remove">Delete project</reply-button>
+</reply-dialog>`,
+      js: `const confirmDelete = document.querySelector('reply-dialog');
+document.querySelector('#remove-project').addEventListener('click', () => confirmDelete.show());
+document.querySelector('#keep-project').addEventListener('click', () => confirmDelete.requestClose());
+document.querySelector('#really-remove').addEventListener('click', () => confirmDelete.requestClose('delete'));
+confirmDelete.addEventListener('reply-close', (event) => {
+  if (event.detail.value === 'delete') console.log('Project deleted');
+});`,
+    },
     jsx: `const [asking, setAsking] = useState(false);
 
 <Button quiet onClick={() => setAsking(true)}>Delete project</Button>
@@ -3761,6 +3896,16 @@ document.querySelector('#add-seat').addEventListener('click', () => {
   amount += 48;
   total.set(amount);
 });`,
+    element: {
+      files: ["animated-number", "button"],
+      html: `<p style="margin: 0; font-size: 40px"><reply-animated-number value="240"></reply-animated-number></p>
+<reply-button quiet id="another-seat">Add seat</reply-button>`,
+      js: `const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const total = document.querySelector('reply-animated-number');
+total.format = (n) => usd.format(n);
+
+document.querySelector('#another-seat').addEventListener('click', () => { total.value += 48; });`,
+    },
     jsx: `<AnimatedNumber value={total} format={(n) => usd.format(n)} />`,
     jsxImport: "AnimatedNumber",
     vue: `<script setup>

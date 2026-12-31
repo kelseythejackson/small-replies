@@ -1,5 +1,5 @@
 import * as mi from '../index.js';
-import { catalog, categories, examples, situations } from '../catalog.js?v=3';
+import { catalog, categories, examples, situations } from '../catalog.js?v=4';
 import { arrive } from '../landing/arrive.js';
 import { setupNight } from '../landing/night.js';
 import { setupFavicon } from '../landing/favicon.js';
@@ -8,7 +8,7 @@ import { drawHeap, playable } from '../landing/bits.js';
 import { stylesReady } from '../landing/styles.js';
 import { paint } from './paint.js';
 import { reference } from './reference.js?v=2';
-import { search } from './search.js';
+import { search } from './search.js?v=2';
 
 await stylesReady();
 
@@ -17,6 +17,8 @@ const root = document.documentElement;
 const styles = getComputedStyle(root);
 const token = (name) => styles.getPropertyValue(name).trim();
 const panels = new Set(['skeleton', 'tabs', 'accordion', 'pull-to-refresh', 'toggle', 'validated-form', 'character-counter', 'password-field', 'autosave-status', 'progress-bar', 'animated-list', 'undo', 'file-upload', 'connection-status', 'reorderable-list', 'load-more']);
+
+const webComponent = 'Web component';
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -46,15 +48,23 @@ function plain(c) {
   const js = `import { ${c.imports ?? c.create} } from '/small-replies/index.js';\n\n${c.js}`;
   return `${html}\n\n<script type="module">\n${js.replace(/^(?=.)/gm, '  ')}\n</script>`;
 }
+/** The same for a web component, for an app with a bundler. */
+function element({ files, html, js }) {
+  const imports = ["import 'small-replies/styles.css'; // once per app", ...files.map((file) => `import 'small-replies/elements/${file}.js';`)];
+  const script = [imports.join('\n'), js].filter(Boolean).join('\n\n');
+  return `<!-- npm install small-replies lit -->\n${html}\n\n<script type="module">\n${script.replace(/^(?=.)/gm, '  ')}\n</script>`;
+}
 /** The live example, its code, and a bar that opens the code and picks the framework. */
 function example(c) {
   const title = c.title.toLowerCase();
   const { jsx, vue, svelte } = examples(c);
   const versions = { HTML: plain(c), React: jsx, Vue: vue, Svelte: svelte };
+  if (c.element) versions[webComponent] = element(c.element);
+  const inner = `stage__inner ${panels.has(c.id) ? 'stage__inner--panel' : ''}`;
   return `
     <div class="example">
       <div class="example__top">
-        <div class="stage"><div class="stage__inner ${panels.has(c.id) ? 'stage__inner--panel' : ''}">${c.html}</div></div>
+        <div class="stage"><div class="${inner}">${c.html}</div>${c.element ? `<div class="${inner}" data-element="${c.id}" hidden></div>` : ''}</div>
         <div class="handle" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the example" aria-controls="${c.id}-specimen">
           <svg viewBox="0 0 8 24" aria-hidden="true">${[2, 8.6, 15.4, 22].map((y) => `<circle cx="1.5" cy="${y}" r="1.4"/><circle cx="6.5" cy="${y}" r="1.4"/>`).join('')}</svg>
         </div>
@@ -121,17 +131,39 @@ document.querySelectorAll('.source .reply-copy-button').forEach((button) => mi.c
 const specimens = $('#specimens');
 let framework = 'HTML';
 let open = false;
+let elementsReady = false;
 function showCode() {
   specimens.classList.toggle('is-open', open);
   specimens.querySelectorAll('.bar__source').forEach((button) => button.setAttribute('aria-expanded', String(open)));
-  specimens.querySelectorAll('[data-pick]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.pick === framework)));
-  specimens.querySelectorAll('.source .code').forEach((block) => { block.hidden = block.dataset.framework !== framework; });
+  specimens.querySelectorAll('.example').forEach((row) => {
+    // Not every interaction has a web component. The others show their HTML meanwhile.
+    const picked = row.querySelector(`[data-pick="${framework}"]`) ? framework : 'HTML';
+    row.querySelectorAll('[data-pick]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.pick === picked)));
+    row.querySelectorAll('.code').forEach((block) => { block.hidden = block.dataset.framework !== picked; });
+    const live = row.querySelector('[data-element]');
+    if (!live) return;
+    live.hidden = !elementsReady || picked !== webComponent;
+    live.previousElementSibling.hidden = !live.hidden;
+  });
+}
+/** Loads the web components the first time someone picks them, and runs their examples as written. */
+let loading;
+function loadElements() {
+  loading ??= import('../dist/small-replies-elements.min.js').then(() => {
+    for (const { id, element: one } of catalog.filter((c) => c.element)) {
+      specimens.querySelector(`[data-element="${id}"]`).innerHTML = one.html;
+      if (one.js) new Function(one.js)();
+    }
+    elementsReady = true;
+    showCode();
+  }).catch((error) => console.error('The web components did not load, so the examples stay as they are. `npm run build` makes the file they need.', error));
 }
 specimens.addEventListener('click', (event) => {
   const source = event.target.closest('.bar__source');
   const pick = event.target.closest('[data-pick]');
   if (!source && !pick) return;
   if (pick) framework = pick.dataset.pick;
+  if (framework === webComponent) loadElements();
   open = pick ? true : !open;
   if (!open) {
     // The bar moves up by the height of the code. Follow it if that is off the screen.
@@ -160,8 +192,13 @@ function describe(row) {
   handle.setAttribute('aria-valuenow', now);
   handle.setAttribute('aria-valuetext', width ? `${now} pixels` : 'Full width');
 }
+// Runs when an example first shows, and when it or the page changes width. Hidden ones have no width.
+const sizes = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+  if (target.offsetWidth) describe(target.querySelector('.example__top'));
+}));
 specimens.querySelectorAll('.handle').forEach((handle) => {
   const row = handle.parentElement;
+  sizes.observe(row.parentElement);
   // The window follows the drag. Capturing the pointer would be shorter, but Firefox keeps
   // hold of it after a release outside the window, and the next click then lands here.
   handle.addEventListener('pointerdown', (event) => {
@@ -179,7 +216,6 @@ specimens.querySelectorAll('.handle').forEach((handle) => {
   // Dragging should not select the text it passes over. This also stops the focus, so set it.
   handle.addEventListener('mousedown', (event) => { event.preventDefault(); handle.focus({ preventScroll: true }); });
   handle.addEventListener('dblclick', () => resize(row, Infinity));
-  handle.addEventListener('focus', () => describe(row));
   handle.addEventListener('keydown', (event) => {
     const to = { ArrowLeft: row.offsetWidth - 20, ArrowRight: row.offsetWidth + 20, Home: narrowest, End: Infinity }[event.key];
     if (to === undefined) return;
