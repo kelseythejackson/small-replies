@@ -18,7 +18,22 @@ To copy them, take the folder `node_modules/small-replies` after installing, or 
 
 ### Plain HTML
 
-[Install the package](#install), and copy `node_modules/small-replies` to where your site serves its files, so that `/small-replies/index.css` opens in the browser. Then:
+To try it without installing anything, paste this into an HTML file. It loads the library from the jsDelivr CDN:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.5.1/index.css">
+
+<button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft">Save</button>
+
+<script type="module">
+  import { init } from 'https://cdn.jsdelivr.net/npm/small-replies@0.5.1/index.js';
+  init();
+</script>
+```
+
+Keep the exact version in both links, so an update cannot change your page.
+
+For a live site, host the files yourself, so it does not depend on another server. [Install the package](#install), and copy `node_modules/small-replies` to where your site serves its files, so that `/small-replies/index.css` opens in the browser. Then:
 
 ```html
 <link rel="stylesheet" href="/small-replies/index.css">

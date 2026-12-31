@@ -142,6 +142,7 @@ p code { font: 0.88em var(--code); }
 @media (max-width: 480px) { .install .reply-tabs__tab { padding-inline: 6px; font-size: 15px; } } /* all five fit on a phone */
 .install .reply-tabs__panel { padding-block: 22px 0; }
 .install .reply-tabs__panel > p { max-width: 44em; margin: 0 0 20px; }
+.install .reply-tabs__panel > .code + p { margin-block-start: 36px; }
 
 @media (max-width: 1080px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
