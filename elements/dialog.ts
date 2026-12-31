@@ -15,7 +15,7 @@ import { send } from './events.js';
  * @slot footer - The buttons. Close it from them with requestClose(), or put them in a <form method="dialog">.
  * @csspart dialog - The native dialog
  * @csspart footer - The row of buttons
- * @fires reply-close - A person closed it. It is gone, and focus is back where it was.
+ * @fires {ReplyCloseEvent} reply-close - A person closed it. It is gone, and focus is back where it was.
  */
 export class ReplyDialog extends LitElement {
   static override styles = [

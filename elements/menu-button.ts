@@ -22,7 +22,7 @@ export type ReplyMenuSelectEvent = CustomEvent<{ value: string; item: ReplyMenuI
  * @slot - The menu: <reply-menu-item> elements, and <hr> between groups
  * @csspart button - The native button
  * @csspart menu - The list
- * @fires reply-select - A person chose an item. The menu is closed, and the button has focus.
+ * @fires {ReplyMenuSelectEvent} reply-select - A person chose an item. The menu is closed, and the button has focus.
  */
 export class ReplyMenuButton extends ButtonElement {
   static override styles = [
@@ -59,7 +59,7 @@ export class ReplyMenuButton extends ButtonElement {
     },
   }), () => [this.align]);
 
-  get open() { return this.hasAttribute('data-open'); }
+  get open(): boolean { return this.hasAttribute('data-open'); }
   /** Opens it with focus on the first item. */
   async show() {
     await this.updateComplete;

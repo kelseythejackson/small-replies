@@ -15,8 +15,8 @@ export type ReplyActionEvent = CustomEvent<WorkDetail>;
 /**
  * @slot - The label
  * @csspart button - The native button
- * @fires reply-action - Pressed. Pass your work to `event.detail.waitUntil()`.
- * @fires reply-error - The work failed. Cancel it to keep the error out of the console.
+ * @fires {ReplyActionEvent} reply-action - Pressed. Pass your work to `event.detail.waitUntil()`.
+ * @fires {ReplyErrorEvent} reply-error - The work failed. Cancel it to keep the error out of the console.
  */
 export class ReplyLoadingButton extends ButtonElement {
   static override styles = [

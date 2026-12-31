@@ -86,3 +86,5 @@ for (const { id, create } of catalog) {
 // Types of the web components. Last, because they use the ones above.
 const { status } = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'elements'], { cwd: root, stdio: 'inherit' });
 if (status !== 0) throw new Error('The web components have type errors');
+
+await import('./build-manifest.mjs');

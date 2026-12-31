@@ -451,6 +451,13 @@ For motion and announcements of your own that match the library. Import them fro
 
 Types come with the package, for `small-replies`, `small-replies/react` and `small-replies/elements`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has them too.
 
+To use the [web components](#web-components) in the markup of a framework, add their types once:
+
+- **React 19:** put `import type {} from 'small-replies/elements/react-jsx';` in any `.ts` or `.tsx` file of your app. Events are `on` and the exact name, such as `onreply-press`. TypeScript does not report a misspelled name with a hyphen in JSX. React 18 does not send these events, so use `small-replies/react` there.
+- **Svelte 5:** put `import 'small-replies/elements/svelte';` in `src/app.d.ts`. Components with `<script lang="ts">` are then checked, also for misspelled events.
+
+Editors and tools that read a [custom elements manifest](https://custom-elements-manifest.open-wc.org) find it through `package.json`, or as `small-replies/custom-elements.json`.
+
 ## Conventions
 
 - `interactions/[name]/` holds `name.css`, `name.js`, a React file and a README.

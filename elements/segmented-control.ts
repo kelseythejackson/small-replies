@@ -17,7 +17,7 @@ export class ReplySegment extends LitElement {
   @property() value?: string;
   /** Setting it chooses the option, without an event. */
   @property({ type: Boolean, reflect: true })
-  get checked() { return this.isChecked; }
+  get checked(): boolean { return this.isChecked; }
   set checked(checked: boolean) {
     this.isChecked = checked;
     if (checked) this.control?.pick(this);
@@ -40,8 +40,8 @@ export class ReplySegment extends LitElement {
  * @csspart list - The row of options
  * @csspart option - Each option
  * @csspart indicator - The highlight
- * @fires input - A person chose another option
- * @fires change - Right after input. Read `value`.
+ * @fires {Event} input - A person chose another option
+ * @fires {Event} change - Right after input. Read `value`.
  */
 export class ReplySegmentedControl extends LitElement {
   static formAssociated = true;
@@ -78,15 +78,15 @@ export class ReplySegmentedControl extends LitElement {
   private get radios() { return [...this.renderRoot.querySelectorAll('input')]; }
   private valueFor(segment?: ReplySegment) { return segment ? segment.value ?? segment.textContent!.trim() : ''; }
 
-  get form() { return this.internals.form; }
+  get form(): HTMLFormElement | null { return this.internals.form; }
   /** The chosen value, or ''. Setting it sends no event. */
-  get value() { return this.valueFor(this.options.find((one) => one.checked)); }
+  get value(): string { return this.valueFor(this.options.find((one) => one.checked)); }
   set value(value: string) {
     this.options.forEach((one) => { one.checked = this.valueFor(one) === value; });
     this.requestUpdate();
   }
 
-  /** For its options: only one is chosen. */
+  /** For its options: only one is chosen. @internal */
   pick(segment: ReplySegment) { this.options.forEach((one) => { if (one !== segment) one.checked = false; }); }
 
   override focus(options?: FocusOptions) {

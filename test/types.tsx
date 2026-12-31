@@ -8,6 +8,10 @@ import { createToaster as fromFile, type Toaster } from 'small-replies/interacti
 import * as R from 'small-replies/react';
 import type { ReplyLikeChangeEvent, ReplyMenuSelectEvent, ReplyTabSelectEvent } from 'small-replies/elements';
 import { ReplyButton } from 'small-replies/elements/button.js';
+import type { JSX } from 'react';
+import type { SvelteHTMLElements } from 'svelte/elements';
+import type {} from 'small-replies/elements/react-jsx';
+import type {} from 'small-replies/elements/svelte';
 
 declare const button: HTMLButtonElement;
 declare const form: HTMLFormElement;
@@ -137,3 +141,40 @@ void replyDialog.show().then(() => replyDialog.requestClose('later'));
 document.createElement('reply-tooltip').placement = 'bottom';
 // @ts-expect-error: a text that does not exist
 publish.messages = { oops: 'x' };
+
+/* ---- Web components in React 19 and Svelte: types made by scripts/build-manifest.mjs ---- */
+
+type Tags = Extract<keyof HTMLElementTagNameMap, `reply-${string}`>;
+export const inReact: Record<Tags, unknown> = {} as Pick<JSX.IntrinsicElements, Tags>;
+export const inSvelte: Record<Tags, unknown> = {} as Pick<SvelteHTMLElements, Tags>;
+
+export const elements = (
+  <>
+    <reply-button ripple quiet={false} type="submit" className="wide" ref={createRef<ReplyButton>()} onClick={(event) => event.currentTarget.ripple} onreply-press={(event) => [event.detail.input === 'keyboard', event.currentTarget.disabled]}>Save</reply-button>
+    <reply-loading-button messages={{ success: 'Published' }} min-duration={300} onreply-action={(event) => event.detail.waitUntil(fetch('/publish'))}>Publish</reply-loading-button>
+    <reply-tabs label="Project" onreply-select={(event) => event.detail.tab.selected}><reply-tab slot="tab" selected>A</reply-tab><reply-tab-panel>a</reply-tab-panel></reply-tabs>
+    <reply-menu-button size="s" onreply-select={(event) => event.detail.item.disabled}><reply-menu-item value="a">A</reply-menu-item></reply-menu-button>
+    <reply-segmented-control label="View" value="day" onChange={(event) => event.currentTarget.value.trim()} />
+    <reply-dialog open closeOnBackdrop={false} close-on-backdrop="false" onreply-close={(event) => event.detail.value?.trim()} />
+    <reply-accordion single headingLevel={2} heading-level={2} />
+    <reply-animated-number value={3} format={(value) => value.toFixed()} />
+    {/* @ts-expect-error: a type that does not exist */}
+    <reply-button type="link" />
+    {/* @ts-expect-error: a property that does not exist */}
+    <reply-button loud />
+    {/* @ts-expect-error: a menu has no tab */}
+    <reply-menu-button onreply-select={(event) => event.detail.tab} />
+    {/* @ts-expect-error: only a method, not a property */}
+    <reply-dialog show={() => {}} />
+    {/* @ts-expect-error: React leaves out an attribute that is false */}
+    <reply-dialog close-on-backdrop={false} />
+  </>
+);
+export const svelte: SvelteHTMLElements['reply-button'][] = [
+  { ripple: true, class: 'wide', type: 'submit', 'onreply-press': (event) => event.currentTarget.disabled || event.detail.input === 'pointer' },
+  // @ts-expect-error: a type that does not exist
+  { type: 'link' },
+  // @ts-expect-error: an event of another web component. In JSX, TypeScript does not check names with a hyphen.
+  { 'onreply-close': () => {} },
+];
+export const svelteDialog: SvelteHTMLElements['reply-dialog'] = { 'close-on-backdrop': false, 'onreply-close': (event) => event.detail.value?.trim() };
