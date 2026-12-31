@@ -1,5 +1,6 @@
 # Publishes to npm when a version tag, such as v0.5.0, is pushed. There is no npm token:
 # npm trusts this repository, this file name and the `npm` environment, as set on npmjs.com.
+# The tag has to be on main. A prerelease, such as v0.6.0-beta.1, goes to the `beta` tag on npm, not `latest`.
 name: Publish
 
 on:
@@ -17,6 +18,14 @@ jobs:
     environment: npm
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all branches, to find the tag on main
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main. Merge it first, then tag the commit on main."
+            exit 1
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -26,4 +35,9 @@ jobs:
       - run: npm install -g npm@12 # trusted publishing needs 11.5.1 or newer
       - run: npm ci
       - run: npm run check:size
-      - run: npm publish # runs npm test first
+      - name: Publish # runs npm test first
+        run: |
+          case "$(node -p "require('./package.json').version")" in
+            *-*) npm publish --tag beta ;;
+            *) npm publish --tag latest ;;
+          esac

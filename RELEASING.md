@@ -72,7 +72,7 @@ Only for breaking changes and noticeable changes to motion. Everything else goes
 
 Run `npm pack`, install the `.tgz` file in a real project, and use it for 2–3 days.
 
-To let others try it, publish a version such as `0.6.0-beta.1` under the `beta` tag. [publish.yml](.github/workflows/publish.yml) does not support that yet: it needs to pass `--tag beta` for prerelease versions.
+To let others try it, release a version such as `0.6.0-beta.1` in the usual way: merge it to `main`, then push the tag `v0.6.0-beta.1`. [publish.yml](.github/workflows/publish.yml) publishes any version with a hyphen under `beta`, so `latest` stays where it is. People install it with `npm install small-replies@beta`.
 
 ## Release checklist
 
@@ -128,7 +128,7 @@ Both commands need an npm login with 2FA. Keep the recovery codes somewhere safe
 In order of priority:
 
 - [ ] Protect `main`: require a pull request and passing tests, with zero required approvals
-- [ ] Make `publish.yml` reject tags that are not on `main`
+- [x] Make `publish.yml` reject tags that are not on `main`
 - [ ] Test reduced motion for every interaction. Today there is one general test.
 - [ ] Run the full test suite in WebKit and Firefox in CI
 - [ ] Add screenshot tests, starting with the interactions that change most
