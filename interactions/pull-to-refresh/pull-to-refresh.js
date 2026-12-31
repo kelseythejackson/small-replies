@@ -9,11 +9,11 @@ const DONE_FOR = 1000; // ms the result stays in view
 /**
  * A gesture can't be the only way to refresh. Always pair this with a visible
  * button that calls refresh() (WCAG 2.5.7). messages.done
- * shows above the list for a moment. If refreshing fails, messages.error appears
+ * shows above the list for a moment, or the message onRefresh resolves to. If refreshing fails, messages.error appears
  * after the list and stays until the next try.
  * @param {HTMLElement} scroller
  * @param {object} options
- * @param {() => Promise<any>} options.onRefresh
+ * @param {() => Promise<any>} options.onRefresh may resolve to { message }, such as '3 new'
  * @param {(error: unknown) => void} [options.onError]
  * @param {number} [options.threshold] px of visible pull needed to refresh
  * @param {boolean} [options.mouse] also allow dragging with a mouse
@@ -25,7 +25,7 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
   mouse = false,
   messages = {},
 } = {}) {
-  const text = { loading: 'Refreshing', done: 'Up to date', error: 'Couldn’t refresh. Try again.', ...messages };
+  const text = { loading: 'Refreshing', done: 'Updated', error: 'Couldn’t refresh. Try again.', ...messages };
   const ac = new AbortController();
   const { signal } = ac;
   const note = createErrorNote(scroller);
@@ -98,8 +98,9 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
     scroller.style.setProperty('--reply-pull-progress', 1);
     announce(text.loading);
     let failed = false;
+    let done = text.done;
     try {
-      await onRefresh();
+      done = (await onRefresh())?.message ?? done;
     } catch (error) {
       failed = true;
       onError(error);
@@ -107,12 +108,12 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
     refreshing = false;
     scroller.removeAttribute('aria-busy');
     if (signal.aborted) return;
-    if (failed || !text.done) settle();
+    if (failed || !done) settle();
     if (failed) note.show(text.error); // also announces it
-    else if (text.done) {
-      announce(text.done);
+    else if (done) {
+      announce(done);
       scroller.dataset.state = 'done';
-      indicator?.setAttribute('data-message', text.done);
+      indicator?.setAttribute('data-message', done);
       timer = setTimeout(settle, DONE_FOR);
     }
   }

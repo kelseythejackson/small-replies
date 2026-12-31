@@ -16,6 +16,8 @@
 .reply-loading-button:not([data-state='idle'], :not([data-state])) .reply-loading-button__status { opacity: 1; scale: 1; }
 
 .reply-loading-button[data-state='loading'] { cursor: progress; }
+/* The label waits before it makes room, so a fast action goes straight to its result. */
+.reply-loading-button[data-state='loading'] > * { transition-delay: var(--reply-loading-delay, 150ms); }
 .reply-loading-button[data-state='loading'] .reply-loading-button__status {
   border: 2px solid currentColor;
   border-block-start-color: transparent;

@@ -125,11 +125,11 @@ Pass these to `createPullToRefresh(element, options)`. The React version takes t
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `onRefresh` | `() => Promise` | does nothing | Fetches the new content. |
+| `onRefresh` | `() => Promise` | does nothing | Fetches the new content. Resolve to `{ message }`, such as `3 new`, to show that instead of `messages.done`. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
 | `threshold` | `number` | `64` | How far the list must move before letting go refreshes it, in px. The list resists, so 64 takes about 100px of finger travel. It never moves more than 120. |
 | `mouse` | `boolean` | `false` | Also allows dragging with a mouse. |
-| `messages` | `{ loading, done, error }` | `"Refreshing", "Up to date", "Couldn’t refresh. Try again."` | Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `''` to skip it. |
+| `messages` | `{ loading, done, error }` | `"Refreshing", "Updated", "Couldn’t refresh. Try again."` | Announced to screen readers. `done` also shows above the list for a second, and `error` after the list. Set `done` to `''` to skip it. |
 
 `createPullToRefresh(element, options)` returns:
 

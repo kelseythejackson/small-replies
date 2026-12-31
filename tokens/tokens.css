@@ -41,7 +41,6 @@
   /* Shape and layering */
   --reply-radius: 8px;
   --reply-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
-  --reply-z-menu: 100;
   --reply-z-toast: 1000;
 }
 

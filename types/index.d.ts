@@ -37,7 +37,9 @@ export interface LoadingButtonOptions {
   onError?: (error: unknown) => void;
   /** Set one to `''` to skip it. */
   messages?: LoadingButtonMessages;
-  /** Shortest time the spinner shows, in ms. Default 400. */
+  /** How long the label stays before the spinner appears, in ms. Default 150. */
+  delay?: number;
+  /** Shortest time the spinner shows once it has appeared, in ms. Default 400. */
   minDuration?: number;
   /** How long the result stays, in ms. Default 1600. */
   resetAfter?: number;
@@ -71,6 +73,8 @@ export function createLikeButton(button: HTMLButtonElement, options?: LikeButton
 
 export interface MenuOptions {
   onSelect?: (value: string, item: HTMLElement) => void;
+  /** Which edge of the button the list lines up with. Default `start`. */
+  align?: 'start' | 'end';
 }
 export interface MenuInstance extends Instance {
   /** `index` is the item that gets focus. Default 0. */
@@ -201,6 +205,7 @@ export interface PullToRefreshMessages {
   error?: string;
 }
 export interface PullToRefreshOptions {
+  /** Resolve to `{ message }`, such as `3 new`, to show that instead of `messages.done`. */
   onRefresh?: Work<[]>;
   /** Runs when refreshing fails, for your own logging. Logs to the console by default. */
   onError?: (error: unknown) => void;

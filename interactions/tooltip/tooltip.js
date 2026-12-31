@@ -21,7 +21,12 @@ export const createTooltip = once(function createTooltip(trigger, {
   tip.role = 'tooltip';
   tip.popover = 'manual'; // top layer: never clipped by overflow or z-index
   tip.textContent = text;
-  document.body.append(tip);
+  /** Everything outside an open modal is inert, so the tip lives in the dialog of its trigger. */
+  function moveIn() {
+    const host = trigger.closest('dialog') ?? document.body;
+    if (tip.parentNode !== host) host.append(tip);
+  }
+  moveIn();
   describe(trigger, tip.id, true);
 
   let timer;
@@ -43,6 +48,7 @@ export const createTooltip = once(function createTooltip(trigger, {
     clearTimeout(timer);
     if (open || !trigger.isConnected) return;
     open = true;
+    moveIn();
     tip.showPopover();
     const from = position();
     animate(tip, [{ opacity: 0, transform: `translateY(${from}px)` }, { opacity: 1, transform: 'none' }], { duration: 'fast' });

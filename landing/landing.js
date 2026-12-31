@@ -63,6 +63,8 @@ $('#fields').innerHTML = categories.map((category) => `
 // Same approach as the demo: run each documented example as written. It is our own text.
 const names = Object.keys(mi);
 for (const id of Object.values(scenes).flat()) {
+  // The menu button sits at the right edge of its card here, so its list hangs from that side.
+  if (id === 'menu') document.querySelector('#file-menu').dataset.replyAlign = 'end';
   if (byId[id].js) new Function(...names, byId[id].js)(...names.map((name) => mi[name]));
 }
 

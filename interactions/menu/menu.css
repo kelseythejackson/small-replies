@@ -1,14 +1,17 @@
 .reply-menu { position: relative; display: inline-block; }
 .reply-menu__list {
-  position: absolute;
-  inset: calc(100% + 6px) auto auto 0;
-  z-index: var(--reply-z-menu);
-  min-width: 180px;
+  /* In the top layer while it is open, so nothing clips it. JavaScript sets translate. */
+  position: fixed;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  min-width: 190px;
+  max-width: calc(100vw - 16px);
   margin: 0;
   padding: 4px;
   border: 1px solid var(--reply-color-border);
   border-radius: var(--reply-radius);
   background: var(--reply-color-surface);
+  overscroll-behavior: contain;
   box-shadow: var(--reply-shadow);
   transform-origin: 0 0;
   /* Closing: quicker, and visibility waits for the fade */
@@ -20,7 +23,9 @@
     scale var(--reply-duration-instant) var(--reply-ease-in),
     visibility 0s var(--reply-duration-instant);
 }
-.reply-menu[data-flip] .reply-menu__list { inset: auto auto calc(100% + 6px) 0; transform-origin: 0 100%; }
+.reply-menu[data-flip] .reply-menu__list { transform-origin: 0 100%; }
+.reply-menu[data-end] .reply-menu__list { transform-origin: 100% 0; }
+.reply-menu[data-flip][data-end] .reply-menu__list { transform-origin: 100% 100%; }
 .reply-menu[data-open] .reply-menu__list {
   visibility: visible;
   opacity: 1;
@@ -44,5 +49,5 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.reply-menu__item:is(:hover, :focus) { background: var(--reply-color-subtle); }
+.reply-menu__item:is(:hover:where(:not(:disabled)), :focus) { background: var(--reply-color-subtle); }
 .reply-menu__item:focus-visible { outline-offset: -2px; }

@@ -218,7 +218,7 @@ await test('pull to refresh: short pull cancels, long pull refreshes, errors set
   touch('touchstart', 0); touch('touchmove', 30); eq(el.dataset.state, 'pulling', 'pulling'); touch('touchend'); eq(el.dataset.state, 'idle', 'idle'); eq(runs, 0, 'runs');
   touch('touchstart', 0); touch('touchmove', 200); eq(el.dataset.state, 'ready', 'ready'); touch('touchend'); eq(runs, 1, 'runs'); eq(el.getAttribute('aria-busy'), 'true', 'busy');
   await sleep(80); eq(el.dataset.state, 'done', 'result'); ok(!el.hasAttribute('aria-busy'), 'not busy');
-  const shown = $('.reply-pull-to-refresh__indicator'); eq(getComputedStyle(shown, '::after').content, '"Up to date"', 'visible result'); eq(getComputedStyle(shown, '::before').display, 'none', 'no spinner');
+  const shown = $('.reply-pull-to-refresh__indicator'); eq(getComputedStyle(shown, '::after').content, '"Updated"', 'visible result'); eq(getComputedStyle(shown, '::before').display, 'none', 'no spinner');
   await sleep(1050); eq(el.dataset.state, 'idle', 'settled'); await p.refresh(); eq(el.dataset.state, 'idle', 'settled after error');
   const note = el.nextElementSibling; ok(note?.matches('.reply-error') && note.checkVisibility(), 'visible message'); eq(el.getAttribute('aria-describedby'), note.id, 'linked');
   await p.refresh(); ok(!$('.reply-error'), 'cleared by the next try'); eq(el.dataset.state, 'done', 'done');
@@ -464,6 +464,75 @@ await test('validated form: a character counter over its limit stops the submit'
   eq(sent, 0, 'stopped by the counter alone'); eq(document.activeElement, bio, 'focus'); eq(made.validate(), false, 'validate()');
   eq(bio.getAttribute('aria-invalid'), 'true', 'still marked');
   type(bio, 'short'); eq(made.validate(), true, 'validate() again'); form.requestSubmit(); eq(sent, 1, 'sent');
+});
+await test('loading button: a fast action skips the spinner, a slow one never flashes it', async () => {
+  use('loading-button'); const b = $('button');
+  const label = () => Number(getComputedStyle($('.reply-loading-button__label')).opacity);
+  let runs = 0; let ms = 0;
+  const make = (options) => mi.createLoadingButton(b, { action: () => { runs++; return ms ? sleep(ms) : undefined; }, messages: { loading: 'Working on it' }, ...options });
+  make({ delay: 100, minDuration: 200 });
+  b.click(); await sleep(30); eq(b.dataset.state, 'success', 'no wait');
+  b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 })); eq(runs, 1, 'a double click still runs it once');
+  await sleep(250); ok(!live().includes('Working on it'), 'loading not announced');
+  make({ delay: 100, minDuration: 200 }); ms = 130; await sleep(200); // the label is back
+  b.click(); eq(b.getAttribute('aria-disabled'), 'true', 'busy at once'); await sleep(60); eq(label(), 1, 'label stays at first');
+  await sleep(130); eq(b.dataset.state, 'loading', 'spinner stays for minDuration'); await sleep(200); eq(b.dataset.state, 'success', 'then the result');
+  ok(live().includes('Working on it'), 'loading announced');
+  make({ delay: 0 }).destroy(); ok(!b.style.length, 'cleaned up');
+});
+await test('button: inactive ones do not react to hover or press', () => {
+  const rules = (list) => [...list].flatMap((rule) => (rule.styleSheet ? rules(rule.styleSheet.cssRules) : [...(rule.selectorText ? [rule] : []), ...rules(rule.cssRules ?? [])]));
+  const reacting = [...document.styleSheets].flatMap((sheet) => rules(sheet.cssRules)).map((rule) => rule.selectorText)
+    .filter((selector) => /^\.reply-(button|menu__item)\b.*:(hover|active)/.test(selector)).map((selector) => selector.replace(/:hover|:active/g, ':enabled'));
+  // :enabled stands in for the pointer, so aria-disabled is what the second one tests.
+  fixture.innerHTML = '<button class="reply-button reply-button--quiet">a</button><button class="reply-button reply-button--quiet" aria-disabled="true">b</button>';
+  const [on, busy] = fixture.children;
+  const count = (el) => reacting.filter((selector) => el.matches(selector)).length;
+  eq(count(on), 4, 'an active one does'); eq(count(busy), 0, 'a busy one does not');
+  const any = reacting.map((selector) => selector.replaceAll(':enabled', ':is(*)'));
+  on.disabled = true; on.classList.add('reply-menu__item'); eq(any.filter((selector) => on.matches(selector)).length, 0, 'a disabled one does not');
+});
+await test('pull to refresh: onRefresh can say what is new', async () => {
+  use('pull-to-refresh'); const el = $('#feed'); const shown = $('.reply-pull-to-refresh__indicator');
+  await mi.createPullToRefresh(el, { onRefresh: async () => ({ message: '3 new messages' }) }).refresh();
+  eq(shown.dataset.message, '3 new messages', 'shown'); await sleep(120); ok(live().includes('3 new messages'), 'announced');
+  const quiet = mi.createPullToRefresh(el, { messages: { done: '' }, onRefresh: async () => 'a response body' }); await quiet.refresh();
+  eq(el.dataset.state, 'idle', 'other values are ignored'); quiet.destroy();
+});
+await test('menu: stays on screen, and nothing clips it', async () => {
+  const at = async (style, count = 3, options = {}) => {
+    fixture.innerHTML = `<div style="position: fixed; overflow: hidden; width: 60px; height: 44px; ${style}"><div class="reply-menu"><button type="button" class="reply-menu__trigger">…</button>
+      <div class="reply-menu__list">${'<button type="button" class="reply-menu__item">Duplicate this</button>'.repeat(count)}</div></div></div>`;
+    const menu = mi.createMenu($('.reply-menu'), options); menu.open(); await sleep(200);
+    const box = $('.reply-menu__list').getBoundingClientRect(); const button = $('.reply-menu__trigger').getBoundingClientRect();
+    ok(box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight, `on screen: ${style}`);
+    const last = $('.reply-menu__item:last-child'); last.scrollIntoView({ block: 'nearest' }); const r = last.getBoundingClientRect();
+    eq(document.elementFromPoint(r.left + 5, r.top + 5), last, `not clipped: ${style}`);
+    return { menu, box, button };
+  };
+  let { menu, box, button } = await at('top: 0; left: 40px'); eq(Math.round(box.left), Math.round(button.left), 'lines up with the button'); ok(box.top >= button.bottom, 'below');
+  const list = $('.reply-menu__list'); menu.close(); await sleep(250); ok(!list.checkVisibility(), 'gone'); menu.open(); menu.close(); menu.open(); await sleep(250); ok(list.checkVisibility({ visibilityProperty: true }), 'opened again on its way out');
+  fixture.firstChild.style.top = '20px'; document.dispatchEvent(new Event('scroll')); eq(Math.round(list.getBoundingClientRect().top - box.top), 20, 'follows its button');
+  menu.destroy(); ok(!list.hasAttribute('popover') && !list.style.length, 'cleaned up');
+  ({ box, button } = await at('top: 0; right: 0')); ok(Math.abs(box.right - button.right) <= 8, 'right edge');
+  ({ box, button } = await at('bottom: 0; left: 0')); ok(box.bottom <= button.top, 'above');
+  await at('top: 45%; left: 0', 60);
+  ({ box, button } = await at('top: 0; left: 300px', 3, { align: 'end' })); eq(Math.round(box.right), Math.round(button.right), 'align end');
+  await at('top: 0; left: 0', 3, { align: 'end' });
+});
+await test('menu: works inside a dialog', async () => {
+  fixture.innerHTML = '<dialog class="reply-dialog"><div class="reply-menu"><button type="button" class="reply-menu__trigger">m</button><div class="reply-menu__list"><button type="button" class="reply-menu__item">One</button></div></div></dialog>';
+  const dialog = mi.createDialog($('dialog')); dialog.open(); mi.createMenu($('.reply-menu')).open(); await sleep(250);
+  const r = $('.reply-menu__item').getBoundingClientRect(); eq(document.elementFromPoint(r.left + 5, r.top + 5), $('.reply-menu__item'), 'on top'); await dialog.close();
+});
+await test('tooltip: the pointer can reach it inside a dialog', async () => {
+  fixture.innerHTML = '<dialog class="reply-dialog"><button data-reply-text="Hello">t</button></dialog><button id="out" data-reply-text="Out">o</button>';
+  const dialog = mi.createDialog($('dialog')); const b = $('dialog button'); const t = mi.createTooltip(b, { placement: 'bottom' });
+  const tip = document.getElementById(b.getAttribute('aria-describedby')); dialog.open(); t.show(); await sleep(250);
+  const r = tip.getBoundingClientRect(); eq(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), tip, 'reachable');
+  t.hide(); await dialog.close(); t.destroy(); ok(!tip.isConnected, 'removed');
+  const out = $('#out'); const o = mi.createTooltip(out); const outTip = document.getElementById(out.getAttribute('aria-describedby'));
+  eq(outTip.parentNode, document.body, 'outside, in the page'); $('dialog').append(out); o.show(); eq(outTip.parentNode, $('dialog'), 'follows its button'); o.destroy();
 });
 
 try {
