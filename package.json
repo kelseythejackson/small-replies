@@ -96,6 +96,7 @@
     "build:test": "node scripts/build-test.mjs",
     "check:types": "node scripts/check-types.mjs",
     "check:size": "node scripts/check-size.mjs",
+    "test:examples": "node scripts/test-examples.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "pretest": "npm ci --prefix test/react-18 --no-audit --no-fund && npm run build:test",
     "test": "npm run check:types && node scripts/test.mjs"

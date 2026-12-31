@@ -6,6 +6,7 @@
 
 ## Contents
 
+- **Framework guides:** [HTML](docs/frameworks/html.md) · [React](docs/frameworks/react.md) · [Express](docs/frameworks/express.md) · [Svelte](docs/frameworks/svelte.md)
 - **Start:** [Install](#install) · [Browser support](#browser-support) · [Quick start](#quick-start) · [One interaction only](#one-interaction-only)
 - **Choose:** [Interactions](#interactions)
 - **Make it yours:** [Tokens](#tokens) · [Your own CSS](#your-own-css) · [Texts and translation](#texts-and-translation) · [Reduced motion](#reduced-motion) · [Right to left](#right-to-left)
@@ -27,6 +28,8 @@ To copy them, take the folder `node_modules/small-replies` after installing, or 
 Chrome 125, Safari 17.5 and Firefox 125, or newer. The limits are `light-dark()` and the Popover API.
 
 ## Quick start
+
+For more on one of them, see the guide for [HTML](docs/frameworks/html.md), [React](docs/frameworks/react.md), [Express](docs/frameworks/express.md) or [Svelte](docs/frameworks/svelte.md).
 
 ### HTML
 

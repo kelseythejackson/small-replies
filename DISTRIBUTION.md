@@ -724,7 +724,7 @@ Ordered by reach for the effort. S is a few files, M is a pull request with desi
 | | Token fallback in the CDN bundle | S | One script tag works |
 | | Fix the three elements that throw on a server | S | Blocks SvelteKit, Next.js and Lit SSR users who render them |
 | **2** | Manifest, React and Svelte types from it (done) | M | Autocomplete everywhere, from one source |
-| | Four framework pages, with `examples/` run in CI | M | People look for their framework's name first |
+| | Four framework pages, with `examples/` run in CI (done) | M | People look for their framework's name first |
 | **3** | Ripple as CSS, JS and element. `ripple` on React's `<Button>` | S | Closes the gap; already prototyped |
 | | `--reply-radius-control`, `--reply-space`, three theme files | M | Fits a host without custom CSS |
 | | Several names in `data-reply` | S | Tooltip and ripple on one button |
