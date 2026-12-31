@@ -1,0 +1,36 @@
+# Publishes the landing and demo pages to https://kelseythejackson.github.io/small-replies/
+# In the repository settings, Pages > Source has to be "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write # proves to Pages where the site came from
+
+concurrency:
+  group: pages
+  cancel-in-progress: false # let a running deploy finish
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect the files the site uses
+        run: |
+          mkdir _site
+          cp -R index.html index.css index.js catalog.js demo landing interactions shared tokens _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
