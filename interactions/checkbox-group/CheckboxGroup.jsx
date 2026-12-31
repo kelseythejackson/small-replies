@@ -1,20 +1,22 @@
 'use client';
 
+import { forwardRef } from 'react';
 import { createCheckboxGroup } from './checkbox-group.js';
-import { useEnhancer } from '../../react/useEnhancer.js';
+import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-export function Checkbox({ children, ...props }) {
+export const Checkbox = forwardRef(function Checkbox({ children, ...props }, ref) {
   return (
     <label className="reply-checkbox-row">
-      <input type="checkbox" className="reply-checkbox" {...props} />
+      <input ref={ref} type="checkbox" className="reply-checkbox" {...props} />
       {children}
     </label>
   );
-}
+});
 
 /** options: [{ value, label }]. onChange receives the checked values. */
-export function CheckboxGroup({ legend, allLabel = 'Select all', name, options, defaultValue = [], onChange }) {
-  const [ref] = useEnhancer(createCheckboxGroup, { onChange }, [options.map((o) => o.value).join()]);
+export const CheckboxGroup = forwardRef(function CheckboxGroup({ legend, allLabel = 'Select all', name, options, defaultValue = [], onChange }, forwardedRef) {
+  const [node] = useEnhancer(createCheckboxGroup, { onChange }, [options.map((o) => o.value).join()]);
+  const ref = useMergedRefs(node, forwardedRef);
   return (
     <fieldset ref={ref} className="reply-checkbox-group">
       <legend className="reply-label">{legend}</legend>
@@ -26,4 +28,4 @@ export function CheckboxGroup({ legend, allLabel = 'Select all', name, options, 
       ))}
     </fieldset>
   );
-}
+});

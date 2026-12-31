@@ -1,11 +1,13 @@
 'use client';
 
+import { forwardRef } from 'react';
 import { createMenu } from './menu.js';
-import { useEnhancer } from '../../react/useEnhancer.js';
+import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** items: [{ value, label, disabled }] */
-export function Menu({ label, items, onSelect, className = '', ...props }) {
-  const [ref] = useEnhancer(createMenu, { onSelect }, [items.map((item) => item.value).join()]);
+export const Menu = forwardRef(function Menu({ label, items, onSelect, className = '', ...props }, forwardedRef) {
+  const [node] = useEnhancer(createMenu, { onSelect }, [items.map((item) => item.value).join()]);
+  const ref = useMergedRefs(node, forwardedRef);
   return (
     <div ref={ref} className={`reply-menu ${className}`} {...props}>
       <button type="button" className="reply-button reply-button--quiet reply-menu__trigger">{label}</button>
@@ -18,4 +20,4 @@ export function Menu({ label, items, onSelect, className = '', ...props }) {
       </div>
     </div>
   );
-}
+});

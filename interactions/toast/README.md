@@ -120,7 +120,7 @@ Pass these to `createToaster(options)`. The React version takes the same names a
 | --- | --- | --- | --- |
 | `container` | `HTMLElement` | `document.body` | Where the stack is added. Not available in React. |
 | `label` | `string` | `"Notifications"` | Names the region for screen readers. |
-| `max` | `number` | `4` | How many toasts show at once. The oldest leaves first. |
+| `max` | `number` | `4` | How many toasts show at once. To make room, the oldest timed toast leaves. If all are errors, have an action or are being read, the new one waits. |
 
 `createToaster(options)` returns:
 
@@ -135,6 +135,7 @@ Pass these to `createToaster(options)`. The React version takes the same names a
 
 - Success is announced politely, errors immediately. Focus never moves to a toast.
 - Errors and toasts with an action stay until dismissed. The rest pause while hovered or focused.
+- While a modal `<dialog>` is open the stack moves inside it, so it stays visible and reachable.
 - Escape dismisses the focused toast, and focus goes to the next toast or back where it was.
 - Reduced motion: fades only.
 

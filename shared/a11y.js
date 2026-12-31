@@ -52,10 +52,13 @@ export function createErrorNote(control, anchor = control) {
   };
 }
 
+/** The modal dialog on top, if any. Everything outside it is inert. */
+export const topModal = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? null;
+
 /** Speaks a message through a hidden live region. Use assertive for errors only. */
 export function announce(message, { assertive = false } = {}) {
   // Content outside an open modal is inert, so speak from inside it.
-  const host = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
+  const host = topModal() ?? document.body;
   const region = regionFor(host, assertive ? 'assertive' : 'polite');
   const line = document.createElement('div');
   line.textContent = message;
