@@ -21,12 +21,12 @@ To copy them, take the folder `node_modules/small-replies` after installing, or 
 To try it without installing anything, paste this into an HTML file. It loads the library from the jsDelivr CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.5.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.6.0/dist/small-replies.min.css">
 
 <button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft">Save</button>
 
 <script type="module">
-  import { init } from 'https://cdn.jsdelivr.net/npm/small-replies@0.5.1/index.js';
+  import { init } from 'https://cdn.jsdelivr.net/npm/small-replies@0.6.0/dist/small-replies.min.js';
   init();
 </script>
 ```
@@ -309,7 +309,7 @@ npm test
 `npm test` checks the types against the code. Then it runs every test, plays every interaction with reduced motion, and opens the landing and demo pages, in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only, React 19 in all three. Browsers you do not have are skipped, except Chrome. To add them: `npx playwright-core install webkit firefox`. On a Mac, Chrome sometimes freezes as it starts, so its checks run in Playwright’s Chromium if you have it: `npx playwright-core install chromium`. To run one, use `BROWSER=webkit npm test`. Set `CHROME` to the path of another Chromium browser to use that instead, such as Chrome itself on a Mac. GitHub runs the same checks in all three on every pull request.
 
 - `npm run screenshots` draws the most changed interactions as they were on `main` and as they are now, and shows what looks different in `test/screenshots/index.html`. There are no stored images to update. The moments it compares are in [test/screenshots.js](test/screenshots.js).
-- `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
+- `npm run build` compiles the React components to `dist/`, and bundles the CSS and the plain JavaScript into one file each for CDNs: `small-replies.min.css` and `small-replies.min.js`. It also runs by itself on `npm install` and `npm pack` in this folder.
 - To release, change the version with `npm version [version] --no-git-tag-version`, update the changelog, and merge to `main`. Then push a tag such as `v0.5.0` from there. GitHub runs all checks and publishes to npm.
 - `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
 - A new interaction needs a scenario in [test/reduced-motion.js](test/reduced-motion.js). The tests fail without one.

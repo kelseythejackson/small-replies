@@ -1,8 +1,9 @@
 // Compiles the React components to dist/react.js, so apps do not have to compile JSX.
 // The plain JavaScript stays outside the bundle and is shared with index.js. That
 // matters: shared/setup.js remembers which elements are already set up.
+// It also puts all the CSS in one file and all the plain JavaScript in another, for pages that load them from a CDN.
 import { build } from 'esbuild';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, relative, resolve } from 'node:path';
 import { catalog } from '../catalog.js';
@@ -33,6 +34,21 @@ await build({
   external: ['react', 'react-dom'],
   banner: { js: "'use client';" },
   plugins: [sharePlainFiles],
+  logLevel: 'warning',
+});
+
+const { version } = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const banner = `/*! small-replies ${version} | MIT */`;
+await build({
+  entryPoints: { 'small-replies.min': resolve(root, 'index.js') },
+  outdir, bundle: true, format: 'esm', target: 'es2022', banner: { js: banner },
+  minify: true, keepNames: true, // error messages say which create function failed
+  logLevel: 'warning',
+});
+await build({
+  entryPoints: { 'small-replies.min': resolve(root, 'index.css') },
+  outdir, bundle: true, banner: { css: banner },
+  minifyWhitespace: true, // and nothing else, so a token of 150ms does not become .15s
   logLevel: 'warning',
 });
 
