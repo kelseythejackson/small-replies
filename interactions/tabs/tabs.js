@@ -1,6 +1,6 @@
 import { ensureId } from '../../shared/a11y.js';
 import { animate } from '../../shared/motion.js';
-import { once } from '../../shared/setup.js';
+import { once, ownParts } from '../../shared/setup.js';
 
 /**
  * Tabs with a sliding indicator. The nth .reply-tabs__tab controls the nth panel.
@@ -8,9 +8,9 @@ import { once } from '../../shared/setup.js';
  * @param {{ onChange?: (index: number) => void }} [options]
  */
 export const createTabs = once(function createTabs(root, { onChange } = {}) {
-  const list = root.querySelector('.reply-tabs__list');
+  const [list] = ownParts(root, '.reply-tabs__list', '.reply-tabs__panel');
   const tabs = [...list.querySelectorAll('.reply-tabs__tab')];
-  const panels = [...root.querySelectorAll('.reply-tabs__panel')];
+  const panels = ownParts(root, '.reply-tabs__panel');
   const ac = new AbortController();
   const { signal } = ac;
   let current = Math.max(0, tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'));

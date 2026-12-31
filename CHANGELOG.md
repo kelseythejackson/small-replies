@@ -34,6 +34,9 @@
 - Menu: Escape also closed the dialog around it.
 - Toasts and announcements: with two dialogs open, they could end up in the one behind.
 - Pull to refresh: it reacted to sideways swipes.
+- Toggle and like button: after quick changes, or a value set from code, a failed save could go back to the wrong state.
+- Accordion and tabs: one inside another did not work.
+- Validated form: a character counter over its limit did not stop the submit.
 
 ## 0.3.0
 

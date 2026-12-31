@@ -20,7 +20,10 @@ export const createLikeButton = once(function createLikeButton(button, {
   const format = (n) => n.toLocaleString(document.documentElement.lang || undefined);
   const base = Number(button.dataset.replyCount || 0) - (isLiked() ? 1 : 0); // everyone else's likes
   let saved = isLiked();
+  let savedBy = 0; // the newest request that worked
   let latest = 0;
+  let pending = 0;
+  let failed = false; // whether the latest request failed
   let timer;
 
   function render(liked) {
@@ -31,6 +34,9 @@ export const createLikeButton = once(function createLikeButton(button, {
   button.addEventListener('click', async () => {
     const liked = !isLiked();
     const request = ++latest;
+    if (!pending) saved = !liked; // the app may have set it since
+    pending++;
+    failed = false;
     error.clear();
     render(liked);
     clearTimeout(timer);
@@ -38,12 +44,18 @@ export const createLikeButton = once(function createLikeButton(button, {
     if (liked) timer = setTimeout(() => button.removeAttribute('data-burst'), duration('slower'));
     try {
       await onToggle?.(liked);
-      if (request === latest) saved = liked;
+      if (request > savedBy) {
+        savedBy = request;
+        saved = liked;
+      }
     } catch (reason) {
       onError(reason);
       if (request !== latest) return;
-      render(saved);
+      failed = true;
       if (!ac.signal.aborted) error.show(errorMessage);
+    } finally {
+      pending--;
+      if (failed) render(saved); // also when an older save arrives after the failure
     }
   }, { signal: ac.signal });
 

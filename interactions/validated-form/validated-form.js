@@ -9,6 +9,8 @@ import { createLoadingButton } from '../loading-button/loading-button.js';
  * typing. Once it shows an error, it is rechecked on every keystroke, so the
  * error goes away the moment it is fixed.
  *
+ * A character counter over its limit also stops the submit.
+ *
  * If onSubmit returns a promise, the form ignores further submits until it
  * settles, and a .reply-loading-button that submits the form shows the progress.
  *
@@ -62,6 +64,18 @@ export const createValidatedForm = once(function createValidatedForm(form, {
     describe(input, ensureId(error, 'reply-error'), Boolean(message));
     root.dataset.state = message ? 'invalid' : input.value ? 'valid' : 'idle';
     return message;
+  }
+
+  /** Checks everything. Returns the problems in page order, so the first one gets the focus. */
+  function findProblems() {
+    // A counter shows its own message, so it only has to stop the submit.
+    const over = [...form.querySelectorAll('.reply-character-counter[data-state="over"]')].map((root) => ({
+      root,
+      input: root.querySelector('.reply-input'),
+      error: root.querySelector('.reply-character-counter__text'),
+    }));
+    return [...fields.filter(check), ...over].sort((a, b) => (
+      a.root.compareDocumentPosition(b.root) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1));
   }
 
   function shake({ root }) {
@@ -147,7 +161,7 @@ export const createValidatedForm = once(function createValidatedForm(form, {
     }
     note?.clear();
     fields.forEach((field) => { field.server = ''; }); // the server decides again
-    const invalid = fields.filter((field) => check(field));
+    const invalid = findProblems();
     if (invalid.length) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -174,8 +188,8 @@ export const createValidatedForm = once(function createValidatedForm(form, {
   form.addEventListener('reset', reset, { signal });
 
   return {
-    /** Checks every field; true when all are valid. */
-    validate: () => fields.map(check).every((message) => !message),
+    /** Checks every field and character counter; true when all are valid. */
+    validate: () => !findProblems().length,
     destroy() {
       reset();
       ac.abort();

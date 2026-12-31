@@ -1,5 +1,5 @@
 import { ensureId } from '../../shared/a11y.js';
-import { once } from '../../shared/setup.js';
+import { once, ownParts } from '../../shared/setup.js';
 
 /**
  * Disclosure list. Add data-open="false" to panels in the HTML to avoid a
@@ -9,7 +9,7 @@ import { once } from '../../shared/setup.js';
  */
 export const createAccordion = once(function createAccordion(root, { single = root.hasAttribute('data-reply-single'), onToggle } = {}) {
   const ac = new AbortController();
-  const items = [...root.querySelectorAll('.reply-accordion__item')].map((item) => ({
+  const items = ownParts(root, '.reply-accordion__item').map((item) => ({
     trigger: item.querySelector('.reply-accordion__trigger'),
     panel: item.querySelector('.reply-accordion__panel'),
   }));
