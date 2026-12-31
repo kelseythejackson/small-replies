@@ -1,7 +1,7 @@
 // Checks that importing one React component does not pull in the others. If this fails after
 // you add a component, put /* @__PURE__ */ before its forwardRef() or createContext() call:
 // without it, bundlers keep the component in every app, used or not.
-// Also checks the two bundled files for CDNs. Run `npm run build` first.
+// Also checks the web components and the bundled files for CDNs. Run `npm run build` first.
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
@@ -21,8 +21,24 @@ for (const [name, limit] of Object.entries(limits)) {
   if (!ok) process.exitCode = 1;
 }
 
+// Web components, without Lit. Importing one has to register it, and leave the others out.
+const elements = { button: 3200 };
+
+for (const [name, limit] of Object.entries(elements)) {
+  const { outputFiles } = await build({
+    stdin: { contents: `import 'small-replies/elements/${name}.js';`, resolveDir: fileURLToPath(new URL('../', import.meta.url)) },
+    bundle: true, minify: true, write: false, format: 'esm', external: ['lit', 'lit/*'], logLevel: 'warning',
+  });
+  const [{ text, contents }] = outputFiles;
+  const size = gzipSync(contents).length;
+  const tags = [...text.matchAll(/\("(reply-[\w-]+)",\w/g)].map(([, tag]) => tag).join(', '); // the calls of define()
+  const ok = size <= limit && tags === `reply-${name}`;
+  console[ok ? 'log' : 'error'](`${ok ? 'ok' : 'FAIL'}: the ${name} element alone is ${size} bytes gzipped, limit ${limit}, and registers ${tags || 'nothing'}`);
+  if (!ok) process.exitCode = 1;
+}
+
 // Everything in one file. These grow with each interaction, so raise a limit when you add one.
-const bundled = { 'small-replies.min.css': 8000, 'small-replies.min.js': 21000 };
+const bundled = { 'small-replies.min.css': 8000, 'small-replies.min.js': 21000, 'small-replies-elements.min.js': 12500 };
 
 for (const [file, limit] of Object.entries(bundled)) {
   const size = gzipSync(await readFile(new URL(`../dist/${file}`, import.meta.url))).length;
