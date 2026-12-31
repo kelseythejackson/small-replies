@@ -1,0 +1,134 @@
+# Releasing Small Replies
+
+How this library is versioned, checked and released. It has one maintainer, so CI does the work of a second reviewer, and the promises are small enough to keep.
+
+## Versioning
+
+Semantic versioning. Motion and behavior are public API, just like code.
+
+| Change | Major | Minor | Patch |
+| --- | --- | --- | --- |
+| **Timing and easing** | A shared token's default moves more than 20%, or its curve changes character | Smaller token change, or one interaction is retuned | Restores the documented timing |
+| **Variants and options** | Removed, renamed, or a default changes | New variant, option, token or interaction | An existing option now works as documented |
+| **Markup and CSS** | Required markup, a `reply-*` class or a `data-reply` value changes | New optional part | Visual bug fix with no markup change |
+| **Behavior** | Trigger, keyboard, focus or callback timing changes | New opt-in behavior | Race condition or cleanup fix |
+| **Accessibility** | The fix requires consumers to change code | New opt-in support | The fix needs no consumer changes, including removing unsafe motion |
+| **Platform** | Higher browser or React minimum | New framework or browser support | Compatibility fix |
+
+- **Before 1.0:** anything in the "Major" column goes in a minor, such as `0.6.0`. `^0.5.0` only accepts `0.5.x`, so nobody gets it automatically. Patches must always be safe.
+- **When unsure:** if someone could notice the change without reading the notes, choose the higher level.
+- **1.0:** after two minors in a row without breaking changes, and once the safeguards below are in place.
+
+## When to release
+
+- Release when something is ready. There is no schedule.
+- Batch breaking changes: at most one breaking release a month.
+- Patch whenever needed. Broken or inaccessible interactions come first.
+- Look at a motion change again the next day before merging it.
+- For a big change, write a few lines in a GitHub issue first: the problem, the new behavior, the reduced-motion version and the migration.
+
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) uses the headings "Check before you upgrade", "Added", "Deprecated" and "Fixed". An entry that changes behavior says:
+
+- which interactions, tokens and frameworks it affects
+- what happened before and what happens now, with exact values
+- how to migrate, or that nothing is needed
+- the accessibility impact: keyboard, focus, announcements or reduced motion
+- how to keep the old behavior, if that is possible
+
+Breaking changes also get an "Upgrading from" section in the [README](README.md).
+
+## Checks
+
+CI runs these on every pull request:
+
+- types, and all tests in Chrome with React 18 and 19
+- the size of Button and Toggle when imported alone
+- that the READMEs match [catalog.js](catalog.js)
+
+Check these by hand for each interaction that changed:
+
+- keyboard only
+- reduced motion: no travel, scaling or loops, and it still completes
+- a real phone
+- Safari and Firefox, until CI covers them
+
+### Size budgets
+
+Minified and gzipped. CI checks only the last two; the others are targets.
+
+| Bundle | At 0.5.0 | Budget |
+| --- | --- | --- |
+| All plain JavaScript | 17.9 kB | 20 kB |
+| All React components, with the plain JavaScript they use | 22.0 kB | 24 kB |
+| All CSS | 7.3 kB | 8 kB |
+| Button alone (React) | 0.64 kB | 0.8 kB |
+| Toggle alone (React) | 2.3 kB | 3 kB |
+
+## Trying a release first
+
+Only for breaking changes and noticeable changes to motion. Everything else goes straight to a stable release.
+
+Run `npm pack`, install the `.tgz` file in a real project, and use it for 2–3 days.
+
+To let others try it, release a version such as `0.6.0-beta.1` in the usual way: merge it to `main`, then push the tag `v0.6.0-beta.1`. [publish.yml](.github/workflows/publish.yml) publishes any version with a hyphen under `beta`, so `latest` stays where it is. People install it with `npm install small-replies@beta`.
+
+## Release checklist
+
+- [ ] The version level matches the table above
+- [ ] The changelog says what changed, how to migrate and any accessibility impact
+- [ ] CI is green
+- [ ] Changed interactions tried with the keyboard, reduced motion and a real phone
+- [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
+- [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `main`
+- [ ] Tag, such as `v0.6.0`, pushed from `main`
+- [ ] A clean install from npm works
+
+## Rolling back
+
+For a broken interaction, an accessibility regression or a crash in someone's app:
+
+1. Point `latest` back to the last good version:
+
+   ```bash
+   npm dist-tag add small-replies@[good version] latest
+   ```
+
+2. Warn people who install the bad one:
+
+   ```bash
+   npm deprecate small-replies@[bad version] "[reason]. Use [good version]."
+   ```
+
+3. Revert the change on `main` and release a new patch. Moving the tag does not help lockfiles that already have the bad version.
+4. Note it in the changelog, and add a test that would have caught it.
+
+Do not unpublish. It can break installs, and a version number can never be used again.
+
+Both commands need an npm login with 2FA. Keep the recovery codes somewhere safe: nobody else can do this.
+
+## Deprecation and support
+
+- **Before 1.0:** old names keep working for one more minor, and for at least 30 days.
+- **After 1.0:** old names keep working until the next major, and for at least 3 months.
+- During that time the old name maps to the new one. It does not silently do nothing.
+- Announce it under "Deprecated" in the changelog, with `@deprecated` in the types, and with one console warning that names the replacement and the version that removes the old name.
+- Harmful motion, such as flashing, and security problems can be removed at once in a patch.
+- Only the latest release gets fixes.
+
+## Distribution
+
+- npm is the source of truth, as one package.
+- jsDelivr and unpkg serve it from npm. Use exact versions in those URLs, never `@latest`.
+- People who copy the source get no updates. They should note the version they copied and follow the upgrade sections in the README.
+
+## Safeguards to add
+
+In order of priority:
+
+- [x] Protect `main`: require a pull request and passing tests, with zero required approvals
+- [x] Make `publish.yml` reject tags that are not on `main`
+- [ ] Test reduced motion for every interaction. Today there is one general test.
+- [ ] Run the full test suite in WebKit and Firefox in CI
+- [ ] Add screenshot tests, starting with the interactions that change most
