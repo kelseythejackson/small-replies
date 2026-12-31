@@ -14,5 +14,6 @@ export { PullToRefresh } from '../interactions/pull-to-refresh/PullToRefresh.jsx
 export { Tabs } from '../interactions/tabs/Tabs.jsx';
 export { Accordion } from '../interactions/accordion/Accordion.jsx';
 export { Tooltip } from '../interactions/tooltip/Tooltip.jsx';
+export { Dialog } from '../interactions/dialog/Dialog.jsx';
 export { useAnimatedList } from '../interactions/animated-list/useAnimatedList.jsx';
 export { AnimatedNumber } from '../interactions/animated-number/AnimatedNumber.jsx';

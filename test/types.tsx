@@ -1,7 +1,7 @@
 // Compiled by `npm run check:types`, never run. Each @ts-expect-error must be a real mistake.
 import 'small-replies/styles.css';
 import { createRef } from 'react';
-import { animate, createAnimatedList, createLoadingButton, createToaster, createTooltip, createValidatedForm, init } from 'small-replies';
+import { animate, createAnimatedList, createDialog, createLoadingButton, createToaster, createTooltip, createValidatedForm, init } from 'small-replies';
 import type { SubmitResult } from 'small-replies';
 import * as R from 'small-replies/react';
 
@@ -21,6 +21,12 @@ const toast = createToaster({ max: 2 });
 toast.error('Failed', { action: { label: 'Retry', onClick() {} } }).dismiss();
 void createAnimatedList(list).remove(button, { message: '' });
 void animate(button, [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast' });
+
+toast.show({ message: 'Deleted', duration: 10000, onEnd: async ({ actionUsed }) => { actionUsed.valueOf(); } });
+declare const dialog: HTMLDialogElement;
+void createDialog(dialog, { onClose: (value) => value.trim() }).close('ok').then(() => {});
+// @ts-expect-error: a dialog, not a button
+createDialog(button);
 
 // @ts-expect-error: an option that does not exist
 createLoadingButton(button, { onClick() {} });
@@ -62,6 +68,7 @@ export const app = (
     <R.Skeleton loading lines={2}>Text</R.Skeleton>
     <R.Accordion items={[{ id: 'a', title: 'A', content: <p /> }]} headingLevel={2} onToggle={(index, open) => [index, open]} />
     <R.Tooltip text="Saves a draft"><button>Save</button></R.Tooltip>
+    <R.Dialog open title={<em>Sure?</em>} closeOnBackdrop={false} onClose={(value) => value.trim()} ref={createRef<HTMLDialogElement>()}>Text</R.Dialog>
     <R.AnimatedNumber value={3} format={(value) => value.toFixed()} />
     {/* @ts-expect-error: the label is required */}
     <R.ProgressBar value={3} />

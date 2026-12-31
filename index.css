@@ -20,6 +20,7 @@
 @import './interactions/tabs/tabs.css';
 @import './interactions/accordion/accordion.css';
 @import './interactions/tooltip/tooltip.css';
+@import './interactions/dialog/dialog.css';
 
 @import './interactions/animated-list/animated-list.css';
 @import './interactions/animated-number/animated-number.css';

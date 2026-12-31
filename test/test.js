@@ -99,6 +99,59 @@ await test('toast: usable inside modals, and comes back out', async () => {
   fixture.append(outer); outer.close(); outer.showModal(); t.success('Saved'); eq(region.parentElement, outer, 'shown from a dialog');
   outer.close(); await sleep(20); eq(region.parentElement, $('#home'), 'home'); t.destroy(); ok(!$('.reply-toaster'), 'destroyed');
 });
+await test('toast: onEnd runs once, however it ends', async () => {
+  const log = []; const add = (t, message, more) => t.show({ message, duration: 5000, action: { label: 'Undo', onClick: () => log.push(`${message} clicked`) }, onEnd: ({ actionUsed }) => log.push(`${message} ${actionUsed}`), ...more });
+  const last = () => [...fixture.querySelectorAll('.reply-toast')].at(-1).querySelectorAll('button');
+  let t = mi.createToaster({ container: fixture, max: 2 });
+  const a = add(t, 'a'); last()[0].click(); a.dismiss(); eq(log.join(), 'a clicked,a true', 'action');
+  add(t, 'b'); last()[1].click(); eq(log.at(-1), 'b false', 'dismiss button');
+  add(t, 'c', { duration: 1000 }); await sleep(1200); eq(log.at(-1), 'c false', 'timer');
+  add(t, 'd'); add(t, 'e'); eq(log.length, 4, 'both show'); add(t, 'f'); eq(log.at(-1), 'd false', 'made room');
+  t.destroy(); eq(log.slice(5).join(), 'e false,f false', 'destroy');
+  t = mi.createToaster({ container: fixture, max: 1 }); log.length = 0;
+  add(t, 'g', { duration: 0 }); const h = add(t, 'h'); add(t, 'i'); h.dismiss(); eq(log.join(), 'h false', 'dismissed while waiting');
+  dispatchEvent(new PageTransitionEvent('pagehide')); eq([...log].sort().join(), 'g false,h false,i false', 'leaving the page');
+  t.error('stays'); dispatchEvent(new PageTransitionEvent('pagehide')); ok(fixture.querySelector('.reply-toast[data-type=error]:not([inert])'), 'others stay for the way back');
+  t.destroy(); eq(log.length, 3, 'once each');
+});
+const openDialog = (options) => { use('dialog'); const el = $('dialog'); $('#delete-project').focus(); const d = mi.createDialog(el, options); d.open(); return { el, d }; };
+await test('dialog: opens, is named, returns focus, closes with motion', async () => {
+  const values = []; const { el, d } = openDialog({ onClose: (v) => values.push(v) });
+  ok(el.matches(':modal'), 'modal'); eq(el.getAttribute('aria-labelledby'), $('.reply-dialog__title').id, 'named'); ok(el.contains(document.activeElement), 'focus inside');
+  await sleep(350); eq(getComputedStyle(el).opacity, '1', 'visible'); eq(getComputedStyle(el, '::backdrop').opacity, '1', 'backdrop');
+  $('[value=delete]').click(); ok(el.open, 'still leaving'); d.close('again'); await sleep(300);
+  ok(!el.open, 'closed'); eq(document.activeElement, $('#delete-project'), 'focus back'); eq(values.join(), 'delete', 'once, with its value');
+  d.open(); const done = d.close(); await done; ok(!el.open, 'close() resolves after'); eq(values.join(), 'delete,', 'old value is gone');
+  d.open(); d.close(); d.open(); await sleep(300); ok(el.open && el.hasAttribute('data-open'), 'turned around'); eq(values.length, 2, 'not closed');
+  el.close(); await sleep(20); eq(values.length, 3, 'closed by the browser');
+  d.open(); d.close(); d.destroy(); ok(!el.open, 'destroy ends the exit'); await sleep(300); eq(values.length, 3, 'no callback after destroy');
+});
+await test('dialog: Escape and backdrop', async () => {
+  let count = 0; const { el, d } = openDialog({ onClose: () => count++ }); await sleep(300);
+  const press = (target, down, up) => { target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: down, clientY: 5 })); el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: up, clientY: 5 })); };
+  const cancel = (target) => target.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
+  cancel($('form')); press($('p'), 5, 5); await sleep(250); ok(el.open, 'a file input’s cancel, or a drag out, does not close it');
+  ok(!cancel(el), 'cancel handled'); await sleep(250); ok(!el.open, 'Escape');
+  d.open(); press(el, 5, 5); await sleep(250); ok(!el.open, 'backdrop'); eq(count, 2, 'onClose');
+  mi.createDialog(el, { closeOnBackdrop: false }).open(); press(el, 5, 5); await sleep(250); ok(el.open, 'backdrop off'); el.close();
+});
+await test('dialog: toasts follow the one on top, and Escape in a menu stays there', async () => {
+  fixture.innerHTML = '<dialog class="reply-dialog" id="top"><button>t</button></dialog><dialog class="reply-dialog" id="under"><button>u</button></dialog>';
+  const [top, under] = [$('#top'), $('#under')].map((el) => mi.createDialog(el)); const t = mi.createToaster({ container: fixture });
+  under.open(); top.open(); t.success('Saved'); ok($('#top .reply-toast'), 'last opened, first in the page');
+  await top.close(); await sleep(20); ok($('#under .reply-toast'), 'then the other'); await under.close(); await sleep(20); ok(!$('dialog .reply-toast'), 'then home'); t.destroy();
+  use('menu'); const root = $('.reply-menu'); const m = mi.createMenu(root); m.open(); ok(!key(document.activeElement, 'Escape'), 'default prevented'); m.destroy();
+});
+await test('undo: restores in place, saves when the toast ends, restores on failure', async () => {
+  const run = () => { use('undo'); const names = Object.keys(mi); let t; const kit = { ...mi, createToaster: () => (t = mi.createToaster({ container: fixture })) }; new Function(...names, catalog.find((c) => c.id === 'undo').js)(...names.map((n) => kit[n])); return t; };
+  const rows = () => [...fixture.querySelectorAll('#files li:not([inert])')].map((el) => el.dataset.name).join(); const del = (name) => $(`[data-name="${name}"] button`).click();
+  const button = (text, i) => [...fixture.querySelectorAll('.reply-toast:not([inert])')].find((el) => el.textContent.includes(text)).querySelectorAll('button')[i];
+  const t = run(); del('Budget'); del('Contract'); eq(rows(), 'Floor plan', 'both gone at once');
+  button('Budget', 0).click(); await sleep(500); eq(rows(), 'Budget,Floor plan', 'back in its place, during the fade');
+  const back = $('[data-name=Budget]'); eq(getComputedStyle(back).opacity, '1', 'visible'); eq(back.style.cssText, '', 'styles as they were'); ok(!back.inert, 'not inert');
+  button('Contract', 1).click(); await sleep(500); eq(rows(), 'Budget,Contract,Floor plan', 'back after a failure'); ok($('.reply-toast[data-type=error]'), 'says so');
+  del('Floor plan'); await sleep(300); button('Floor plan', 1).click(); await sleep(300); eq(rows(), 'Budget,Contract', 'saved'); t.destroy();
+});
 await test('tooltip: describes, opens, Escape closes, keeps other ids', async () => {
   use('tooltip'); const b = $('button'); b.setAttribute('aria-describedby', 'other');
   const t = mi.createTooltip(b); const tip = document.getElementById(b.getAttribute('aria-describedby').split(' ')[1]);

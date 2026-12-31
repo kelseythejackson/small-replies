@@ -34,7 +34,7 @@ const literal = (text) => (/^(–|required|does nothing|logs to the console|the 
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
 
 function reference(c) {
-  const parts = [];
+  const parts = c.notes ? [c.notes.join('\n').replace('\n', '\n\n')] : [];
   if (c.create) {
     const target = c.create === 'createToaster' ? '' : 'element';
     const call = `${c.create}(${[target, c.options.length && 'options'].filter(Boolean).join(', ')})`;
@@ -64,8 +64,10 @@ function reference(c) {
 async function filesFor(c) {
   const own = `interactions/${c.id}/`;
   const css = ['tokens/tokens.css', 'shared/base.css', ...c.css.map((id) => `${pathOf(id)}.css`)];
-  const js = c.create ? [...await importsOf(`${pathOf(c.id)}.js`)] : [];
-  const react = [...await importsOf(own + c.react)].filter((path) => !js.includes(path));
+  const all = async (paths) => [...new Set((await Promise.all(paths.map((path) => importsOf(path)))).flatMap((found) => [...found]))];
+  const made = c.uses ? catalog.filter(({ id }) => c.uses.includes(id)) : [c];
+  const js = await all(made.filter((one) => one.create).map((one) => `${pathOf(one.id)}.js`));
+  const react = (await all(made.map((one) => `interactions/${one.id}/${one.react}`))).filter((path) => !js.includes(path));
   const link = (path) => `[${path}](${path.startsWith(own) ? path.slice(own.length) : `../../${path}`})`;
   return [['CSS', css], ['JavaScript', js], ['React, as well', react]]
     .filter(([, paths]) => paths.length)
@@ -100,7 +102,7 @@ ${c.timing.map(([what, d, e]) => `| ${what} | ${time(d)} | ${ease(e)} |`).join('
 ## HTML and JavaScript
 
 ${block('html', `${links}\n\n${c.html}`)}
-${c.js ? `\n${block('js', `import { ${c.create} } from '/small-replies/${pathOf(c.id)}.js';\n\n${c.js}`)}\n` : '\nNo JavaScript needed.\n'}${initNote(c)}
+${c.js ? `\n${block('js', `import { ${c.imports ?? c.create} } from '/small-replies/${c.uses ? 'index' : pathOf(c.id)}.js';\n\n${c.js}`)}\n` : '\nNo JavaScript needed.\n'}${initNote(c)}
 ## React
 
 ${block('jsx', `import { ${c.jsxImport} } from 'small-replies/react';\n\n${c.jsx}`)}
@@ -113,7 +115,7 @@ ${block('vue', c.vue)}
 
 ${block('svelte', c.svelte)}
 ${c.svelte.includes('{@attach') ? '\nNeeds Svelte 5.29 or newer, for `{@attach}`.\n' : ''}
-## Options
+## ${c.uses ? 'How it works' : 'Options'}
 
 ${reference(c)}
 
@@ -138,7 +140,7 @@ ${category.intro}
 | --- | --- | --- | --- |
 ${catalog.filter((c) => c.category === category.id).map((c) => {
     const [what, d, e] = c.timing[0];
-    return `| [${c.title}](interactions/${c.id}/README.md) | ${c.trigger} | ${what}: ${time(d)}${e ? `, \`${e}\`` : ''} | ${c.create ? `\`${c.create}\`` : 'CSS only'} |`;
+    return `| [${c.title}](interactions/${c.id}/README.md) | ${c.trigger} | ${what}: ${time(d)}${e ? `, \`${e}\`` : ''} | ${c.create ? `\`${c.create}\`` : c.uses ? 'Recipe' : 'CSS only'} |`;
   }).join('\n')}`).join('\n\n');
 
 const readme = new URL('README.md', root);

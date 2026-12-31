@@ -9,7 +9,7 @@ import { drawHeap, playable, shapes } from '../landing/bits.js';
 const root = document.documentElement;
 const styles = getComputedStyle(root);
 const token = (name) => styles.getPropertyValue(name).trim();
-const panels = new Set(['skeleton', 'tabs', 'accordion', 'pull-to-refresh', 'toggle', 'checkbox-group', 'validated-form', 'character-counter', 'progress-bar', 'animated-list']);
+const panels = new Set(['skeleton', 'tabs', 'accordion', 'pull-to-refresh', 'toggle', 'checkbox-group', 'validated-form', 'character-counter', 'progress-bar', 'animated-list', 'undo']);
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -35,7 +35,7 @@ const code = (title, label, text) => `
 // The markup and its script together, ready to paste into a page.
 function native(c) {
   if (!c.js) return c.html;
-  const js = `import { ${c.create} } from '/small-replies/index.js';\n\n${c.js}`;
+  const js = `import { ${c.imports ?? c.create} } from '/small-replies/index.js';\n\n${c.js}`;
   return `${c.html}\n\n<script type="module">\n${js.replace(/^(?=.)/gm, '  ')}\n</script>`;
 }
 function codeTabs(c) {
@@ -102,9 +102,12 @@ document.querySelector('#main').innerHTML = categories.map((category) => `
   </section>`).join('');
 
 // Run each documented example exactly as written. Demo code only: it is our own text.
-const names = Object.keys(mi);
+// They share one toaster, as an app would, or two stacks would cover each other.
+const toaster = mi.createToaster();
+const library = { ...mi, createToaster: () => toaster };
+const names = Object.keys(library);
 for (const c of catalog) {
-  if (c.js) new Function(...names, c.js)(...names.map((name) => mi[name]));
+  if (c.js) new Function(...names, c.js)(...names.map((name) => library[name]));
 }
 document.querySelectorAll('.codes .reply-copy-button').forEach((button) => mi.createCopyButton(button));
 
