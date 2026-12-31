@@ -5,9 +5,9 @@ import { createCharacterCounter } from './character-counter.js';
 import { useEnhancer } from '../../react/useEnhancer.js';
 
 /** `ref` and other props go to the textarea. */
-export const CharacterCounter = forwardRef(function CharacterCounter({ label, max = 140, warnAt, rows = 3, ...props }, forwardedRef) {
+export const CharacterCounter = forwardRef(function CharacterCounter({ label, max = 140, warnAt, messages, rows = 3, ...props }, forwardedRef) {
   const id = useId();
-  const [ref] = useEnhancer(createCharacterCounter, { max, warnAt });
+  const [ref] = useEnhancer(createCharacterCounter, { max, warnAt, messages });
   return (
     <div ref={ref} className="reply-character-counter">
       <label className="reply-label" htmlFor={id}>{label}</label>

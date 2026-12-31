@@ -33,7 +33,7 @@ import { createLikeButton } from '/small-replies/interactions/like-button/like-b
 
 createLikeButton(document.querySelector('#like'), {
   // Updates at once, and goes back if this rejects.
-  onToggle: (liked) => new Promise((resolve) => setTimeout(resolve, 400)),
+  onChange: (liked) => new Promise((resolve) => setTimeout(resolve, 400)),
 });
 ```
 
@@ -42,7 +42,7 @@ createLikeButton(document.querySelector('#like'), {
 ```jsx
 import { LikeButton } from 'small-replies/react';
 
-<LikeButton count={post.likes} defaultLiked={post.liked} onToggle={(liked) => saveLike(post.id, liked)} />
+<LikeButton count={post.likes} defaultLiked={post.liked} onChange={(liked) => saveLike(post.id, liked)} />
 ```
 
 ## Vue
@@ -58,7 +58,7 @@ const saveLike = (liked) => new Promise((resolve) => setTimeout(resolve, 400));
 const button = ref(null);
 let like;
 onMounted(() => {
-  like = createLikeButton(button.value, { onToggle: saveLike });
+  like = createLikeButton(button.value, { onChange: saveLike });
 });
 onBeforeUnmount(() => like.destroy());
 </script>
@@ -83,7 +83,7 @@ onBeforeUnmount(() => like.destroy());
   const saveLike = (liked) => new Promise((resolve) => setTimeout(resolve, 400));
 </script>
 
-<button {@attach (el) => createLikeButton(el, { onToggle: saveLike }).destroy} type="button" class="reply-like-button" aria-pressed="false" data-reply-count="128">
+<button {@attach (el) => createLikeButton(el, { onChange: saveLike }).destroy} type="button" class="reply-like-button" aria-pressed="false" data-reply-count="128">
   <span class="reply-like-button__heart" aria-hidden="true">
     <svg viewBox="0 0 20 20"><path d="M10 17.2S2.2 12.7 2.2 7.2A4.1 4.1 0 0 1 10 5.4a4.1 4.1 0 0 1 7.8 1.8c0 5.5-7.8 10-7.8 10Z"/></svg>
   </span>
@@ -99,9 +99,9 @@ Pass these to `createLikeButton(element, options)`. The React version takes the 
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `onToggle` | `(liked) => Promise or void` | – | Saves the change. If it rejects, the button goes back. |
+| `onChange` | `(liked) => Promise or void` | – | Saves the change. If it rejects, the button goes back. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
-| `errorMessage` | `string` | `"Couldn’t save that. Try again."` | Shown and announced when saving fails. |
+| `messages` | `{ error }` | `"Couldn’t save that. Try again."` | Shown and announced when saving fails. |
 
 In HTML, set the starting count with `data-reply-count`, including the person's own like.
 
@@ -123,7 +123,7 @@ React only:
 
 - `aria-pressed` carries the state while the name stays "Like". Changing both would read as a double negative.
 - The heart fills as well as changing color.
-- A failed save shows a message beside the button and announces it. The message stays until the next press; set it with `errorMessage`.
+- A failed save shows a message beside the button and announces it. The message stays until the next press; set it with `messages.error`.
 - Reduced motion: the heart fills, with no pop or burst.
 
 ## Files
@@ -131,5 +131,5 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/like-button/like-button.css](like-button.css)
-- **JavaScript:** [interactions/like-button/like-button.js](like-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/like-button/like-button.js](like-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/like-button/LikeButton.jsx](LikeButton.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

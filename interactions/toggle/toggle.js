@@ -1,17 +1,19 @@
 import { createErrorNote } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { once } from '../../shared/setup.js';
 
 /**
  * The switch itself needs only CSS. Use this when a change is saved remotely:
  * it switches at once, and goes back with a message under the row if the save fails.
  * @param {HTMLInputElement} input a checkbox with role="switch"
- * @param {{ onChange?: (checked: boolean) => Promise<any> | void, errorMessage?: string }} [options]
+ * @param {{ onChange?: (checked: boolean) => Promise<any> | void, messages?: { error?: string } }} [options]
  */
 export const createToggle = once(function createToggle(input, {
   onChange,
   onError = (error) => console.error(error),
-  errorMessage = 'Couldn’t save that, so the setting is back to how it was.',
+  messages,
 } = {}) {
+  const text = messagesFor('toggle', { error: 'Couldn’t save that, so the setting is back to how it was.' }, messages);
   const ac = new AbortController();
   // After the label, not inside it, or the message would become part of the name.
   const error = createErrorNote(input, input.closest('label') ?? input);
@@ -39,7 +41,7 @@ export const createToggle = once(function createToggle(input, {
       onError(reason);
       if (request !== latest) return; // a newer change decides the final state
       failed = true;
-      if (!ac.signal.aborted) error.show(errorMessage);
+      if (!ac.signal.aborted) error.show(text.error);
     } finally {
       pending--;
       if (failed) input.checked = saved; // also when an older save arrives after the failure

@@ -10,19 +10,11 @@ Then open http://localhost:5199/ for the landing page, or http://localhost:5199/
 
 ## Install
 
-It is not on npm yet. To install it in an app, make a package file in this folder:
-
 ```bash
-npm install && npm pack
+npm install small-replies
 ```
 
-Then, in your app, install the file that made:
-
-```bash
-npm install ../small-replies/small-replies-0.4.0.tgz
-```
-
-Do not install the folder itself (`npm install ../small-replies`) in a React app. npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
 
 ## Quick start
 
@@ -192,11 +184,62 @@ All timing, easing and color lives in [tokens/tokens.css](tokens/tokens.css). Ja
 }
 ```
 
+Tokens also work on part of a page. Set them on any element, and everything inside follows, including the parts that JavaScript animates:
+
+```css
+.checkout {
+  --reply-color-accent: #17754a;
+  --reply-duration-base: 160ms;
+}
+```
+
+Toasts and tooltips are added to the end of the page, so they use the tokens of `:root`. To theme toasts, pass `createToaster` a `container` inside the themed part.
+
 Colors use `light-dark()`. Set `color-scheme: light dark` on `:root` to follow the system theme; without it you get the light colors.
+
+## Your own CSS
+
+The whole library is in one cascade layer, `reply`. CSS outside a layer always wins over it, so one class is enough to change anything:
+
+```css
+.reply-button { border-radius: 6px; }
+```
+
+This also goes for broad rules. A reset such as `button { padding: 0 }` or a rule for every `h2` now reaches the library too. Put those in a layer that comes first:
+
+```css
+@layer reset, reply;
+@import 'your-reset.css' layer(reset);
+@import 'small-replies/styles.css';
+```
+
+With Tailwind 4, name the order before you import either, so that utilities win and the reset does not:
+
+```css
+@layer theme, base, reply, components, utilities;
+```
+
+## Texts and translation
+
+Every text the library shows or announces is in the `messages` option of its interaction. To set them for the whole app, call `configure` once, before you set anything up or render:
+
+```js
+import { configure } from 'small-replies';
+
+configure({
+  messages: {
+    toggle: { error: 'Nicht gespeichert. Die Einstellung ist wie vorher.' },
+    toast: { label: 'Mitteilungen', dismiss: 'Mitteilung schließen' },
+    characterCounter: { left: (count) => `${count} übrig` },
+  },
+});
+```
+
+The names are those of the interactions, in camelCase. The README of each interaction lists its texts. The `messages` of a single interaction win over `configure`. Texts change when an interaction is set up, not afterwards.
 
 ## TypeScript
 
-Types come with the package, for `small-replies` and `small-replies/react`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has no types.
+Types come with the package, for `small-replies` and `small-replies/react`. Options and props have named types, such as `ValidatedFormOptions` and `LoadingButtonProps`. Importing a single file, such as `small-replies/interactions/toast/toast.js`, has them too.
 
 ## Reduced motion
 
@@ -206,6 +249,8 @@ Types come with the package, for `small-replies` and `small-replies/react`. Opti
 
 - `interactions/[name]/` holds `name.css`, `name.js`, a React file and a README. Categories live only in the catalog, so regrouping never changes a path.
 - Each interaction has one name, used for its folder, its `reply-` class, its `create*()` function, its `data-reply` value and its React component. Undo has no code of its own: it is a recipe made of the animated list and the toast. Parts keep their own names, such as `Field` inside `ValidatedForm`, or `createToaster` for the stack that holds toasts.
+- Names are the same everywhere: `onChange` reports a new state, `onError` a failure, and `messages` holds the texts.
+- Tabs and accordion sections are known by a value: `data-value` on the button, or its text. In React it is the `id` of the item.
 - Every `create*()` takes an element and options, and returns methods plus `destroy()`.
 - Setting up an element twice is safe. A second `create*()` call replaces the first, and `init()` skips elements that are already set up.
 - `init()` reads HTML attributes only. To pass a callback, call the `create*()` function.
@@ -225,6 +270,7 @@ npm test
 `npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
 
 - `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
+- `npm publish` runs all checks first. Change the version and the changelog before it.
 - `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
 - Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
 
@@ -234,6 +280,20 @@ See the [changelog](CHANGELOG.md). Check these first:
 
 - A loading button that submits a validated form no longer runs its own `action`. Move that work to the form's `onSubmit`.
 - A validated form whose `onSubmit` returns a promise ignores further submits until it settles.
+- The library is in a cascade layer, so your resets and element rules now win over it. See [your own CSS](#your-own-css).
+- Some options have new names. The old ones do nothing, and TypeScript reports them:
+
+| Interaction | 0.3 | 0.4 |
+| --- | --- | --- |
+| Like button | `onToggle`, `errorMessage` | `onChange`, `messages.error` |
+| Toggle | `errorMessage` | `messages.error` |
+| Copy button | `copiedMessage`, `errorMessage` | `messages.copied`, `messages.error` |
+| Progress bar | `completeMessage` | `messages.complete` |
+| Skeleton | `loadedMessage` | `messages.loaded` |
+| Toaster, `ToastProvider` | `label` | `messages.label` |
+| Accordion | `onToggle(index, open)` | `onChange(value, open, index)` |
+| Tabs | `onChange(index)` | `onChange(value, index)` |
+| CSS | `var(--reply-move-base)` | `calc(var(--reply-duration-base) * var(--reply-move))` |
 
 ## Upgrading from 0.2
 

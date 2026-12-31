@@ -4,7 +4,7 @@ import { forwardRef } from 'react';
 import { createTabs } from './tabs.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-/** items: [{ id, label, content }] */
+/** items: [{ id, label, content }]. onChange receives the id. */
 export const Tabs = forwardRef(function Tabs({ items, label, onChange, className = '', ...props }, forwardedRef) {
   const ids = items.map((item) => item.id).join();
   const [node] = useEnhancer(createTabs, { onChange }, [ids]);
@@ -12,7 +12,7 @@ export const Tabs = forwardRef(function Tabs({ items, label, onChange, className
   return (
     <div ref={ref} className={`reply-tabs ${className}`} {...props}>
       <div className="reply-tabs__list" aria-label={label}>
-        {items.map((item) => <button key={item.id} type="button" className="reply-tabs__tab">{item.label}</button>)}
+        {items.map((item) => <button key={item.id} type="button" className="reply-tabs__tab" data-value={item.id}>{item.label}</button>)}
         <span className="reply-tabs__indicator" aria-hidden="true" />
       </div>
       {items.map((item) => <div key={item.id} className="reply-tabs__panel">{item.content}</div>)}

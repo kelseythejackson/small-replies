@@ -1,11 +1,13 @@
 import { announce } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { once } from '../../shared/setup.js';
 
 /**
  * set(0 to 100) for known progress, set(null) when the length is unknown.
  * @param {HTMLElement} root has role="progressbar" and an accessible name
  */
-export const createProgressBar = once(function createProgressBar(root, { value = 0, completeMessage = 'Done' } = {}) {
+export const createProgressBar = once(function createProgressBar(root, { value = 0, messages } = {}) {
+  const text = messagesFor('progressBar', { complete: 'Done' }, messages);
   function render(next) {
     if (next === null) {
       root.dataset.state = 'indeterminate';
@@ -25,7 +27,7 @@ export const createProgressBar = once(function createProgressBar(root, { value =
     set(next) {
       const wasComplete = root.dataset.state === 'complete';
       render(next);
-      if (!wasComplete && root.dataset.state === 'complete' && completeMessage) announce(completeMessage);
+      if (!wasComplete && root.dataset.state === 'complete' && text.complete) announce(text.complete);
     },
     destroy() {},
   };

@@ -46,7 +46,7 @@ import { createAccordion } from '/small-replies/interactions/accordion/accordion
 createAccordion(document.querySelector('#faq'), { single: true });
 ```
 
-Or skip that script: `init()` from `index.js` sets up every `data-reply="accordion"` element. It cannot pass `onToggle`, so keep the script when you need that.
+Or skip that script: `init()` from `index.js` sets up every `data-reply="accordion"` element. It cannot pass `onChange`, so keep the script when you need that.
 
 ## React
 
@@ -132,13 +132,13 @@ Pass these to `createAccordion(element, options)`. The React version takes the s
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `single` | `boolean` | `false` | Opening one section closes the others. | `data-reply-single` |
-| `onToggle` | `(index, open) => void` | – | Runs when a section opens or closes. Sections closed by `single` do not call it. | – |
+| `onChange` | `(value, open, index) => void` | – | Runs when a section opens or closes. `value` is the `data-value` of its button, or its text. In React, it is the `id`. Sections closed by `single` do not call it. | – |
 
 `createAccordion(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
-| `toggle(index, open)` | Opens or closes a section. Leave out `open` to switch it. |
+| `toggle(section, open)` | Opens or closes a section, by its value or its position from 0. Leave out `open` to switch it. |
 | `destroy()` | Removes the listeners and anything it added. |
 
 React only:

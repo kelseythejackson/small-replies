@@ -1,11 +1,12 @@
 import { ensureId } from '../../shared/a11y.js';
 import { animate } from '../../shared/motion.js';
-import { once, ownParts } from '../../shared/setup.js';
+import { indexIn, once, ownParts, valueOf } from '../../shared/setup.js';
 
 /**
  * Tabs with a sliding indicator. The nth .reply-tabs__tab controls the nth panel.
  * @param {HTMLElement} root
- * @param {{ onChange?: (index: number) => void }} [options]
+ * @param {{ onChange?: (value: string, index: number) => void }} [options]
+ *   value is the tab's data-value, or its text
  */
 export const createTabs = once(function createTabs(root, { onChange } = {}) {
   const [list] = ownParts(root, '.reply-tabs__list', '.reply-tabs__panel');
@@ -37,13 +38,15 @@ export const createTabs = once(function createTabs(root, { onChange } = {}) {
     });
     moveIndicator();
   }
-  function select(index, { focus = false } = {}) {
+  function select(key, { focus = false } = {}) {
+    const index = indexIn(tabs, key);
+    if (index < 0) return;
     if (focus) tabs[index].focus();
     if (index === current) return;
     current = index;
     render();
     animate(panels[index], [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast' });
-    onChange?.(index);
+    onChange?.(valueOf(tabs[index]), index);
   }
 
   list.addEventListener('click', (event) => {

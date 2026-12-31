@@ -67,7 +67,7 @@ body { margin: 0; overflow-x: clip; background: var(--page); color: var(--violet
 .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
 .reply-button { font: 700 16px/1 var(--text); }
 a.reply-button { text-decoration: none; white-space: nowrap; }
-:is(a, pre, input):focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 3px; border-radius: 4px; }
+:is(a, pre, input):focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 2px; border-radius: 4px; }
 a.reply-button:focus-visible { border-radius: 999px; }
 .skip { position: absolute; inset: 8px auto auto 8px; z-index: 10; padding: 10px 16px; background: var(--page); color: inherit; }
 .skip:not(:focus) { clip-path: inset(50%); }
@@ -89,8 +89,8 @@ a.reply-button:focus-visible { border-radius: 999px; }
 .night:focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 3px; }
 .night__label { display: none; }
 .night svg { width: 24px; height: 24px; overflow: visible; }
-.night :is(.sun, .rays) { transform-origin: 12px 12px; transition: scale var(--reply-move-slow) var(--reply-ease-spring), rotate var(--reply-move-slow) var(--reply-ease-spring); }
-.night .bite { translate: 14px -12px; transition: translate var(--reply-move-slow) var(--reply-ease-out); }
+.night :is(.sun, .rays) { transform-origin: 12px 12px; transition: scale calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring), rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring); }
+.night .bite { translate: 14px -12px; transition: translate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-out); }
 .night[aria-pressed="true"] .sun { scale: 1.75; }
 .night[aria-pressed="true"] .rays { scale: 0; rotate: 60deg; }
 .night[aria-pressed="true"] .bite { translate: 3px -2.5px; }
@@ -102,6 +102,8 @@ a.reply-button:focus-visible { border-radius: 999px; }
 h1, h2 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 h1 { font-size: clamp(36px, 4.7vw, 72px); line-height: 1.1; }
 h2 { font-size: clamp(34px, 4.3vw, 64px); line-height: 1.1; }
+/* The page's h2 is for its own headings: here the library's size and spacing come back. */
+.reply-dialog__title { margin: revert-layer; font-size: revert-layer; line-height: revert-layer; }
 .lead { text-wrap: balance; max-width: 33em; margin: 18px 0 0; font: 400 clamp(19px, 1.6vw, 24px)/1.4 var(--text); }
 .lead a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .statement { max-width: 13.5em; margin: 0 auto; font: 400 clamp(34px, 4vw, 58px)/1.12 var(--display); letter-spacing: -0.02em; text-align: center; text-wrap: balance; }
@@ -115,8 +117,8 @@ strong { font-weight: 700; }
 .bit .b { fill: var(--b); }
 .bit .dot { fill: var(--deep); scale: 0.6; }
 .bit .mark { stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.bit :is(.turn, .turn45, .swing, .press, .dot, .mark) { transition: translate var(--reply-move-base) var(--reply-ease-spring), rotate var(--reply-move-slow) var(--reply-ease-spring), scale var(--reply-move-base) var(--reply-ease-spring), stroke-dashoffset var(--reply-move-base) var(--reply-ease-out); }
-.bit :is(.a, .b) { transition: fill var(--reply-duration-base) var(--reply-ease-out), translate var(--reply-move-base) var(--reply-ease-spring), rotate var(--reply-move-slow) var(--reply-ease-spring), scale var(--reply-move-slow) var(--reply-ease-spring); }
+.bit :is(.turn, .turn45, .swing, .press, .dot, .mark) { transition: translate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring), rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring), scale calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring), stroke-dashoffset calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-out); }
+.bit :is(.a, .b) { transition: fill var(--reply-duration-base) var(--reply-ease-out), translate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring), rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring), scale calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring); }
 .bit.on .a { fill: var(--b); }
 .bit.on .b { fill: var(--a); }
 .bit.on .mark { stroke-dashoffset: 0; }

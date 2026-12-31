@@ -159,7 +159,7 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/pull-to-refresh/pull-to-refresh.css](pull-to-refresh.css)
-- **JavaScript:** [interactions/pull-to-refresh/pull-to-refresh.js](pull-to-refresh.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/pull-to-refresh/pull-to-refresh.js](pull-to-refresh.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/pull-to-refresh/PullToRefresh.jsx](PullToRefresh.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css) and [animated-list](../../interactions/animated-list/animated-list.css). You only need them if you keep that markup.

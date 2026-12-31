@@ -2,9 +2,10 @@
 // The plain JavaScript stays outside the bundle and is shared with index.js. That
 // matters: shared/setup.js remembers which elements are already set up.
 import { build } from 'esbuild';
-import { rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { relative, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
+import { catalog } from '../catalog.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outdir = resolve(root, 'dist');
@@ -34,3 +35,11 @@ await build({
   plugins: [sharePlainFiles],
   logLevel: 'warning',
 });
+
+// Types for importing one file, such as small-replies/interactions/toast/toast.js.
+for (const { id, create } of catalog) {
+  if (!create) continue;
+  const file = resolve(outdir, `interactions/${id}/${id}.d.ts`);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `export { ${create} } from '../../../types/index.js';\nexport type * from '../../../types/index.js';\n`);
+}

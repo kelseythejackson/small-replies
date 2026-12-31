@@ -1,4 +1,5 @@
 import { createErrorNote } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { duration } from '../../shared/motion.js';
 import { once } from '../../shared/setup.js';
 
@@ -6,13 +7,14 @@ import { once } from '../../shared/setup.js';
  * Optimistic like: updates at once, and goes back with a message if saving fails.
  * The label stays "Like" and aria-pressed carries the state.
  * @param {HTMLButtonElement} button
- * @param {{ onToggle?: (liked: boolean) => Promise<any> | void, errorMessage?: string }} [options]
+ * @param {{ onChange?: (liked: boolean) => Promise<any> | void, messages?: { error?: string } }} [options]
  */
 export const createLikeButton = once(function createLikeButton(button, {
-  onToggle,
+  onChange,
   onError = (error) => console.error(error),
-  errorMessage = 'Couldn’t save that. Try again.',
+  messages,
 } = {}) {
+  const text = messagesFor('likeButton', { error: 'Couldn’t save that. Try again.' }, messages);
   const countEl = button.querySelector('.reply-like-button__count');
   const ac = new AbortController();
   const error = createErrorNote(button);
@@ -41,9 +43,9 @@ export const createLikeButton = once(function createLikeButton(button, {
     render(liked);
     clearTimeout(timer);
     button.toggleAttribute('data-burst', liked); // celebrate liking, not unliking
-    if (liked) timer = setTimeout(() => button.removeAttribute('data-burst'), duration('slower'));
+    if (liked) timer = setTimeout(() => button.removeAttribute('data-burst'), duration('slower', button));
     try {
-      await onToggle?.(liked);
+      await onChange?.(liked);
       if (request > savedBy) {
         savedBy = request;
         saved = liked;
@@ -52,7 +54,7 @@ export const createLikeButton = once(function createLikeButton(button, {
       onError(reason);
       if (request !== latest) return;
       failed = true;
-      if (!ac.signal.aborted) error.show(errorMessage);
+      if (!ac.signal.aborted) error.show(text.error);
     } finally {
       pending--;
       if (failed) render(saved); // also when an older save arrives after the failure

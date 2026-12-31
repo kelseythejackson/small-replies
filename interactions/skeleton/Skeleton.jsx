@@ -4,10 +4,10 @@ import { forwardRef, useEffect, useState } from 'react';
 import { createSkeleton } from './skeleton.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-export const Skeleton = forwardRef(function Skeleton({ loading, lines = 3, loadedMessage, delay, minDuration, children, ...props }, forwardedRef) {
+export const Skeleton = forwardRef(function Skeleton({ loading, lines = 3, messages, delay, minDuration, children, ...props }, forwardedRef) {
   // The first value only: later changes go through the enhancer, so they animate.
   const [initial] = useState(loading);
-  const [node, api] = useEnhancer(createSkeleton, { loading: initial, loadedMessage, delay, minDuration });
+  const [node, api] = useEnhancer(createSkeleton, { loading: initial, messages, delay, minDuration });
   const ref = useMergedRefs(node, forwardedRef);
   useEffect(() => { api.current?.setLoading(loading); }, [api, loading]);
   return (

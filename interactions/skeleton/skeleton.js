@@ -1,4 +1,5 @@
 import { announce } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { animate } from '../../shared/motion.js';
 import { once } from '../../shared/setup.js';
 
@@ -8,16 +9,17 @@ import { once } from '../../shared/setup.js';
  * @param {HTMLElement} root
  * @param {object} [options]
  * @param {boolean} [options.loading]
- * @param {string} [options.loadedMessage]
+ * @param {{ loaded?: string }} [options.messages]
  * @param {number} [options.delay] ms before the shapes appear, so fast loads never show them
  * @param {number} [options.minDuration] shortest time the shapes show once they have appeared
  */
 export const createSkeleton = once(function createSkeleton(root, {
   loading = true,
-  loadedMessage = 'Loaded',
+  messages,
   delay = 200,
   minDuration = 400,
 } = {}) {
+  const text = messagesFor('skeleton', { loaded: 'Loaded' }, messages);
   const placeholder = root.querySelector('.reply-skeleton__placeholder');
   const content = root.querySelector('.reply-skeleton__content');
   let since = performance.now();
@@ -32,7 +34,7 @@ export const createSkeleton = once(function createSkeleton(root, {
     timer = undefined;
     render(false);
     animate(content, [{ opacity: 0 }, { opacity: 1 }]);
-    if (loadedMessage) announce(loadedMessage);
+    if (text.loaded) announce(text.loaded);
   }
 
   placeholder.setAttribute('aria-hidden', 'true');

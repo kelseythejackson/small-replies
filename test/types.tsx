@@ -2,7 +2,9 @@
 import 'small-replies/styles.css';
 import { createRef } from 'react';
 import { animate, createAnimatedList, createDialog, createLoadingButton, createToaster, createTooltip, createValidatedForm, init } from 'small-replies';
+import { configure } from 'small-replies';
 import type { SubmitResult } from 'small-replies';
+import { createToaster as fromFile, type Toaster } from 'small-replies/interactions/toast/toast.js';
 import * as R from 'small-replies/react';
 
 declare const button: HTMLButtonElement;
@@ -18,6 +20,11 @@ createValidatedForm(form, {
   onSubmit: async (data): Promise<SubmitResult | undefined> => ((await save(data)).ok ? undefined : { errors: { email: 'Taken' } }),
 });
 const toast = createToaster({ max: 2 });
+const single: Toaster = fromFile({ messages: { dismiss: 'Close' } });
+single.destroy();
+configure({ messages: { toggle: { error: 'Not saved' }, characterCounter: { left: (n) => `${n} left` } } });
+// @ts-expect-error: a text that does not exist
+configure({ messages: { toggle: { oops: 'x' } } });
 toast.error('Failed', { action: { label: 'Retry', onClick() {} } }).dismiss();
 void createAnimatedList(list).remove(button, { message: '' });
 void animate(button, [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast' });
@@ -59,14 +66,14 @@ export const app = (
       <R.Field label="Email" name="email" type="email" required error="Enter an email" ref={createRef<HTMLInputElement>()} />
       <R.LoadingButton type="submit">Send</R.LoadingButton>
     </R.ValidatedForm>
-    <R.LikeButton count={3} onToggle={async (liked) => { liked.valueOf(); }} />
+    <R.LikeButton count={3} onChange={async (liked) => { liked.valueOf(); }} />
     <R.Toggle name="news" onChange={(checked) => { checked.valueOf(); }}>News</R.Toggle>
     <R.CheckboxGroup legend="Export" options={[{ value: 'a', label: 'A' }]} onChange={(values) => values.join()} />
     <R.Menu label="File" items={[{ value: 'a', label: 'A' }]} onSelect={(value) => value.trim()} />
     <R.PullToRefresh label="Inbox" controls={controls} onRefresh={() => fetch('/inbox')}><p>Mail</p></R.PullToRefresh>
     <button onClick={() => controls.current?.refresh()}>Refresh</button>
     <R.Skeleton loading lines={2}>Text</R.Skeleton>
-    <R.Accordion items={[{ id: 'a', title: 'A', content: <p /> }]} headingLevel={2} onToggle={(index, open) => [index, open]} />
+    <R.Accordion items={[{ id: 'a', title: 'A', content: <p /> }]} headingLevel={2} onChange={(id, open, index) => [id.trim(), open.valueOf(), index.toFixed()]} />
     <R.Tooltip text="Saves a draft"><button>Save</button></R.Tooltip>
     <R.Dialog open title={<em>Sure?</em>} closeOnBackdrop={false} onClose={(value) => value.trim()} ref={createRef<HTMLDialogElement>()}>Text</R.Dialog>
     <R.AnimatedNumber value={3} format={(value) => value.toFixed()} />

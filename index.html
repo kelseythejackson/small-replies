@@ -160,18 +160,18 @@
 &lt;/script&gt;</code></pre></div>
         </div>
         <div class="reply-tabs__panel" hidden>
-          <p>Copy the folder into your source, or install it from a local path with <code>npm install ../small-replies</code>. Your bundler compiles the <code>.jsx</code> files. In Next.js, add it to <code>transpilePackages</code>.</p>
+          <p>Install it with <code>npm install small-replies</code>. The components arrive compiled, for React 18 and 19.</p>
           <div class="code"><pre tabindex="0" aria-label="React setup"><code>import 'small-replies/styles.css';
 import { LikeButton } from 'small-replies/react';
 
 &lt;LikeButton
   count={post.likes}
   defaultLiked={post.liked}
-  onToggle={(liked) =&gt; saveLike(post.id, liked)}
+  onChange={(liked) =&gt; saveLike(post.id, liked)}
 /&gt;</code></pre></div>
         </div>
         <div class="reply-tabs__panel" hidden>
-          <p>Install it from a local path with <code>npm install ../small-replies</code>. If you copy the folder into your source instead, import <code>index.js</code> and <code>index.css</code> by their path. You write the markup, and the library adds the behavior.</p>
+          <p>Install it with <code>npm install small-replies</code>. If you copy the folder into your source instead, import <code>index.js</code> and <code>index.css</code> by their path. You write the markup, and the library adds the behavior.</p>
           <div class="code"><pre tabindex="0" aria-label="Vue setup"><code>&lt;script setup&gt;
 import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';

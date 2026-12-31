@@ -1,25 +1,27 @@
-@keyframes reply-shimmer { to { background-position: -100% 0; } }
+@layer reply {
+  @keyframes reply-shimmer { to { background-position: -100% 0; } }
 
-/* The space is held at once, but the shapes wait, so a fast load never flashes.
-   In CSS, so it also works before JavaScript has loaded. */
-.reply-skeleton__placeholder {
-  display: grid;
-  gap: 10px;
-  animation: reply-appear var(--reply-duration-base) var(--reply-ease-out) var(--reply-skeleton-delay, 200ms) backwards;
-}
-.reply-skeleton__line {
-  height: 14px;
-  border-radius: 4px;
-  background: linear-gradient(
-    100deg,
-    var(--reply-color-subtle) 35%,
-    color-mix(in oklab, var(--reply-color-subtle), var(--reply-color-surface) 65%) 50%,
-    var(--reply-color-subtle) 65%
-  ) 100% 0 / 200% 100%;
-  animation: var(--reply-anim-shimmer) calc(var(--reply-duration-loop) * 2) linear infinite;
-}
-.reply-skeleton__line--short { width: 60%; }
-.reply-skeleton__placeholder[hidden] { display: none; }
-@media (forced-colors: active) {
-  .reply-skeleton__line { border: 1px solid; }
+  /* The space is held at once, but the shapes wait, so a fast load never flashes.
+     In CSS, so it also works before JavaScript has loaded. */
+  .reply-skeleton__placeholder {
+    display: grid;
+    gap: 10px;
+    animation: reply-appear var(--reply-duration-base) var(--reply-ease-out) var(--reply-skeleton-delay, 200ms) backwards;
+  }
+  .reply-skeleton__line {
+    height: 14px;
+    border-radius: 4px;
+    background: linear-gradient(
+      100deg,
+      var(--reply-color-subtle) 35%,
+      color-mix(in oklab, var(--reply-color-subtle), var(--reply-color-surface) 65%) 50%,
+      var(--reply-color-subtle) 65%
+    ) 100% 0 / 200% 100%;
+    animation: var(--reply-anim-shimmer) calc(var(--reply-duration-loop) * 2) linear infinite;
+  }
+  .reply-skeleton__line--short { width: 60%; }
+  .reply-skeleton__placeholder[hidden] { display: none; }
+  @media (forced-colors: active) {
+    .reply-skeleton__line { border: 1px solid; }
+  }
 }

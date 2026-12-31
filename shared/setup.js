@@ -37,5 +37,11 @@ export function ownParts(root, selector, container = selector) {
   });
 }
 
+/** What callbacks call a tab or section: its data-value, or its text. */
+export const valueOf = (el) => el.dataset.value ?? el.textContent.trim();
+
+/** Position of a tab or section, from its value or its position. -1 when there is none. */
+export const indexIn = (elements, key) => (typeof key === 'number' ? (elements[key] ? key : -1) : elements.findIndex((el) => valueOf(el) === key));
+
 /** Forms set up by createValidatedForm. They decide when their submit button is busy. */
 export const managedForms = new WeakSet();

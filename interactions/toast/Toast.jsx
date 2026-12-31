@@ -6,12 +6,13 @@ import { createToaster } from './toast.js';
 const ToastContext = createContext(null);
 
 /** Wrap the app once, then call useToast() anywhere inside it. */
-export function ToastProvider({ label, max, children }) {
+export function ToastProvider({ max, messages, children }) {
   const toaster = useRef(null);
+  const texts = JSON.stringify(messages); // a new object with the same texts changes nothing
   useEffect(() => {
-    toaster.current = createToaster({ label, max });
+    toaster.current = createToaster({ max, messages: texts && JSON.parse(texts) });
     return () => toaster.current.destroy();
-  }, [label, max]);
+  }, [max, texts]);
 
   const api = useMemo(() => ({
     show: (toast) => toaster.current?.show(toast),

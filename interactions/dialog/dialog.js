@@ -43,7 +43,7 @@ export const createDialog = once(function createDialog(dialog, { onClose, closeO
   async function leave(value) {
     dialog.removeAttribute('data-open');
     const motion = Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
-    const mine = Promise.race([motion, wait(duration('fast') + 100)]);
+    const mine = Promise.race([motion, wait(duration('fast', dialog) + 100)]);
     leaving = mine;
     await mine;
     if (leaving !== mine) return; // opened again, closed by the browser, or destroyed

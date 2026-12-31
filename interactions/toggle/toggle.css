@@ -1,48 +1,50 @@
-.reply-toggle {
-  appearance: none;
-  position: relative;
-  flex: none;
-  box-sizing: border-box;
-  width: 44px;
-  height: 26px;
-  margin: 0;
-  border: 1px solid var(--reply-color-border);
-  border-radius: 999px;
-  background: var(--reply-color-subtle);
-  cursor: pointer;
-  transition:
-    background-color var(--reply-duration-base) var(--reply-ease-out),
-    border-color var(--reply-duration-base) var(--reply-ease-out);
-}
-.reply-toggle::before {
-  content: '';
-  position: absolute;
-  inset: 3px auto auto 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--reply-color-border);
-  transition:
-    translate var(--reply-move-base) var(--reply-ease-spring),
-    width var(--reply-move-fast) var(--reply-ease-out),
-    background-color var(--reply-duration-base) var(--reply-ease-out);
-}
-.reply-toggle:checked { border-color: var(--reply-color-accent); background: var(--reply-color-accent); }
-.reply-toggle:checked::before { translate: 18px 0; background: var(--reply-color-on-accent); }
-/* The thumb stretches toward the other side while pressed. */
-.reply-toggle:active::before { width: calc(18px + 4px * var(--reply-travel)); }
-.reply-toggle:checked:active::before { translate: calc(18px - 4px * var(--reply-travel)) 0; }
-.reply-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
-.reply-toggle[aria-busy='true'] { cursor: progress; }
-.reply-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 44px;
-  cursor: pointer;
-}
-@media (forced-colors: active) {
-  .reply-toggle::before { background: ButtonText; }
-  .reply-toggle:checked { background: Highlight; }
+@layer reply {
+  .reply-toggle {
+    appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    border: 1px solid var(--reply-color-border);
+    border-radius: 999px;
+    background: var(--reply-color-subtle);
+    cursor: pointer;
+    transition:
+      background-color var(--reply-duration-base) var(--reply-ease-out),
+      border-color var(--reply-duration-base) var(--reply-ease-out);
+  }
+  .reply-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 3px auto auto 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--reply-color-border);
+    transition:
+      translate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring),
+      width calc(var(--reply-duration-fast) * var(--reply-move)) var(--reply-ease-out),
+      background-color var(--reply-duration-base) var(--reply-ease-out);
+  }
+  .reply-toggle:checked { border-color: var(--reply-color-accent); background: var(--reply-color-accent); }
+  .reply-toggle:checked::before { translate: 18px 0; background: var(--reply-color-on-accent); }
+  /* The thumb stretches toward the other side while pressed. */
+  .reply-toggle:active::before { width: calc(18px + 4px * var(--reply-travel)); }
+  .reply-toggle:checked:active::before { translate: calc(18px - 4px * var(--reply-travel)) 0; }
+  .reply-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+  .reply-toggle[aria-busy='true'] { cursor: progress; }
+  .reply-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  @media (forced-colors: active) {
+    .reply-toggle::before { background: ButtonText; }
+    .reply-toggle:checked { background: Highlight; }
+  }
 }

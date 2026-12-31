@@ -1,4 +1,5 @@
 import { announce, createErrorNote } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { once } from '../../shared/setup.js';
 
 /**
@@ -9,9 +10,9 @@ import { once } from '../../shared/setup.js';
 export const createCopyButton = once(function createCopyButton(button, {
   text = button.dataset.replyCopy,
   resetAfter = 2000,
-  copiedMessage = 'Copied to clipboard',
-  errorMessage = 'Couldn’t copy that. Try again, or copy it by hand.',
+  messages,
 } = {}) {
+  const texts = messagesFor('copyButton', { copied: 'Copied to clipboard', error: 'Couldn’t copy that. Try again, or copy it by hand.' }, messages);
   const ac = new AbortController();
   const error = createErrorNote(button);
   let timer;
@@ -28,8 +29,8 @@ export const createCopyButton = once(function createCopyButton(button, {
     if (ac.signal.aborted) return;
     button.dataset.state = copied ? 'copied' : 'error';
     error.clear();
-    if (copied) announce(copiedMessage);
-    else error.show(errorMessage);
+    if (!copied) error.show(texts.error);
+    else if (texts.copied) announce(texts.copied);
     timer = setTimeout(() => { button.dataset.state = 'idle'; }, resetAfter);
   }
 

@@ -1,4 +1,5 @@
 import { announce, describe, uid } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { once } from '../../shared/setup.js';
 
 /**
@@ -8,7 +9,16 @@ import { once } from '../../shared/setup.js';
 export const createCharacterCounter = once(function createCharacterCounter(root, {
   max = Number(root.dataset.replyMax) || 140,
   warnAt = 20,
+  messages,
 } = {}) {
+  const spoken = (n, end) => `${n} ${n === 1 ? 'character' : 'characters'} ${end}`;
+  const text = messagesFor('characterCounter', {
+    limit: (n) => `Up to ${n} characters`,
+    left: (n) => `${n} left`,
+    over: (n) => `${n} over`,
+    spokenLeft: (n) => spoken(n, 'left'),
+    spokenOver: (n) => spoken(n, 'over'),
+  }, messages);
   const input = root.querySelector('.reply-input');
   const output = root.querySelector('.reply-character-counter__text');
   const ac = new AbortController();
@@ -17,27 +27,26 @@ export const createCharacterCounter = once(function createCharacterCounter(root,
   const hint = document.createElement('span');
   hint.id = uid('reply-hint');
   hint.hidden = true; // hidden text still works as a description
-  hint.textContent = `Up to ${max} characters`;
+  hint.textContent = text.limit(max);
   root.append(hint);
   describe(input, hint.id, true);
 
   function update() {
     const left = max - [...input.value].length; // counts an emoji as one
     const state = left < 0 ? 'over' : left <= warnAt ? 'near' : 'ok';
-    const message = left < 0 ? `${-left} over` : `${left} left`;
     root.dataset.state = state;
     root.style.setProperty('--reply-used', Math.min(1, 1 - left / max));
-    output.textContent = message;
+    output.textContent = left < 0 ? text.over(-left) : text.left(left);
     if (state === 'over') input.setAttribute('aria-invalid', 'true');
     else input.removeAttribute('aria-invalid');
-    return { state, message };
+    return { state, left };
   }
 
   input.addEventListener('input', () => {
-    const { state, message } = update();
+    const { state, left } = update();
     clearTimeout(timer);
     // Speak only near the limit, and only after a pause in typing.
-    if (state !== 'ok') timer = setTimeout(() => announce(message.replace(/\d+/, (n) => `${n} ${n === '1' ? 'character' : 'characters'}`)), 1000);
+    if (state !== 'ok') timer = setTimeout(() => announce(left < 0 ? text.spokenOver(-left) : text.spokenLeft(left)), 1000);
   }, { signal: ac.signal });
 
   update();

@@ -1,41 +1,43 @@
-/* Needs button.css. Label and status share one grid cell, so width never jumps. */
-.reply-loading-button { display: inline-grid; place-items: center; }
-.reply-loading-button > * { grid-area: 1 / 1; }
-.reply-loading-button__label { transition: opacity var(--reply-duration-fast) var(--reply-ease-out); }
-.reply-loading-button__status {
-  box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  opacity: 0;
-  scale: calc(1 - 0.4 * var(--reply-travel));
-  transition:
-    opacity var(--reply-duration-fast) var(--reply-ease-out),
-    scale var(--reply-duration-base) var(--reply-ease-spring);
-}
-.reply-loading-button:not([data-state='idle'], :not([data-state])) .reply-loading-button__label { opacity: 0; }
-.reply-loading-button:not([data-state='idle'], :not([data-state])) .reply-loading-button__status { opacity: 1; scale: 1; }
+@layer reply {
+  /* Needs button.css. Label and status share one grid cell, so width never jumps. */
+  .reply-loading-button { display: inline-grid; place-items: center; }
+  .reply-loading-button > * { grid-area: 1 / 1; }
+  .reply-loading-button__label { transition: opacity var(--reply-duration-fast) var(--reply-ease-out); }
+  .reply-loading-button__status {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    opacity: 0;
+    scale: calc(1 - 0.4 * var(--reply-travel));
+    transition:
+      opacity var(--reply-duration-fast) var(--reply-ease-out),
+      scale var(--reply-duration-base) var(--reply-ease-spring);
+  }
+  .reply-loading-button:not([data-state='idle'], :not([data-state])) .reply-loading-button__label { opacity: 0; }
+  .reply-loading-button:not([data-state='idle'], :not([data-state])) .reply-loading-button__status { opacity: 1; scale: 1; }
 
-.reply-loading-button[data-state='loading'] { cursor: progress; }
-/* The label waits before it makes room, so a fast action goes straight to its result. */
-.reply-loading-button[data-state='loading'] > * { transition-delay: var(--reply-loading-delay, 150ms); }
-.reply-loading-button[data-state='loading'] .reply-loading-button__status {
-  border: 2px solid currentColor;
-  border-block-start-color: transparent;
-  border-radius: 50%;
-  animation: var(--reply-anim-spin) var(--reply-duration-loop) linear infinite;
-}
-.reply-loading-button:is([data-state='success'], [data-state='error']) .reply-loading-button__status {
-  background: currentColor;
-  mask: var(--icon) center / contain no-repeat;
-}
-.reply-loading-button[data-state='success'] {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 9.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
-  border-color: var(--reply-color-success);
-  background: var(--reply-color-success);
-}
-.reply-loading-button[data-state='error'] {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l9 9m0-9l-9 9'/%3E%3C/svg%3E");
-  border-color: var(--reply-color-danger);
-  background: var(--reply-color-danger);
-  animation: reply-shake var(--reply-duration-slow) var(--reply-ease-in-out);
+  .reply-loading-button[data-state='loading'] { cursor: progress; }
+  /* The label waits before it makes room, so a fast action goes straight to its result. */
+  .reply-loading-button[data-state='loading'] > * { transition-delay: var(--reply-loading-delay, 150ms); }
+  .reply-loading-button[data-state='loading'] .reply-loading-button__status {
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    animation: var(--reply-anim-spin) var(--reply-duration-loop) linear infinite;
+  }
+  .reply-loading-button:is([data-state='success'], [data-state='error']) .reply-loading-button__status {
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  .reply-loading-button[data-state='success'] {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 9.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E");
+    border-color: var(--reply-color-success);
+    background: var(--reply-color-success);
+  }
+  .reply-loading-button[data-state='error'] {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l9 9m0-9l-9 9'/%3E%3C/svg%3E");
+    border-color: var(--reply-color-danger);
+    background: var(--reply-color-danger);
+    animation: reply-shake var(--reply-duration-slow) var(--reply-ease-in-out);
+  }
 }

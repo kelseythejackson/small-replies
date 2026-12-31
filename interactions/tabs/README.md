@@ -36,7 +36,7 @@ The indicator slides, showing how the new view relates to the last one.
 import { createTabs } from '/small-replies/interactions/tabs/tabs.js';
 
 createTabs(document.querySelector('#plan-tabs'), {
-  onChange: (index) => console.log('Tab', index),
+  onChange: (value) => console.log('Tab', value),
 });
 ```
 
@@ -60,7 +60,7 @@ import { Tabs } from 'small-replies/react';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createTabs } from 'small-replies';
 
-const track = (index) => console.log('Tab', index);
+const track = (value) => console.log('Tab', value);
 const root = ref(null);
 let tabs;
 onMounted(() => {
@@ -90,7 +90,7 @@ onBeforeUnmount(() => tabs.destroy());
 <script>
   import { createTabs } from 'small-replies';
 
-  const track = (index) => console.log('Tab', index);
+  const track = (value) => console.log('Tab', value);
 </script>
 
 <div {@attach (el) => createTabs(el, { onChange: track }).destroy} class="reply-tabs">
@@ -114,13 +114,13 @@ Pass these to `createTabs(element, options)`. The React version takes the same n
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `onChange` | `(index) => void` | – | Runs when another tab is selected. |
+| `onChange` | `(value, index) => void` | – | Runs when another tab is selected. `value` is its `data-value`, or its text. In React, it is the `id`. |
 
 `createTabs(element, options)` returns:
 
 | Method | What it does |
 | --- | --- |
-| `select(index, { focus })` | Selects a tab. Set `focus: true` to move focus to it too. |
+| `select(tab, { focus })` | Selects a tab, by its value or its position from 0. Set `focus: true` to move focus to it too. |
 | `destroy()` | Removes the listeners and anything it added. |
 
 React only:

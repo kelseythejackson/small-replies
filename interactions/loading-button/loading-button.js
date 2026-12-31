@@ -1,4 +1,5 @@
 import { announce, createErrorNote } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { wait } from '../../shared/motion.js';
 import { managedForms, once } from '../../shared/setup.js';
 
@@ -21,9 +22,9 @@ export const createLoadingButton = once(function createLoadingButton(button, {
   delay = 150,
   minDuration = 400,
   resetAfter = 1600,
-  messages = {},
+  messages,
 } = {}) {
-  const text = { loading: 'Loading', success: 'Done', error: 'That didn’t work. Try again.', ...messages };
+  const text = messagesFor('loadingButton', { loading: 'Loading', success: 'Done', error: 'That didn’t work. Try again.' }, messages);
   const ac = new AbortController();
   const note = createErrorNote(button);
   let timer;

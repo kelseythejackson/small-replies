@@ -5,9 +5,9 @@ import { createProgressBar } from './progress-bar.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** value: 0 to 100, or null when unknown. */
-export const ProgressBar = forwardRef(function ProgressBar({ value, label, completeMessage, className = '', ...props }, forwardedRef) {
+export const ProgressBar = forwardRef(function ProgressBar({ value, label, messages, className = '', ...props }, forwardedRef) {
   const [initial] = useState(value);
-  const [node, api] = useEnhancer(createProgressBar, { value: initial, completeMessage });
+  const [node, api] = useEnhancer(createProgressBar, { value: initial, messages });
   const ref = useMergedRefs(node, forwardedRef);
   useEffect(() => { api.current?.set(value); }, [api, value]);
   return (

@@ -109,6 +109,7 @@ Pass these to `createCharacterCounter(element, options)`. The React version take
 | --- | --- | --- | --- | --- |
 | `max` | `number` | `140` | The limit. An emoji usually counts as one. | `data-reply-max` |
 | `warnAt` | `number` | `20` | How many characters are left when the warning color and announcements start. | – |
+| `messages` | `{ limit, left, over, spokenLeft, spokenOver }` | `"Up to 60 characters", "12 left", "3 over", "12 characters left", "3 characters over"` | Functions that take the number and return the text. `limit` describes the field, `left` and `over` are shown, and the spoken ones are announced. | – |
 
 `createCharacterCounter(element, options)` returns:
 
@@ -136,5 +137,5 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/character-counter/character-counter.css](character-counter.css)
-- **JavaScript:** [interactions/character-counter/character-counter.js](character-counter.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/character-counter/character-counter.js](character-counter.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/character-counter/CharacterCounter.jsx](CharacterCounter.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

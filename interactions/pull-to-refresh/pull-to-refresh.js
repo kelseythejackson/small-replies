@@ -1,4 +1,5 @@
 import { announce, createErrorNote } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { once } from '../../shared/setup.js';
 
 const MAX_PULL = 120;
@@ -23,9 +24,9 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
   onError = (error) => console.error(error),
   threshold = 64,
   mouse = false,
-  messages = {},
+  messages,
 } = {}) {
-  const text = { loading: 'Refreshing', done: 'Updated', error: 'Couldn’t refresh. Try again.', ...messages };
+  const text = messagesFor('pullToRefresh', { loading: 'Refreshing', done: 'Updated', error: 'Couldn’t refresh. Try again.' }, messages);
   const ac = new AbortController();
   const { signal } = ac;
   const note = createErrorNote(scroller);

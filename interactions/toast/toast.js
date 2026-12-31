@@ -1,4 +1,5 @@
 import { announce, topModal } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { animate } from '../../shared/motion.js';
 
 /**
@@ -6,10 +7,11 @@ import { animate } from '../../shared/motion.js';
  * show({ message, type, duration, action, onEnd }) returns { dismiss }.
  * While a modal <dialog> is open the stack moves inside it, so it stays usable.
  */
-export function createToaster({ container = document.body, label = 'Notifications', max = 4 } = {}) {
+export function createToaster({ container = document.body, max = 4, messages } = {}) {
+  const texts = messagesFor('toast', { label: 'Notifications', dismiss: 'Dismiss notification' }, messages);
   const limit = Math.max(1, max);
   const region = document.createElement('section');
-  region.setAttribute('aria-label', label);
+  region.setAttribute('aria-label', texts.label);
   const list = document.createElement('ol');
   list.className = 'reply-toaster';
   region.append(list);
@@ -148,7 +150,7 @@ export function createToaster({ container = document.body, label = 'Notification
 
     el.append(icon, text);
     if (action) el.append(button(action.label, () => { entry.actionUsed = true; action.onClick(); dismiss(); }));
-    el.append(button('✕', dismiss, 'Dismiss notification'));
+    el.append(button('✕', dismiss, texts.dismiss));
 
     // Reading or tabbing through a toast pauses its timer.
     let hovered = false;

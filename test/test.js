@@ -184,7 +184,7 @@ await test('copy button: success and failure', async () => {
 });
 await test('tabs: roles, arrows wrap, Home/End, RTL, indicator', async () => {
   use('tabs'); let changed;
-  mi.createTabs($('#plan-tabs'), { onChange: (i) => { changed = i; } });
+  mi.createTabs($('#plan-tabs'), { onChange: (value, i) => { changed = i; } });
   const tabs = [...fixture.querySelectorAll('[role=tab]')]; const panels = [...fixture.querySelectorAll('[role=tabpanel]')];
   tabs[0].focus(); key(tabs[0], 'ArrowRight'); eq(document.activeElement, tabs[1], 'right'); ok(!panels[1].hidden && panels[0].hidden, 'panels');
   key(tabs[1], 'End'); eq(changed, 2, 'end'); key(tabs[2], 'ArrowRight'); eq(changed, 0, 'wraps');
@@ -273,7 +273,7 @@ await test('form: async submit drives the loading button', async () => {
   use('validated-form'); const form = $('form'); const input = $('input'); const b = $('[type=submit]'); const field = $('.reply-field');
   const logged = []; let runs = 0; let answer;
   mi.createLoadingButton(b, { minDuration: 0, resetAfter: 50 });
-  mi.createValidatedForm(form, { onSubmit: () => { runs++; return answer(); }, onError: (error) => logged.push(error.message), errorMessage: 'Not saved' });
+  mi.createValidatedForm(form, { onSubmit: () => { runs++; return answer(); }, onError: (error) => logged.push(error.message), messages: { error: 'Not saved' } });
   b.click(); eq(field.dataset.state, 'invalid', 'invalid'); eq(b.dataset.state, 'idle', 'button stays idle'); eq(runs, 0, 'not submitted');
   input.value = 'a@b.co'; answer = () => sleep(40);
   b.click(); b.click(); form.requestSubmit(); eq(runs, 1, 'submitted once'); eq(b.dataset.state, 'loading', 'loading'); eq(form.getAttribute('aria-busy'), 'true', 'busy');
@@ -318,7 +318,7 @@ await test('counter: near, over, emoji', () => {
 });
 await test('like: count, pressed, rollback', async () => {
   use('like-button'); const b = $('button'); let fail = false;
-  mi.createLikeButton(b, { onToggle: async () => { await sleep(10); if (fail) throw new Error('x'); }, onError: () => {} });
+  mi.createLikeButton(b, { onChange: async () => { await sleep(10); if (fail) throw new Error('x'); }, onError: () => {} });
   b.click(); eq(b.getAttribute('aria-pressed'), 'true', 'pressed'); eq($('.reply-like-button__count').textContent, '129', 'count'); ok(b.hasAttribute('data-burst'), 'burst');
   await sleep(30); fail = true; b.click(); eq($('.reply-like-button__count').textContent, '128', 'optimistic'); await sleep(30);
   eq($('.reply-like-button__count').textContent, '129', 'rolled back'); eq(b.getAttribute('aria-pressed'), 'true', 'still liked'); eq($('.reply-error')?.textContent, 'Couldn’t save that. Try again.', 'message fits an unlike too');
@@ -365,8 +365,8 @@ await test('init: sets up data-reply elements and cleans up', () => {
 await test('setup twice: one instance, newest options win, init skips it', async () => {
   use('accordion'); const el = $('#faq'); const calls = [];
   const stop = mi.init(fixture);
-  const first = mi.createAccordion(el, { onToggle: () => calls.push('first') });
-  const second = mi.createAccordion(el, { onToggle: () => calls.push('second') });
+  const first = mi.createAccordion(el, { onChange: () => calls.push('first') });
+  const second = mi.createAccordion(el, { onChange: () => calls.push('second') });
   const stopAgain = mi.init(fixture); stop(); first.destroy(); // neither may touch the live one
   const [a, b] = fixture.querySelectorAll('.reply-accordion__trigger');
   a.click(); eq(calls.join(), 'second', 'one handler'); eq(a.getAttribute('aria-expanded'), 'false', 'toggled once');
@@ -379,7 +379,7 @@ await test('reduced motion: no travel, instant moves, list removal still works',
   document.documentElement.dataset.replyMotion = 'reduce';
   try {
     const s = getComputedStyle(document.documentElement);
-    eq(s.getPropertyValue('--reply-travel').trim(), '0', 'travel');
+    eq(s.getPropertyValue('--reply-travel').trim(), '0', 'travel'); eq(s.getPropertyValue('--reply-move').trim(), '0', 'move');
     use('toggle'); eq(getComputedStyle($('input'), '::before').transitionDuration.split(',')[0], '0s', 'thumb is instant');
     use('loading-button'); $('button').dataset.state = 'loading'; eq(getComputedStyle($('.reply-loading-button__status')).animationName, 'reply-pulse', 'spinner pulses');
     use('animated-list'); const l = mi.createAnimatedList($('ul')); await l.remove($('li')); eq($('ul').children.length, 1, 'removed');
@@ -405,7 +405,7 @@ await test('toggle: shows what was saved when only the first of two quick change
 await test('like button: shows what was saved when only the first of two quick changes is', async () => {
   for (const failAfter of failTimes) {
     use('like-button'); const b = $('button');
-    await quickChanges((el, onToggle) => mi.createLikeButton(el, { onToggle, onError() {} }), b, () => b.getAttribute('aria-pressed') === 'true', failAfter);
+    await quickChanges((el, onChange) => mi.createLikeButton(el, { onChange, onError() {} }), b, () => b.getAttribute('aria-pressed') === 'true', failAfter);
     eq($('.reply-like-button__count').textContent, '129', 'count');
   }
 });
@@ -416,7 +416,7 @@ await test('toggle and like button: a failed save goes back to a value set from 
   input.checked = true; input.click(); await sleep(20);
   eq(input.checked, true, 'toggle');
   use('like-button'); const b = $('button');
-  mi.createLikeButton(b, { onToggle: fail, onError() {} });
+  mi.createLikeButton(b, { onChange: fail, onError() {} });
   b.setAttribute('aria-pressed', 'true'); b.click(); await sleep(20);
   eq(b.getAttribute('aria-pressed'), 'true', 'like');
 });
@@ -427,7 +427,7 @@ await test('accordion: one inside another works on its own', () => {
   for (const order of [['outer', 'inner'], ['inner', 'outer']]) {
     fixture.innerHTML = html('outer', html('inner', 'text'));
     const calls = [];
-    order.forEach((id) => mi.createAccordion($(`#${id}`), { onToggle: () => calls.push(id) }));
+    order.forEach((id) => mi.createAccordion($(`#${id}`), { onChange: () => calls.push(id) }));
     const [outer, inner] = fixture.querySelectorAll('button');
     outer.click(); inner.click();
     eq(inner.getAttribute('aria-expanded'), 'true', 'inner opens'); eq(outer.getAttribute('aria-expanded'), 'true', 'outer stays open');
@@ -533,6 +533,57 @@ await test('tooltip: the pointer can reach it inside a dialog', async () => {
   t.hide(); await dialog.close(); t.destroy(); ok(!tip.isConnected, 'removed');
   const out = $('#out'); const o = mi.createTooltip(out); const outTip = document.getElementById(out.getAttribute('aria-describedby'));
   eq(outTip.parentNode, document.body, 'outside, in the page'); $('dialog').append(out); o.show(); eq(outTip.parentNode, $('dialog'), 'follows its button'); o.destroy();
+});
+await test('names: tabs and accordion report values, and take them', () => {
+  use('tabs'); const calls = [];
+  const tabs = [...fixture.querySelectorAll('.reply-tabs__tab')]; tabs[1].dataset.value = 'activity';
+  const t = mi.createTabs($('#plan-tabs'), { onChange: (...args) => calls.push(args.join('/')) });
+  tabs[1].click(); tabs[2].click(); t.select('activity'); t.select(0); t.select('nothing');
+  eq(calls.join(), 'activity/1,Team members/2,activity/1,Overview/0', 'tabs'); eq(tabs[0].getAttribute('aria-selected'), 'true', 'an unknown value changes nothing');
+  use('accordion'); calls.length = 0;
+  const triggers = [...fixture.querySelectorAll('.reply-accordion__trigger')]; triggers[1].dataset.value = 'privacy';
+  const a = mi.createAccordion($('#faq'), { single: true, onChange: (...args) => calls.push(args.join('/')) });
+  triggers[1].click(); a.toggle('privacy', false); a.toggle(0); a.toggle('nothing');
+  eq(calls.join(), 'privacy/true/1,privacy/false/1,Can I change plans later?/true/0', 'accordion');
+});
+await test('messages: every text can be set, for one and for all', async () => {
+  const fail = async () => { throw new Error('demo'); }; const quiet = () => {};
+  const note = () => fixture.querySelector('.reply-error')?.textContent;
+  // For one
+  use('like-button'); mi.createLikeButton($('button'), { onChange: fail, onError: quiet, messages: { error: 'Like?' } }); $('button').click(); await sleep(20); eq(note(), 'Like?', 'like');
+  use('progress-bar'); mi.createProgressBar($('#upload'), { messages: { complete: 'All up' } }).set(100);
+  use('skeleton'); mi.createSkeleton($('#profile'), { messages: { loaded: 'Here it is' } }).setLoading(false);
+  use('character-counter'); mi.createCharacterCounter($('#bio-counter'), { max: 60, messages: { limit: (n) => `max ${n}`, left: (n) => `${n} frei` } });
+  eq($('.reply-character-counter__text').textContent, '27 frei', 'counter'); eq(document.getElementById($('textarea').getAttribute('aria-describedby')).textContent, 'max 60', 'limit');
+  const own = mi.createToaster({ container: fixture, messages: { label: 'Hinweise', dismiss: 'Schließen' } }); own.success('x');
+  eq($('section').getAttribute('aria-label'), 'Hinweise', 'toaster'); eq($('.reply-toast__button').getAttribute('aria-label'), 'Schließen', 'dismiss'); own.destroy();
+  await sleep(150); ok(live().includes('All up') && live().includes('Here it is'), 'announced');
+  // For all, where an option still wins
+  mi.configure({ messages: { toggle: { error: 'Nicht gespeichert' }, animatedList: { removed: 'Entfernt' }, copyButton: { copied: 'Kopiert' } } });
+  try {
+    use('toggle'); const input = $('input');
+    mi.createToggle(input, { onChange: fail, onError: quiet, messages: { error: undefined } }); input.click(); await sleep(20); eq(note(), 'Nicht gespeichert', 'configured');
+    mi.createToggle(input, { onChange: fail, onError: quiet, messages: { error: 'Mine' } }); input.click(); await sleep(20); eq(note(), 'Mine', 'option wins');
+    use('animated-list'); await mi.createAnimatedList($('ul')).remove($('li')); await sleep(120); ok(live().includes('Entfernt'), 'list');
+  } finally {
+    mi.configure({ messages: { toggle: { error: undefined }, animatedList: { removed: undefined }, copyButton: { copied: undefined } } });
+  }
+  use('toggle'); mi.createToggle($('input'), { onChange: fail, onError: quiet }); $('input').click(); await sleep(20); ok(note().includes('back to how it was'), 'undefined brings back the default');
+});
+await test('tokens: work on part of a page, in CSS and JavaScript', () => {
+  fixture.innerHTML = `<div style="--reply-duration-base: 2s; --reply-duration-slow: 3s; --reply-ease-out: linear"><input type="checkbox" class="reply-toggle">
+    <div class="reply-progress-bar"><span class="reply-progress-bar__fill"></span></div><ul class="reply-animated-list"></ul></div>`;
+  const time = (el, pseudo) => getComputedStyle(el, pseudo).transitionDuration.split(',')[0];
+  eq(time($('input'), '::before'), '2s', 'toggle'); eq(time($('.reply-progress-bar__fill')), '3s', 'progress');
+  const list = $('ul'); mi.createAnimatedList(list).update(() => list.append(document.createElement('li')));
+  const timing = list.firstChild.getAnimations()[0].effect.getTiming(); eq(timing.duration, 2000, 'JavaScript'); eq(timing.easing, 'linear', 'easing');
+  eq(mi.duration('base'), 220, 'the page keeps its own'); eq(mi.duration('base', list), 2000, 'duration()'); eq(mi.easing('out', list), 'linear', 'easing()');
+});
+await test('layers: the app’s own CSS wins, whatever its specificity', () => {
+  const style = document.createElement('style'); style.textContent = '@layer reply, utilities; @layer utilities { .px-40 { padding-inline: 40px; } } button { border-radius: 3px; }';
+  document.head.prepend(style);
+  fixture.innerHTML = '<button class="reply-button px-40">a</button>'; const s = getComputedStyle($('button'));
+  try { eq(s.paddingLeft, '40px', 'utility'); eq(s.borderRadius, '3px', 'plain rule'); eq(s.minHeight, '44px', 'the rest stays'); } finally { style.remove(); }
 });
 
 try {

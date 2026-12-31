@@ -4,8 +4,8 @@ import { forwardRef } from 'react';
 import { createCopyButton } from './copy-button.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-export const CopyButton = forwardRef(function CopyButton({ text, label = 'Copy', copiedLabel = 'Copied', resetAfter, copiedMessage, errorMessage, className = '', ...props }, forwardedRef) {
-  const [node] = useEnhancer(createCopyButton, { text, resetAfter, copiedMessage, errorMessage });
+export const CopyButton = forwardRef(function CopyButton({ text, label = 'Copy', copiedLabel = 'Copied', resetAfter, messages, className = '', ...props }, forwardedRef) {
+  const [node] = useEnhancer(createCopyButton, { text, resetAfter, messages });
   const ref = useMergedRefs(node, forwardedRef);
   return (
     <button ref={ref} type="button" className={`reply-button reply-button--quiet reply-copy-button ${className}`} {...props}>

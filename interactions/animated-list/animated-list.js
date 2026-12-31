@@ -1,4 +1,5 @@
 import { announce } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { animate, prefersReducedMotion } from '../../shared/motion.js';
 import { once } from '../../shared/setup.js';
 
@@ -67,7 +68,7 @@ export const createAnimatedList = once(function createAnimatedList(list) {
   }
 
   /** Fades an item out while the gap closes, then removes it. */
-  async function remove(item, { mutate = () => item.remove(), message = 'Item removed' } = {}) {
+  async function remove(item, { mutate = () => item.remove(), message = messagesFor('animatedList', { removed: 'Item removed' }).removed } = {}) {
     if (item.inert) return; // already leaving
     // Focus would be lost with the item, so hand it to a neighbor first.
     if (item.contains(document.activeElement)) {

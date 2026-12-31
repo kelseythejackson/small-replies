@@ -164,7 +164,7 @@ Pass these to `createValidatedForm(element, options)`. The React version takes t
 | `validators` | `{ [name]: (value, form) => string }` | `{}` | Your own rules, by input name. Return a message, or nothing when the value is fine. |
 | `onSubmit` | `(data, form) => Promise or void` | – | Runs with the `FormData` when every field is valid, instead of the normal submit. Return a promise and further submits are ignored until it settles. Resolve to `{ errors: { [name]: message } }` to show server errors by their fields. |
 | `onError` | `(error) => void` | logs to the console | Runs when that promise rejects, for your own logging. |
-| `errorMessage` | `string` | `the button's own message` | Shown after the submit button when that promise rejects. |
+| `messages` | `{ error }` | `the button's own message` | Shown after the submit button when that promise rejects. |
 
 Put `data-reply-error` on an input to replace the browser's own message for it.
 
@@ -200,5 +200,5 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/loading-button/loading-button.css](../../interactions/loading-button/loading-button.css), [interactions/validated-form/validated-form.css](validated-form.css)
-- **JavaScript:** [interactions/validated-form/validated-form.js](validated-form.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js), [interactions/loading-button/loading-button.js](../../interactions/loading-button/loading-button.js)
+- **JavaScript:** [interactions/validated-form/validated-form.js](validated-form.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js), [interactions/loading-button/loading-button.js](../../interactions/loading-button/loading-button.js)
 - **React, as well:** [interactions/validated-form/ValidatedForm.jsx](ValidatedForm.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

@@ -146,7 +146,7 @@ Pass these to `createSkeleton(element, options)`. The React version takes the sa
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `true` | Whether to start with the placeholder. |
-| `loadedMessage` | `string` | `"Loaded"` | Announced when content appears. Set to `''` to skip it. |
+| `messages` | `{ loaded }` | `"Loaded"` | Announced when content appears. Set it to `''` to skip it. |
 | `delay` | `number` | `200` | How long to wait before the shapes appear, in ms. Their space is held from the start. |
 | `minDuration` | `number` | `400` | Shortest time the shapes show once they have appeared, in ms, so they never flash. |
 
@@ -166,7 +166,7 @@ React only:
 ## Accessibility
 
 - The container has `aria-busy`; the placeholder shapes are hidden from screen readers.
-- Announces once when content is ready. Pass `loadedMessage: ''` when several load together.
+- Announces once when content is ready. Pass `messages: { loaded: '' }` when several load together.
 - Reduced motion: the shapes stay still.
 
 ## Files
@@ -174,7 +174,7 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/skeleton/skeleton.css](skeleton.css)
-- **JavaScript:** [interactions/skeleton/skeleton.js](skeleton.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/skeleton/skeleton.js](skeleton.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/skeleton/Skeleton.jsx](Skeleton.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

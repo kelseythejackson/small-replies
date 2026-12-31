@@ -67,7 +67,7 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
   function close({ returnFocus = true } = {}) {
     if (!isOpen()) return;
     root.removeAttribute('data-open');
-    hideTimer = setTimeout(() => list.hidePopover(), duration('instant') + 50);
+    hideTimer = setTimeout(() => list.hidePopover(), duration('instant', list) + 50);
     trigger.setAttribute('aria-expanded', 'false');
     if (returnFocus) trigger.focus({ preventScroll: true });
   }

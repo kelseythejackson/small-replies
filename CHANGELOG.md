@@ -1,9 +1,12 @@
 # Changelog
 
-## 0.4.0 (not released yet)
+## 0.4.0
 
 ### Check before you upgrade
 
+- **Names:** callbacks for a new state are all `onChange`, and texts are all in `messages`. Tabs and accordion report a value first, and the position after it. The [README](README.md#upgrading-from-03) lists every old and new name.
+- **CSS:** the library is in the cascade layer `reply`, so any CSS of yours outside a layer wins over it, including resets and rules for plain elements. See [your own CSS](README.md#your-own-css).
+- **Tokens:** `--reply-move-fast`, `-base` and `-slow` are gone. Multiply a duration by `--reply-move` instead.
 - **Loading button:** as the submit button of a validated form, it no longer runs its own `action`, and the console shows a warning. The form's `onSubmit` drives it instead.
 - **Validated form:** when `onSubmit` returns a promise, further submits are ignored until it settles.
 - **Like button:** the default error message is now "Couldn’t save that. Try again."
@@ -16,11 +19,16 @@
 
 ### Added
 
+- It is on npm: `npm install small-replies`.
+- `configure({ messages })` sets every text for the whole app. The character counter, toaster and animated list had texts that could not be changed.
+- Tokens work on part of a page, also for what JavaScript animates. `duration()` and `easing()` take an element.
+- Tabs and accordion: `select()` and `toggle()` take a value or a position.
+- Types when you import a single file.
 - Dialog: `createDialog` and `<Dialog>`, a native modal that also leaves with motion.
 - Undo: a recipe that removes at once and saves when the toast ends.
 - Toast: `onEnd({ actionUsed })` runs once, however the toast ends, also when the page closes.
 - Types for the plain functions and the React components.
-- Validated form: server errors by field, `onError` and `errorMessage`.
+- Validated form: server errors by field, `onError` and `messages.error`.
 - Loading button: `track(promise)` and `delay`.
 - Pull to refresh: `onRefresh` can resolve to `{ message }`, such as "3 new".
 - React components pass their `ref` on.

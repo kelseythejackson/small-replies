@@ -1,4 +1,5 @@
 import { announce, createErrorNote, describe, ensureId } from '../../shared/a11y.js';
+import { messagesFor } from '../../shared/messages.js';
 import { duration } from '../../shared/motion.js';
 import { managedForms, once } from '../../shared/setup.js';
 import { createLoadingButton } from '../loading-button/loading-button.js';
@@ -22,14 +23,15 @@ import { createLoadingButton } from '../loading-button/loading-button.js';
  *   called instead of the normal submit when every field is valid. Return or
  *   resolve to { errors: { [name]: message } } to show the server's answer.
  * @param {(error: unknown) => void} [options.onError] runs when the promise rejects
- * @param {string} [options.errorMessage] shown after the button when it rejects
+ * @param {{ error?: string }} [options.messages] error shows after the button when it rejects
  */
 export const createValidatedForm = once(function createValidatedForm(form, {
   validators = {},
   onSubmit,
   onError = (error) => console.error(error),
-  errorMessage,
+  messages,
 } = {}) {
+  const text = messagesFor('validatedForm', {}, messages); // without an error text, a loading button uses its own
   const ac = new AbortController();
   const { signal } = ac;
   const hadNoValidate = form.noValidate;
@@ -80,7 +82,7 @@ export const createValidatedForm = once(function createValidatedForm(form, {
 
   function shake({ root }) {
     root.setAttribute('data-shake', '');
-    setTimeout(() => root.removeAttribute('data-shake'), duration('slow'));
+    setTimeout(() => root.removeAttribute('data-shake'), duration('slow', root));
   }
 
   /** One shake and one focus move: to the first problem. The others show their messages. */
@@ -126,7 +128,7 @@ export const createValidatedForm = once(function createValidatedForm(form, {
     form.setAttribute('aria-busy', 'true');
     const answer = Promise.resolve(promise).then(readAnswer, (reason) => {
       onError(reason);
-      return { state: 'error', message: errorMessage };
+      return { state: 'error', message: text.error };
     });
     const loading = loadingFor(button);
     if (loading) await loading.track(answer);

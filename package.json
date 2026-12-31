@@ -1,7 +1,6 @@
 {
   "name": "small-replies",
   "version": "0.4.0",
-  "private": true,
   "description": "Accessible micro-interactions in CSS and vanilla JavaScript, with React wrappers.",
   "keywords": [
     "micro-interactions",
@@ -18,6 +17,8 @@
     "type": "git",
     "url": "git+https://github.com/kelseythejackson/small-replies.git"
   },
+  "homepage": "https://github.com/kelseythejackson/small-replies#readme",
+  "bugs": "https://github.com/kelseythejackson/small-replies/issues",
   "type": "module",
   "types": "./types/index.d.ts",
   "files": [
@@ -47,6 +48,10 @@
       "types": "./types/styles.d.ts",
       "default": "./index.css"
     },
+    "./interactions/*.js": {
+      "types": "./dist/interactions/*.d.ts",
+      "default": "./interactions/*.js"
+    },
     "./*": "./*"
   },
   "scripts": {
@@ -55,6 +60,7 @@
     "share": "node scripts/build-share.mjs",
     "build": "node scripts/build.mjs",
     "prepare": "npm run build",
+    "prepublishOnly": "npm test",
     "build:test": "node scripts/build-test.mjs",
     "check:types": "node scripts/check-types.mjs",
     "pretest": "npm ci --prefix test/react-18 --no-audit --no-fund && npm run build:test",

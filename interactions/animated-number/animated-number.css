@@ -1,1 +1,3 @@
-.reply-animated-number { font-variant-numeric: tabular-nums; }
+@layer reply {
+  .reply-animated-number { font-variant-numeric: tabular-nums; }
+}

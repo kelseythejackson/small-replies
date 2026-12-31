@@ -102,8 +102,7 @@ Pass these to `createCopyButton(element, options)`. The React version takes the 
 | --- | --- | --- | --- | --- |
 | `text` | `string` | – | The text to copy. | `data-reply-copy` |
 | `resetAfter` | `number` | `2000` | How long "Copied" stays, in ms. | – |
-| `copiedMessage` | `string` | `"Copied to clipboard"` | Announced after copying. | – |
-| `errorMessage` | `string` | `"Couldn’t copy that. Try again, or copy it by hand."` | Shown and announced when the browser blocks copying. | – |
+| `messages` | `{ copied, error }` | `"Copied to clipboard", "Couldn’t copy that. Try again, or copy it by hand."` | `copied` is announced. `error` is shown and announced when the browser blocks copying. | – |
 
 To copy the text of another element, leave out `text` and set `data-reply-copy-from` to its selector. It is read at the moment of the click.
 
@@ -123,7 +122,7 @@ React only:
 
 ## Accessibility
 
-- Announces "Copied to clipboard". If the browser blocks it, a message beside the button says what to do and stays until the next try. If the text is not on the page, set your own `errorMessage`.
+- Announces "Copied to clipboard". If the browser blocks it, a message beside the button says what to do and stays until the next try. If the text is not on the page, set your own `messages.error`.
 - The label changes as well as the icon, so color is not the only signal.
 - Reduced motion: the labels cross-fade in place.
 
@@ -132,5 +131,5 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/copy-button/copy-button.css](copy-button.css)
-- **JavaScript:** [interactions/copy-button/copy-button.js](copy-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/copy-button/copy-button.js](copy-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/copy-button/CopyButton.jsx](CopyButton.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

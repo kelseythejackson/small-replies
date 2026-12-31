@@ -12,9 +12,33 @@ type Work<Args extends unknown[]> = (...args: Args) => unknown;
 interface ErrorOptions {
   /** Runs when the work fails, for your own logging. Logs to the console by default. */
   onError?: (error: unknown) => void;
-  /** Shown and announced when the work fails. */
-  errorMessage?: string;
+  messages?: ErrorMessages;
 }
+
+export interface ErrorMessages {
+  /** Shown and announced when the work fails. */
+  error?: string;
+}
+
+/** The texts of every interaction. A single one takes its own in its `messages` option. */
+export interface Messages {
+  loadingButton?: LoadingButtonMessages;
+  copyButton?: CopyButtonMessages;
+  likeButton?: ErrorMessages;
+  toggle?: ErrorMessages;
+  validatedForm?: ErrorMessages;
+  characterCounter?: CharacterCounterMessages;
+  toast?: ToasterMessages;
+  progressBar?: ProgressBarMessages;
+  skeleton?: SkeletonMessages;
+  pullToRefresh?: PullToRefreshMessages;
+  animatedList?: AnimatedListMessages;
+}
+/**
+ * Sets texts for the whole app, such as a translation. Call it once, before you set
+ * anything up. Set a text to `undefined` to bring back the default.
+ */
+export function configure(options: { messages?: Messages }): void;
 
 /**
  * Sets up every `[data-reply]` element inside `root` that is not set up yet.
@@ -52,13 +76,16 @@ export interface LoadingButtonInstance extends Instance {
 }
 export function createLoadingButton(button: HTMLButtonElement, options?: LoadingButtonOptions): LoadingButtonInstance;
 
+export interface CopyButtonMessages extends ErrorMessages {
+  /** Announced. Set to `''` to skip it. */
+  copied?: string;
+}
 export interface CopyButtonOptions {
   /** Defaults to `data-reply-copy`. */
   text?: string;
   /** How long "Copied" stays, in ms. Default 2000. */
   resetAfter?: number;
-  copiedMessage?: string;
-  errorMessage?: string;
+  messages?: CopyButtonMessages;
 }
 export interface CopyButtonInstance extends Instance {
   copy(): Promise<void>;
@@ -67,7 +94,7 @@ export function createCopyButton(button: HTMLButtonElement, options?: CopyButton
 
 export interface LikeButtonOptions extends ErrorOptions {
   /** Save here. If it rejects, the like rolls back. */
-  onToggle?: Work<[liked: boolean]>;
+  onChange?: Work<[liked: boolean]>;
 }
 export function createLikeButton(button: HTMLButtonElement, options?: LikeButtonOptions): Instance;
 
@@ -124,11 +151,22 @@ export interface ValidatedFormInstance extends Instance {
 }
 export function createValidatedForm(form: HTMLFormElement, options?: ValidatedFormOptions): ValidatedFormInstance;
 
+export interface CharacterCounterMessages {
+  /** Describes the field to screen readers. */
+  limit?: (max: number) => string;
+  /** Shown. */
+  left?: (count: number) => string;
+  over?: (count: number) => string;
+  /** Announced near the limit, so spell out what is counted. */
+  spokenLeft?: (count: number) => string;
+  spokenOver?: (count: number) => string;
+}
 export interface CharacterCounterOptions {
   /** Defaults to `data-reply-max`, then 140. */
   max?: number;
   /** Characters left when it starts to warn. Default 20. */
   warnAt?: number;
+  messages?: CharacterCounterMessages;
 }
 export interface CharacterCounterInstance extends Instance {
   /** Call it after you change the text from code. */
@@ -155,13 +193,18 @@ export interface Toast extends ToastOptions {
 export interface ToastHandle {
   dismiss(): void;
 }
+export interface ToasterMessages {
+  /** Names the region for screen readers. Default "Notifications". */
+  label?: string;
+  /** Names the close button. */
+  dismiss?: string;
+}
 export interface ToasterOptions {
   /** Default `document.body`. */
   container?: HTMLElement;
-  /** Names the region for screen readers. Default "Notifications". */
-  label?: string;
   /** The most toasts shown at once. Default 4. */
   max?: number;
+  messages?: ToasterMessages;
 }
 export interface Toaster extends Instance {
   show(toast: Toast): ToastHandle;
@@ -170,10 +213,14 @@ export interface Toaster extends Instance {
 }
 export function createToaster(options?: ToasterOptions): Toaster;
 
+export interface ProgressBarMessages {
+  /** Announced at 100. Set to `''` to skip it. */
+  complete?: string;
+}
 export interface ProgressBarOptions {
   /** 0 to 100, or `null` when unknown. */
   value?: number | null;
-  completeMessage?: string;
+  messages?: ProgressBarMessages;
 }
 export interface ProgressBarInstance extends Instance {
   /** 0 to 100, or `null` when unknown. */
@@ -181,11 +228,14 @@ export interface ProgressBarInstance extends Instance {
 }
 export function createProgressBar(root: HTMLElement, options?: ProgressBarOptions): ProgressBarInstance;
 
+export interface SkeletonMessages {
+  /** Announced when the content appears. Set to `''` to skip it. */
+  loaded?: string;
+}
 export interface SkeletonOptions {
   /** Default true. */
   loading?: boolean;
-  /** Announced when the content appears. Set to `''` to skip it. */
-  loadedMessage?: string;
+  messages?: SkeletonMessages;
   /** How long to wait before the shapes appear, in ms. Default 200. */
   delay?: number;
   /** Shortest time the shapes show once they have appeared, in ms. Default 400. */
@@ -224,21 +274,24 @@ export function createPullToRefresh(scroller: HTMLElement, options?: PullToRefre
 /* ---- Reveal ---- */
 
 export interface TabsOptions {
-  onChange?: (index: number) => void;
+  /** `value` is the tab's `data-value`, or its text. In React, it is the item's `id`. */
+  onChange?: (value: string, index: number) => void;
 }
 export interface TabsInstance extends Instance {
-  select(index: number, options?: { focus?: boolean }): void;
+  /** Takes a value or a position. */
+  select(tab: string | number, options?: { focus?: boolean }): void;
 }
 export function createTabs(root: HTMLElement, options?: TabsOptions): TabsInstance;
 
 export interface AccordionOptions {
   /** Keeps at most one panel open. Defaults to `data-reply-single`. */
   single?: boolean;
-  onToggle?: (index: number, open: boolean) => void;
+  /** `value` is the trigger's `data-value`, or its text. In React, it is the item's `id`. */
+  onChange?: (value: string, open: boolean, index: number) => void;
 }
 export interface AccordionInstance extends Instance {
-  /** Leave out `open` to switch the panel. */
-  toggle(index: number, open?: boolean): void;
+  /** Takes a value or a position. Leave out `open` to switch the panel. */
+  toggle(section: string | number, open?: boolean): void;
 }
 export function createAccordion(root: HTMLElement, options?: AccordionOptions): AccordionInstance;
 
@@ -271,6 +324,10 @@ export function createDialog(dialog: HTMLDialogElement, options?: DialogOptions)
 
 /* ---- Content changes ---- */
 
+export interface AnimatedListMessages {
+  /** Announced, unless `remove()` gets its own `message`. */
+  removed?: string;
+}
 export interface RemoveOptions {
   /** Removes the item from the page. May return a promise. */
   mutate?: () => unknown;
@@ -304,10 +361,10 @@ export type EasingName = 'out' | 'in' | 'in-out' | 'spring';
 export function announce(message: string, options?: { assertive?: boolean }): void;
 /** True when the system, or `<html data-reply-motion>`, asks for reduced motion. */
 export function prefersReducedMotion(): boolean;
-/** A duration token in ms. */
-export function duration(name: DurationName): number;
-/** An easing token as a CSS string. */
-export function easing(name: EasingName): string;
+/** A duration token in ms. Pass an element to read the tokens that apply there. */
+export function duration(name: DurationName, element?: Element): number;
+/** An easing token as a CSS string. Pass an element to read the tokens that apply there. */
+export function easing(name: EasingName, element?: Element): string;
 /** Animates with the tokens. With reduced motion, only opacity plays. */
 export function animate(
   el: Element,

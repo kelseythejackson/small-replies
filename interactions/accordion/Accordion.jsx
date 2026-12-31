@@ -4,11 +4,11 @@ import { forwardRef, useState } from 'react';
 import { createAccordion } from './accordion.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-/** items: [{ id, title, content }]. Set headingLevel to fit the page outline. */
-export const Accordion = forwardRef(function Accordion({ items, single = false, defaultOpen, headingLevel = 3, onToggle, className = '', ...props }, forwardedRef) {
+/** items: [{ id, title, content }]. Set headingLevel to fit the page outline. onChange receives the id. */
+export const Accordion = forwardRef(function Accordion({ items, single = false, defaultOpen, headingLevel = 3, onChange, className = '', ...props }, forwardedRef) {
   const [initial] = useState(defaultOpen);
   const ids = items.map((item) => item.id).join();
-  const [node] = useEnhancer(createAccordion, { single, onToggle }, [ids]);
+  const [node] = useEnhancer(createAccordion, { single, onChange }, [ids]);
   const ref = useMergedRefs(node, forwardedRef);
   const Heading = `h${headingLevel}`;
   return (
@@ -16,7 +16,7 @@ export const Accordion = forwardRef(function Accordion({ items, single = false, 
       {items.map((item) => (
         <div key={item.id} className="reply-accordion__item">
           <Heading className="reply-accordion__heading">
-            <button type="button" className="reply-accordion__trigger" aria-expanded={item.id === initial}>{item.title}</button>
+            <button type="button" className="reply-accordion__trigger" data-value={item.id} aria-expanded={item.id === initial}>{item.title}</button>
           </Heading>
           <div className="reply-accordion__panel" data-open={item.id === initial}>
             <div className="reply-accordion__content"><div>{item.content}</div></div>

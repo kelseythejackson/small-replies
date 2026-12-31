@@ -30,7 +30,7 @@ export const createAnimatedNumber = once(function createAnimatedNumber(root, {
       if (Object.is(next, current)) return;
       cancelAnimationFrame(frame);
       const from = current;
-      const total = duration('slower');
+      const total = duration('slower', root);
       const start = performance.now();
       const rushed = start - changedAt < total;
       current = next;

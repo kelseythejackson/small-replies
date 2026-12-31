@@ -134,5 +134,5 @@ Pass these to `createLoadingButton(element, options)`. The React version takes t
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/loading-button/loading-button.css](loading-button.css)
-- **JavaScript:** [interactions/loading-button/loading-button.js](loading-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/loading-button/loading-button.js](loading-button.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/loading-button/LoadingButton.jsx](LoadingButton.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

@@ -116,7 +116,7 @@ document.querySelectorAll('.codes .reply-copy-button').forEach((button) => mi.cr
 const codes = [...document.querySelectorAll('.codes')].map((details) => ({
   details,
   tabs: mi.createTabs(details.querySelector('.reply-tabs'), {
-    onChange: (index) => { if (details.open) codes.forEach((other) => { if (!other.details.open) other.tabs.select(index); }); },
+    onChange: (value, index) => { if (details.open) codes.forEach((other) => { if (!other.details.open) other.tabs.select(index); }); },
   }),
 }));
 

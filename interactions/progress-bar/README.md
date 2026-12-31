@@ -33,7 +33,7 @@ import { createProgressBar } from '/small-replies/interactions/progress-bar/prog
 
 const progress = createProgressBar(document.querySelector('#upload'), {
   value: 35,
-  completeMessage: 'Photos uploaded',
+  messages: { complete: 'Photos uploaded' },
 });
 
 let ticking;
@@ -73,7 +73,7 @@ const percent = ref(35); // null when the length is unknown
 const root = ref(null);
 let bar;
 onMounted(() => {
-  bar = createProgressBar(root.value, { value: percent.value, completeMessage: 'Photos uploaded' });
+  bar = createProgressBar(root.value, { value: percent.value, messages: { complete: 'Photos uploaded' } });
 });
 onBeforeUnmount(() => bar.destroy());
 watch(percent, (value) => bar.set(value));
@@ -99,7 +99,7 @@ watch(percent, (value) => bar.set(value));
 
   function progressBar(el) {
     // untrack: a new value should move this bar, not set it up again.
-    const bar = createProgressBar(el, { value: untrack(() => percent), completeMessage: 'Photos uploaded' });
+    const bar = createProgressBar(el, { value: untrack(() => percent), messages: { complete: 'Photos uploaded' } });
     $effect(() => bar.set(percent));
     return bar.destroy;
   }
@@ -121,7 +121,7 @@ Pass these to `createProgressBar(element, options)`. The React version takes the
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `value` | `number or null` | `0` | Starting value, 0 to 100. `null` means the length is unknown. |
-| `completeMessage` | `string` | `"Done"` | Announced at 100. Set to `''` to skip it. |
+| `messages` | `{ complete }` | `"Done"` | Announced at 100. Set it to `''` to skip it. |
 
 `createProgressBar(element, options)` returns:
 
@@ -147,7 +147,7 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/progress-bar/progress-bar.css](progress-bar.css)
-- **JavaScript:** [interactions/progress-bar/progress-bar.js](progress-bar.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/progress-bar/progress-bar.js](progress-bar.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/progress-bar/ProgressBar.jsx](ProgressBar.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

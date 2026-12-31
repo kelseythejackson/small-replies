@@ -105,7 +105,7 @@ Pass these to `createToggle(element, options)`. The React version takes the same
 | --- | --- | --- | --- |
 | `onChange` | `(checked) => Promise or void` | – | Saves the change. If it rejects, the switch goes back. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
-| `errorMessage` | `string` | `"Couldn’t save that, so the setting is back to how it was."` | Shown and announced when saving fails. |
+| `messages` | `{ error }` | `"Couldn’t save that, so the setting is back to how it was."` | Shown and announced when saving fails. |
 
 `createToggle(element, options)` returns:
 
@@ -123,7 +123,7 @@ React only:
 
 - A native checkbox with `role="switch"`: it works in forms, with labels and without JavaScript.
 - State shows in the thumb position, not just color, and is adapted for Windows high contrast.
-- A failed save shows a message under the row and announces it. The message stays until the next change; set it with `errorMessage`.
+- A failed save shows a message under the row and announces it. The message stays until the next change; set it with `messages.error`.
 - Reduced motion: the thumb jumps and the color fades.
 
 ## Files
@@ -131,5 +131,5 @@ React only:
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/toggle/toggle.css](toggle.css)
-- **JavaScript:** [interactions/toggle/toggle.js](toggle.js), [shared/a11y.js](../../shared/a11y.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/toggle/toggle.js](toggle.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/toggle/Toggle.jsx](Toggle.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)

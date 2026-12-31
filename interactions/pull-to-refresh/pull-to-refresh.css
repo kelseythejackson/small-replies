@@ -1,46 +1,48 @@
-.reply-pull-to-refresh {
-  --reply-pull: 0;          /* px, set by JavaScript */
-  --reply-pull-progress: 0; /* 0 to 1 */
-  position: relative;
-  overflow-y: auto;
-  overscroll-behavior-y: contain; /* stops the browser's own pull-to-refresh */
+@layer reply {
+  .reply-pull-to-refresh {
+    --reply-pull: 0;          /* px, set by JavaScript */
+    --reply-pull-progress: 0; /* 0 to 1 */
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior-y: contain; /* stops the browser's own pull-to-refresh */
+  }
+  .reply-pull-to-refresh__indicator {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    place-items: center;
+    height: 56px;
+    color: var(--reply-color-muted);
+    opacity: var(--reply-pull-progress);
+  }
+  .reply-pull-to-refresh__indicator::before {
+    content: '';
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    transform: rotate(calc(var(--reply-pull-progress) * 270deg));
+  }
+  /* After a refresh, the message takes the spinner's place while the list slides back. */
+  .reply-pull-to-refresh__indicator[data-message]::before { display: none; }
+  .reply-pull-to-refresh__indicator[data-message]::after {
+    content: attr(data-message);
+    font-size: 14px;
+    animation: reply-appear var(--reply-duration-fast) var(--reply-ease-out);
+  }
+  .reply-pull-to-refresh[data-state='ready'] .reply-pull-to-refresh__indicator { color: var(--reply-color-text); }
+  .reply-pull-to-refresh[data-state='refreshing'] .reply-pull-to-refresh__indicator::before {
+    animation: var(--reply-anim-spin) var(--reply-duration-loop) linear infinite;
+  }
+  .reply-pull-to-refresh__content {
+    position: relative;
+    background: var(--reply-color-surface);
+    transform: translateY(calc(var(--reply-pull) * 1px));
+  }
+  /* Follow the finger exactly while dragging; animate only after release. */
+  .reply-pull-to-refresh:not([data-dragging]) .reply-pull-to-refresh__content { transition: transform calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-out); }
+  .reply-pull-to-refresh:not([data-dragging]) .reply-pull-to-refresh__indicator { transition: opacity var(--reply-duration-fast) var(--reply-ease-out); }
+  .reply-pull-to-refresh[data-dragging] { user-select: none; }
 }
-.reply-pull-to-refresh__indicator {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  place-items: center;
-  height: 56px;
-  color: var(--reply-color-muted);
-  opacity: var(--reply-pull-progress);
-}
-.reply-pull-to-refresh__indicator::before {
-  content: '';
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border: 2px solid currentColor;
-  border-block-start-color: transparent;
-  border-radius: 50%;
-  transform: rotate(calc(var(--reply-pull-progress) * 270deg));
-}
-/* After a refresh, the message takes the spinner's place while the list slides back. */
-.reply-pull-to-refresh__indicator[data-message]::before { display: none; }
-.reply-pull-to-refresh__indicator[data-message]::after {
-  content: attr(data-message);
-  font-size: 14px;
-  animation: reply-appear var(--reply-duration-fast) var(--reply-ease-out);
-}
-.reply-pull-to-refresh[data-state='ready'] .reply-pull-to-refresh__indicator { color: var(--reply-color-text); }
-.reply-pull-to-refresh[data-state='refreshing'] .reply-pull-to-refresh__indicator::before {
-  animation: var(--reply-anim-spin) var(--reply-duration-loop) linear infinite;
-}
-.reply-pull-to-refresh__content {
-  position: relative;
-  background: var(--reply-color-surface);
-  transform: translateY(calc(var(--reply-pull) * 1px));
-}
-/* Follow the finger exactly while dragging; animate only after release. */
-.reply-pull-to-refresh:not([data-dragging]) .reply-pull-to-refresh__content { transition: transform var(--reply-move-slow) var(--reply-ease-out); }
-.reply-pull-to-refresh:not([data-dragging]) .reply-pull-to-refresh__indicator { transition: opacity var(--reply-duration-fast) var(--reply-ease-out); }
-.reply-pull-to-refresh[data-dragging] { user-select: none; }

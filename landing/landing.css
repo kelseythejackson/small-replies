@@ -81,7 +81,7 @@ main > section:not(.hero) { padding-block-start: clamp(96px, 11vw, 176px); }
 .macro__switch.reply-toggle:checked::before { translate: calc(100cqw - var(--h)) 0; }
 .macro__switch.reply-toggle:active::before { width: calc(var(--thumb) * (1 + 0.22 * var(--reply-travel))); }
 .macro__switch.reply-toggle:checked:active::before { translate: calc(100cqw - var(--h) - var(--thumb) * 0.22 * var(--reply-travel)) 0; }
-.macro__text { position: absolute; inset: 0 0 0 var(--h); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: calc(var(--h) * 0.1) calc(var(--h) * 0.34); pointer-events: none; font-family: var(--display); font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; transition: translate var(--reply-move-base) var(--reply-ease-out), color var(--reply-duration-base) var(--reply-ease-out); }
+.macro__text { position: absolute; inset: 0 0 0 var(--h); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: calc(var(--h) * 0.1) calc(var(--h) * 0.34); pointer-events: none; font-family: var(--display); font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; transition: translate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-out), color var(--reply-duration-base) var(--reply-ease-out); }
 .macro__switch:checked + .macro__text { translate: calc(var(--h) * -0.7) 0; color: #2f1b70; }
 .macro__label { font-size: clamp(19px, 1.8vw, 27px); }
 .macro__time { font-size: clamp(38px, 4.4vw, 68px); font-variant-numeric: tabular-nums; }

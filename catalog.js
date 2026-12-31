@@ -175,8 +175,7 @@ onBeforeUnmount(() => copy.destroy());
     options: [
       ['text', 'string', '–', 'The text to copy.', 'data-reply-copy'],
       ['resetAfter', 'number', '2000', 'How long "Copied" stays, in ms.'],
-      ['copiedMessage', 'string', '"Copied to clipboard"', 'Announced after copying.'],
-      ['errorMessage', 'string', '"Couldn’t copy that. Try again, or copy it by hand."', 'Shown and announced when the browser blocks copying.'],
+      ['messages', '{ copied, error }', '"Copied to clipboard", "Couldn’t copy that. Try again, or copy it by hand."', '`copied` is announced. `error` is shown and announced when the browser blocks copying.'],
     ],
     returns: [
       ['copy()', 'Copies, as a click does.'],
@@ -186,7 +185,7 @@ onBeforeUnmount(() => copy.destroy());
       ['copiedLabel', 'string', '"Copied"', 'The button text after copying.'],
     ],
     optionsNote: 'To copy the text of another element, leave out `text` and set `data-reply-copy-from` to its selector. It is read at the moment of the click.',
-    a11y: ['Announces "Copied to clipboard". If the browser blocks it, a message beside the button says what to do and stays until the next try. If the text is not on the page, set your own `errorMessage`.', 'The label changes as well as the icon, so color is not the only signal.', 'Reduced motion: the labels cross-fade in place.'],
+    a11y: ['Announces "Copied to clipboard". If the browser blocks it, a message beside the button says what to do and stays until the next try. If the text is not on the page, set your own `messages.error`.', 'The label changes as well as the icon, so color is not the only signal.', 'Reduced motion: the labels cross-fade in place.'],
   },
   {
     category: 'actions', id: 'like-button', title: 'Like button', css: ['like-button'], create: 'createLikeButton', react: 'LikeButton.jsx',
@@ -202,9 +201,9 @@ onBeforeUnmount(() => copy.destroy());
 </button>`,
     js: `createLikeButton(document.querySelector('#like'), {
   // Updates at once, and goes back if this rejects.
-  onToggle: (liked) => new Promise((resolve) => setTimeout(resolve, 400)),
+  onChange: (liked) => new Promise((resolve) => setTimeout(resolve, 400)),
 });`,
-    jsx: `<LikeButton count={post.likes} defaultLiked={post.liked} onToggle={(liked) => saveLike(post.id, liked)} />`,
+    jsx: `<LikeButton count={post.likes} defaultLiked={post.liked} onChange={(liked) => saveLike(post.id, liked)} />`,
     jsxImport: 'LikeButton',
     vue: `<script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
@@ -216,7 +215,7 @@ const saveLike = (liked) => new Promise((resolve) => setTimeout(resolve, 400));
 const button = ref(null);
 let like;
 onMounted(() => {
-  like = createLikeButton(button.value, { onToggle: saveLike });
+  like = createLikeButton(button.value, { onChange: saveLike });
 });
 onBeforeUnmount(() => like.destroy());
 </script>
@@ -236,16 +235,16 @@ onBeforeUnmount(() => like.destroy());
   const saveLike = (liked) => new Promise((resolve) => setTimeout(resolve, 400));
 </script>
 
-<button {@attach (el) => createLikeButton(el, { onToggle: saveLike }).destroy} type="button" class="reply-like-button" aria-pressed="false" data-reply-count="128">
+<button {@attach (el) => createLikeButton(el, { onChange: saveLike }).destroy} type="button" class="reply-like-button" aria-pressed="false" data-reply-count="128">
   <span class="reply-like-button__heart" aria-hidden="true">
     <svg viewBox="0 0 20 20"><path d="M10 17.2S2.2 12.7 2.2 7.2A4.1 4.1 0 0 1 10 5.4a4.1 4.1 0 0 1 7.8 1.8c0 5.5-7.8 10-7.8 10Z"/></svg>
   </span>
   Like <span class="reply-like-button__count">128</span>
 </button>`,
     options: [
-      ['onToggle', '(liked) => Promise or void', '–', 'Saves the change. If it rejects, the button goes back.'],
+      ['onChange', '(liked) => Promise or void', '–', 'Saves the change. If it rejects, the button goes back.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
-      ['errorMessage', 'string', '"Couldn’t save that. Try again."', 'Shown and announced when saving fails.'],
+      ['messages', '{ error }', '"Couldn’t save that. Try again."', 'Shown and announced when saving fails.'],
     ],
     props: [
       ['count', 'number', '0', 'Starting count, including the person\'s own like.'],
@@ -253,7 +252,7 @@ onBeforeUnmount(() => like.destroy());
       ['label', 'string', '"Like"', 'The button text.'],
     ],
     optionsNote: 'In HTML, set the starting count with `data-reply-count`, including the person\'s own like.',
-    a11y: ['`aria-pressed` carries the state while the name stays "Like". Changing both would read as a double negative.', 'The heart fills as well as changing color.', 'A failed save shows a message beside the button and announces it. The message stays until the next press; set it with `errorMessage`.', 'Reduced motion: the heart fills, with no pop or burst.'],
+    a11y: ['`aria-pressed` carries the state while the name stays "Like". Changing both would read as a double negative.', 'The heart fills as well as changing color.', 'A failed save shows a message beside the button and announces it. The message stays until the next press; set it with `messages.error`.', 'Reduced motion: the heart fills, with no pop or burst.'],
   },
   {
     category: 'actions', id: 'menu', title: 'Menu', css: ['button', 'menu'], create: 'createMenu', react: 'Menu.jsx',
@@ -391,12 +390,12 @@ onBeforeUnmount(() => toggle.destroy());
     options: [
       ['onChange', '(checked) => Promise or void', '–', 'Saves the change. If it rejects, the switch goes back.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
-      ['errorMessage', 'string', '"Couldn’t save that, so the setting is back to how it was."', 'Shown and announced when saving fails.'],
+      ['messages', '{ error }', '"Couldn’t save that, so the setting is back to how it was."', 'Shown and announced when saving fails.'],
     ],
     props: [
       ['defaultChecked', 'boolean', 'false', 'Whether it starts on.'],
     ],
-    a11y: ['A native checkbox with `role="switch"`: it works in forms, with labels and without JavaScript.', 'State shows in the thumb position, not just color, and is adapted for Windows high contrast.', 'A failed save shows a message under the row and announces it. The message stays until the next change; set it with `errorMessage`.', 'Reduced motion: the thumb jumps and the color fades.'],
+    a11y: ['A native checkbox with `role="switch"`: it works in forms, with labels and without JavaScript.', 'State shows in the thumb position, not just color, and is adapted for Windows high contrast.', 'A failed save shows a message under the row and announces it. The message stays until the next change; set it with `messages.error`.', 'Reduced motion: the thumb jumps and the color fades.'],
   },
   {
     category: 'inputs', id: 'checkbox-group', title: 'Checkbox group', css: ['checkbox-group'], create: 'createCheckboxGroup', auto: 'checkbox-group', react: 'CheckboxGroup.jsx',
@@ -593,7 +592,7 @@ onBeforeUnmount(() => validated.destroy());
       ['validators', '{ [name]: (value, form) => string }', '{}', 'Your own rules, by input name. Return a message, or nothing when the value is fine.'],
       ['onSubmit', '(data, form) => Promise or void', '–', 'Runs with the `FormData` when every field is valid, instead of the normal submit. Return a promise and further submits are ignored until it settles. Resolve to `{ errors: { [name]: message } }` to show server errors by their fields.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when that promise rejects, for your own logging.'],
-      ['errorMessage', 'string', 'the button\'s own message', 'Shown after the submit button when that promise rejects.'],
+      ['messages', '{ error }', 'the button\'s own message', 'Shown after the submit button when that promise rejects.'],
     ],
     returns: [
       ['validate()', 'Checks every field and returns `true` when all are valid.'],
@@ -669,6 +668,7 @@ onBeforeUnmount(() => counter.destroy());
     options: [
       ['max', 'number', '140', 'The limit. An emoji usually counts as one.', 'data-reply-max'],
       ['warnAt', 'number', '20', 'How many characters are left when the warning color and announcements start.'],
+      ['messages', '{ limit, left, over, spokenLeft, spokenOver }', '"Up to 60 characters", "12 left", "3 over", "12 characters left", "3 characters over"', 'Functions that take the number and return the text. `limit` describes the field, `left` and `over` are shown, and the spoken ones are announced.'],
     ],
     returns: [
       ['update()', 'Recounts after you change the text from code.'],
@@ -756,8 +756,8 @@ const archive = () => toast.show({
 <button type="button" class="reply-button reply-button--quiet" onclick={archive}>With undo</button>`,
     options: [
       ['container', 'HTMLElement', 'document.body', 'Where the stack is added. Not available in React.'],
-      ['label', 'string', '"Notifications"', 'Names the region for screen readers.'],
       ['max', 'number', '4', 'How many toasts show at once. To make room, the oldest timed toast leaves. If all are errors, have an action or are being read, the new one waits.'],
+      ['messages', '{ label, dismiss }', '"Notifications", "Dismiss notification"', 'Names the region and the close button for screen readers.'],
     ],
     returns: [
       ['show({ message, type, duration, action, onEnd })', 'Shows a toast and returns `{ dismiss }`. `type` is `info`, `success` or `error`. `duration` is in ms: 5000 by default, or 0 (stays until dismissed) for errors and toasts with an action. `action` is `{ label, onClick }`. `onEnd({ actionUsed })` runs once, however the toast ends, also when the page closes: see [undo](../undo/README.md).'],
@@ -779,7 +779,7 @@ const archive = () => toast.show({
 <button type="button" class="reply-button reply-button--quiet" id="upload-unknown">Unknown length</button>`,
     js: `const progress = createProgressBar(document.querySelector('#upload'), {
   value: 35,
-  completeMessage: 'Photos uploaded',
+  messages: { complete: 'Photos uploaded' },
 });
 
 let ticking;
@@ -808,7 +808,7 @@ const percent = ref(35); // null when the length is unknown
 const root = ref(null);
 let bar;
 onMounted(() => {
-  bar = createProgressBar(root.value, { value: percent.value, completeMessage: 'Photos uploaded' });
+  bar = createProgressBar(root.value, { value: percent.value, messages: { complete: 'Photos uploaded' } });
 });
 onBeforeUnmount(() => bar.destroy());
 watch(percent, (value) => bar.set(value));
@@ -829,7 +829,7 @@ watch(percent, (value) => bar.set(value));
 
   function progressBar(el) {
     // untrack: a new value should move this bar, not set it up again.
-    const bar = createProgressBar(el, { value: untrack(() => percent), completeMessage: 'Photos uploaded' });
+    const bar = createProgressBar(el, { value: untrack(() => percent), messages: { complete: 'Photos uploaded' } });
     $effect(() => bar.set(percent));
     return bar.destroy;
   }
@@ -842,7 +842,7 @@ watch(percent, (value) => bar.set(value));
 <button type="button" class="reply-button reply-button--quiet" onclick={() => { percent = null; }}>Unknown length</button>`,
     options: [
       ['value', 'number or null', '0', 'Starting value, 0 to 100. `null` means the length is unknown.'],
-      ['completeMessage', 'string', '"Done"', 'Announced at 100. Set to `\'\'` to skip it.'],
+      ['messages', '{ complete }', '"Done"', 'Announced at 100. Set it to `\'\'` to skip it.'],
     ],
     returns: [
       ['set(value)', 'Moves to a value from 0 to 100, or `null` for unknown.'],
@@ -953,7 +953,7 @@ watch(loading, (value) => skeleton.setLoading(value));
 <button type="button" class="reply-button reply-button--quiet" onclick={load}>Load again</button>`,
     options: [
       ['loading', 'boolean', 'true', 'Whether to start with the placeholder.'],
-      ['loadedMessage', 'string', '"Loaded"', 'Announced when content appears. Set to `\'\'` to skip it.'],
+      ['messages', '{ loaded }', '"Loaded"', 'Announced when content appears. Set it to `\'\'` to skip it.'],
       ['delay', 'number', '200', 'How long to wait before the shapes appear, in ms. Their space is held from the start.'],
       ['minDuration', 'number', '400', 'Shortest time the shapes show once they have appeared, in ms, so they never flash.'],
     ],
@@ -963,7 +963,7 @@ watch(loading, (value) => skeleton.setLoading(value));
     props: [
       ['lines', 'number', '3', 'How many placeholder lines to draw.'],
     ],
-    a11y: ['The container has `aria-busy`; the placeholder shapes are hidden from screen readers.', 'Announces once when content is ready. Pass `loadedMessage: \'\'` when several load together.', 'Reduced motion: the shapes stay still.'],
+    a11y: ['The container has `aria-busy`; the placeholder shapes are hidden from screen readers.', 'Announces once when content is ready. Pass `messages: { loaded: \'\' }` when several load together.', 'Reduced motion: the shapes stay still.'],
   },
   {
     category: 'status', id: 'pull-to-refresh', title: 'Pull to refresh', css: ['pull-to-refresh'], create: 'createPullToRefresh', react: 'PullToRefresh.jsx',
@@ -1077,7 +1077,7 @@ const refresh = () => feed.refresh();
   <div class="reply-tabs__panel" hidden>3 editors, and 1 viewer with opinions.</div>
 </div>`,
     js: `createTabs(document.querySelector('#plan-tabs'), {
-  onChange: (index) => console.log('Tab', index),
+  onChange: (value) => console.log('Tab', value),
 });`,
     jsx: `<Tabs label="Project" items={[
   { id: 'overview', label: 'Overview', content: <Overview /> },
@@ -1088,7 +1088,7 @@ const refresh = () => feed.refresh();
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createTabs } from 'small-replies';
 
-const track = (index) => console.log('Tab', index);
+const track = (value) => console.log('Tab', value);
 const root = ref(null);
 let tabs;
 onMounted(() => {
@@ -1113,7 +1113,7 @@ onBeforeUnmount(() => tabs.destroy());
     svelte: `<script>
   import { createTabs } from 'small-replies';
 
-  const track = (index) => console.log('Tab', index);
+  const track = (value) => console.log('Tab', value);
 </script>
 
 <div {@attach (el) => createTabs(el, { onChange: track }).destroy} class="reply-tabs">
@@ -1128,10 +1128,10 @@ onBeforeUnmount(() => tabs.destroy());
   <div class="reply-tabs__panel" hidden>3 editors, and 1 viewer with opinions.</div>
 </div>`,
     options: [
-      ['onChange', '(index) => void', '–', 'Runs when another tab is selected.'],
+      ['onChange', '(value, index) => void', '–', 'Runs when another tab is selected. `value` is its `data-value`, or its text. In React, it is the `id`.'],
     ],
     returns: [
-      ['select(index, { focus })', 'Selects a tab. Set `focus: true` to move focus to it too.'],
+      ['select(tab, { focus })', 'Selects a tab, by its value or its position from 0. Set `focus: true` to move focus to it too.'],
     ],
     props: [
       ['items', '{ id, label, content }[]', 'required', 'The tabs, in order.'],
@@ -1225,10 +1225,10 @@ onBeforeUnmount(() => accordion.destroy());
 </div>`,
     options: [
       ['single', 'boolean', 'false', 'Opening one section closes the others.', 'data-reply-single'],
-      ['onToggle', '(index, open) => void', '–', 'Runs when a section opens or closes. Sections closed by `single` do not call it.'],
+      ['onChange', '(value, open, index) => void', '–', 'Runs when a section opens or closes. `value` is the `data-value` of its button, or its text. In React, it is the `id`. Sections closed by `single` do not call it.'],
     ],
     returns: [
-      ['toggle(index, open)', 'Opens or closes a section. Leave out `open` to switch it.'],
+      ['toggle(section, open)', 'Opens or closes a section, by its value or its position from 0. Leave out `open` to switch it.'],
     ],
     props: [
       ['items', '{ id, title, content }[]', 'required', 'The sections, in order.'],

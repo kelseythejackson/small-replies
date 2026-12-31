@@ -1,13 +1,14 @@
 import { ensureId } from '../../shared/a11y.js';
-import { once, ownParts } from '../../shared/setup.js';
+import { indexIn, once, ownParts, valueOf } from '../../shared/setup.js';
 
 /**
  * Disclosure list. Add data-open="false" to panels in the HTML to avoid a
  * flash of open content. Without JavaScript and data-open, everything is readable.
  * @param {HTMLElement} root
- * @param {{ single?: boolean, onToggle?: (index: number, open: boolean) => void }} [options]
+ * @param {{ single?: boolean, onChange?: (value: string, open: boolean, index: number) => void }} [options]
+ *   value is the data-value of the trigger, or its text
  */
-export const createAccordion = once(function createAccordion(root, { single = root.hasAttribute('data-reply-single'), onToggle } = {}) {
+export const createAccordion = once(function createAccordion(root, { single = root.hasAttribute('data-reply-single'), onChange } = {}) {
   const ac = new AbortController();
   const items = ownParts(root, '.reply-accordion__item').map((item) => ({
     trigger: item.querySelector('.reply-accordion__trigger'),
@@ -20,10 +21,14 @@ export const createAccordion = once(function createAccordion(root, { single = ro
     panel.dataset.open = String(open);
     panel.inert = !open; // closed content leaves the tab order and the accessibility tree
   }
-  function toggle(index, open = items[index].trigger.getAttribute('aria-expanded') !== 'true') {
+  function toggle(key, wanted) {
+    const index = indexIn(items.map(({ trigger }) => trigger), key);
+    if (index < 0) return;
+    const { trigger } = items[index];
+    const open = wanted ?? trigger.getAttribute('aria-expanded') !== 'true';
     if (open && single) items.forEach((_, i) => { if (i !== index) set(i, false); });
     set(index, open);
-    onToggle?.(index, open);
+    onChange?.(valueOf(trigger), open, index);
   }
 
   items.forEach(({ trigger, panel }, i) => {

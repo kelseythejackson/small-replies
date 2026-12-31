@@ -119,8 +119,8 @@ Pass these to `createToaster(options)`. The React version takes the same names a
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `container` | `HTMLElement` | `document.body` | Where the stack is added. Not available in React. |
-| `label` | `string` | `"Notifications"` | Names the region for screen readers. |
 | `max` | `number` | `4` | How many toasts show at once. To make room, the oldest timed toast leaves. If all are errors, have an action or are being read, the new one waits. |
+| `messages` | `{ label, dismiss }` | `"Notifications", "Dismiss notification"` | Names the region and the close button for screen readers. |
 
 `createToaster(options)` returns:
 
@@ -144,7 +144,7 @@ Pass these to `createToaster(options)`. The React version takes the same names a
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/toast/toast.css](toast.css)
-- **JavaScript:** [interactions/toast/toast.js](toast.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js)
+- **JavaScript:** [interactions/toast/toast.js](toast.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js)
 - **React, as well:** [interactions/toast/Toast.jsx](Toast.jsx)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.

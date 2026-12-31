@@ -18,6 +18,7 @@ export { createDialog } from './interactions/dialog/dialog.js';
 export { createAnimatedList } from './interactions/animated-list/animated-list.js';
 export { createAnimatedNumber } from './interactions/animated-number/animated-number.js';
 export { announce } from './shared/a11y.js';
+export { configure } from './shared/messages.js';
 export { animate, duration, easing, prefersReducedMotion } from './shared/motion.js';
 export { createTooltip, createCopyButton, createTabs, createAccordion, createCheckboxGroup, createValidatedForm, createCharacterCounter };
 
