@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (not released yet)
+## 0.5.0
 
 ### Check before you upgrade
 
@@ -11,6 +11,7 @@
 - **Character counter:** the count shows only near the limit. `warnAt` is now a tenth of `max`, at least 5, instead of always 20. To show the count all the time, set `warnAt` to the same number as `max`. In React, the ring needs the `ring` prop.
 - **Validated form:** the green tick shows only after an error is fixed or one of your `validators` passes, not on every filled field.
 - **Copy and loading button:** they no longer shake on an error. The color, icon and message stay.
+- **Imports:** only the documented paths of the package can be imported now. The rest, such as `shared/*.js` and the `.jsx` files, is internal. The [README](README.md#upgrading-from-04) lists what works.
 
 ### Added
 
@@ -39,6 +40,7 @@
 - Accordion: panels seemed to jump open and shut, because most of the movement was over in a few frames. The height, fade and arrow now ease in and out together.
 - Button: the `hidden` attribute now hides it.
 - Toasts: older ones jumped when a new one arrived. They now slide. A leaving toast also grew by 18px first, which pushed the ones above it.
+- React: importing one component no longer adds all the others to your bundle. `Toggle` alone is 2.3 KB instead of 17.8 KB, minified and gzipped.
 
 ## 0.4.0
 

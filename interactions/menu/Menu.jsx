@@ -5,7 +5,7 @@ import { createMenu } from './menu.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** items: [{ value, label, disabled }] */
-export const Menu = forwardRef(function Menu({ label, items, onSelect, align, className = '', ...props }, forwardedRef) {
+export const Menu = /* @__PURE__ */ forwardRef(function Menu({ label, items, onSelect, align, className = '', ...props }, forwardedRef) {
   const [node] = useEnhancer(createMenu, { onSelect, align }, [items.map((item) => item.value).join()]);
   const ref = useMergedRefs(node, forwardedRef);
   return (

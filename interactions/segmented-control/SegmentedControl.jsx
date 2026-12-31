@@ -5,7 +5,7 @@ import { createSegmentedControl } from './segmented-control.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** options: [{ value, label, disabled }]. onChange receives the value. */
-export const SegmentedControl = forwardRef(function SegmentedControl({ legend, name, options, defaultValue = options[0]?.value, onChange, className = '', ...props }, forwardedRef) {
+export const SegmentedControl = /* @__PURE__ */ forwardRef(function SegmentedControl({ legend, name, options, defaultValue = options[0]?.value, onChange, className = '', ...props }, forwardedRef) {
   const id = useId(); // radios need a shared name to work as one group
   const [node] = useEnhancer(createSegmentedControl, { onChange }, [options.map((option) => option.value).join()]);
   const ref = useMergedRefs(node, forwardedRef);

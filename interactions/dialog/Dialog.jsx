@@ -8,7 +8,7 @@ import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 const useBrowserLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Your app owns `open`, so set it to false in onClose. Without a title, pass aria-label. */
-export const Dialog = forwardRef(function Dialog({ open = false, title, onClose, closeOnBackdrop, children, className = '', ...props }, forwardedRef) {
+export const Dialog = /* @__PURE__ */ forwardRef(function Dialog({ open = false, title, onClose, closeOnBackdrop, children, className = '', ...props }, forwardedRef) {
   const [node, api] = useEnhancer(createDialog, { onClose, closeOnBackdrop });
   const ref = useMergedRefs(node, forwardedRef);
   const titleId = useId();

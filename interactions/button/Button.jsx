@@ -2,7 +2,7 @@
 
 import { forwardRef } from 'react';
 
-export const Button = forwardRef(function Button({ quiet = false, danger = false, className = '', type = 'button', ...props }, ref) {
+export const Button = /* @__PURE__ */ forwardRef(function Button({ quiet = false, danger = false, className = '', type = 'button', ...props }, ref) {
   return (
     <button
       ref={ref}

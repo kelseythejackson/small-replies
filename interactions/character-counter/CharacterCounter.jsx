@@ -5,7 +5,7 @@ import { createCharacterCounter } from './character-counter.js';
 import { useEnhancer } from '../../react/useEnhancer.js';
 
 /** `ring` also shows the length as a ring that fills. `ref` and other props go to the textarea. */
-export const CharacterCounter = forwardRef(function CharacterCounter({ label, max = 140, warnAt, messages, ring = false, rows = 3, ...props }, forwardedRef) {
+export const CharacterCounter = /* @__PURE__ */ forwardRef(function CharacterCounter({ label, max = 140, warnAt, messages, ring = false, rows = 3, ...props }, forwardedRef) {
   const id = useId();
   const [ref] = useEnhancer(createCharacterCounter, { max, warnAt, messages });
   return (

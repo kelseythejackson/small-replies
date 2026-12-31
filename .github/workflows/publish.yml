@@ -1,0 +1,29 @@
+# Publishes to npm when a version tag, such as v0.5.0, is pushed. There is no npm token:
+# npm trusts this repository, this file name and the `npm` environment, as set on npmjs.com.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # proves to npm where the package was built
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest # comes with Chrome
+    timeout-minutes: 15
+    environment: npm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm install -g npm@12 # trusted publishing needs 11.5.1 or newer
+      - run: npm ci
+      - run: npm run check:size
+      - run: npm publish # runs npm test first

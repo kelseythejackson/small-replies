@@ -5,7 +5,7 @@ import { createSkeleton } from './skeleton.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** Pass `loading`, or `state` with `empty` and `error` for what to show then. */
-export const Skeleton = forwardRef(function Skeleton({ loading = false, state = loading ? 'loading' : 'ready', empty, error, lines = 3, messages, delay, minDuration, children, ...props }, forwardedRef) {
+export const Skeleton = /* @__PURE__ */ forwardRef(function Skeleton({ loading = false, state = loading ? 'loading' : 'ready', empty, error, lines = 3, messages, delay, minDuration, children, ...props }, forwardedRef) {
   // The first value only: later changes go through the enhancer, so they animate.
   const [initial] = useState(state);
   const [node, api] = useEnhancer(createSkeleton, { state: initial, messages, delay, minDuration });

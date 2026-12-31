@@ -5,7 +5,7 @@ import { createTabs } from './tabs.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** items: [{ id, label, content }]. onChange receives the id, and defaultTab takes one. */
-export const Tabs = forwardRef(function Tabs({ items, label, defaultTab, onChange, className = '', ...props }, forwardedRef) {
+export const Tabs = /* @__PURE__ */ forwardRef(function Tabs({ items, label, defaultTab, onChange, className = '', ...props }, forwardedRef) {
   const [initial] = useState(defaultTab);
   const ids = items.map((item) => item.id).join();
   const [node] = useEnhancer(createTabs, { onChange }, [ids]);

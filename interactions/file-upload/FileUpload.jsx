@@ -5,7 +5,7 @@ import { createFileUpload } from './file-upload.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
 /** The children are the text of the drop area. */
-export const FileUpload = forwardRef(function FileUpload({ upload, onChange, onError, maxSize, parallel, messages, accept, multiple = true, disabled, hint, children, className = '', ...props }, forwardedRef) {
+export const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload({ upload, onChange, onError, maxSize, parallel, messages, accept, multiple = true, disabled, hint, children, className = '', ...props }, forwardedRef) {
   const [node] = useEnhancer(createFileUpload, { upload, onChange, onError, maxSize, parallel, messages });
   const ref = useMergedRefs(node, forwardedRef);
   return (
