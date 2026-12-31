@@ -25,16 +25,16 @@ export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * Web Animations wrapper that uses the tokens. With reduced motion only the
  * opacity part of the keyframes plays. Always resolves, even in a hidden tab
- * or when the animation is canceled.
+ * or when the animation is canceled. Find it again by `id` in el.getAnimations().
  */
 export async function animate(el, keyframes, options = {}) {
-  const { duration: d = 'base', easing: e = 'out', fill = 'none' } = options;
+  const { duration: d = 'base', easing: e = 'out', fill = 'none', id = '' } = options;
   let frames = keyframes;
   if (prefersReducedMotion()) {
     if (!keyframes.some((frame) => 'opacity' in frame)) return;
     frames = keyframes.map(({ opacity = 1 }) => ({ opacity }));
   }
   const ms = duration(d);
-  const animation = el.animate(frames, { duration: ms, easing: easing(e), fill });
+  const animation = el.animate(frames, { duration: ms, easing: easing(e), fill, id });
   await Promise.race([animation.finished.catch(() => {}), wait(ms + 100)]);
 }

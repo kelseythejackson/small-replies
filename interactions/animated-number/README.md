@@ -3,7 +3,7 @@
 
 Counts to the new value, so people notice it changed and in which direction.
 
-**When to use:** Totals and stats that respond to an action. Avoid it for values that update constantly.
+**When to use:** Totals and stats that respond to an action. Values that arrive less than 500ms apart show at once, without counting.
 
 **Trigger:** Value update
 

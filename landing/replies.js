@@ -49,11 +49,6 @@ export function setupReplies() {
     else clear(bar);
   }));
 
-  find('#feed', (feed) => watch(feed, ['aria-busy'], () => {
-    if (feed.getAttribute('aria-busy') === 'true') clear(feed);
-    else reply(feed, 'You’re up to date. For now.');
-  }));
-
   find('#tasks', (tasks) => {
     const list = createAnimatedList(tasks);
     // Capture, to copy the row and its place before the example removes it.

@@ -5,7 +5,7 @@
   --reply-duration-instant: 100ms; /* press, hover */
   --reply-duration-fast: 150ms;    /* fades, exits, small color changes */
   --reply-duration-base: 220ms;    /* most enters and state changes */
-  --reply-duration-slow: 320ms;    /* size and position changes */
+  --reply-duration-slow: 280ms;    /* size and position changes */
   --reply-duration-slower: 500ms;  /* one-off celebrations */
   --reply-duration-loop: 800ms;    /* one spinner turn */
 

@@ -46,6 +46,17 @@ await test('skeleton swaps content and aria-busy', () => {
   s.setLoading(false);
   eq($('#profile').getAttribute('aria-busy'), 'false', 'busy'); ok($('.reply-skeleton__placeholder').hidden, 'placeholder hidden');
 });
+await test('skeleton: fast loads never show it, slow ones never flash', async () => {
+  use('skeleton'); const root = $('#profile'); const placeholder = $('.reply-skeleton__placeholder'); const content = $('.reply-skeleton__content');
+  const s = mi.createSkeleton(root, { delay: 100, minDuration: 200 });
+  eq(getComputedStyle(placeholder).animationDelay, '0.1s', 'delay'); eq(getComputedStyle(placeholder).opacity, '0', 'invisible at first'); ok(placeholder.offsetHeight > 0, 'space is held');
+  await sleep(30); s.setLoading(false); ok(!content.hidden, 'fast load shows content at once');
+  s.setLoading(true); await sleep(150); s.setLoading(false); ok(content.hidden, 'waits for minDuration'); eq(root.getAttribute('aria-busy'), 'true', 'still busy');
+  await sleep(250); ok(!content.hidden && placeholder.hidden, 'then content');
+  s.setLoading(true); await sleep(150); s.setLoading(false); s.setLoading(true); await sleep(250); ok(content.hidden, 'loading again cancels the wait');
+  s.setLoading(false); ok(!content.hidden, 'shown long enough, so at once');
+  s.setLoading(true); await sleep(150); s.setLoading(false); s.destroy(); ok(!content.hidden, 'destroy does not lose the content');
+});
 await test('toast: text is not HTML, timers, focus return, destroy', async () => {
   fixture.innerHTML = '<button>origin</button>'; const origin = $('button'); origin.focus();
   const t = mi.createToaster({ container: fixture });
@@ -148,13 +159,27 @@ await test('menu: focus, arrows, typeahead, Escape, select, outside click', asyn
 });
 await test('pull to refresh: short pull cancels, long pull refreshes, errors settle', async () => {
   use('pull-to-refresh'); let runs = 0; const el = $('#feed');
-  const touch = (type, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: 0, clientY: y })] }));
+  const touch = (type, y, x = 0) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })] }));
   const p = mi.createPullToRefresh(el, { onRefresh: async () => { runs++; await sleep(40); if (runs === 2) throw new Error('x'); }, onError: () => {} });
   touch('touchstart', 0); touch('touchmove', 30); eq(el.dataset.state, 'pulling', 'pulling'); touch('touchend'); eq(el.dataset.state, 'idle', 'idle'); eq(runs, 0, 'runs');
   touch('touchstart', 0); touch('touchmove', 200); eq(el.dataset.state, 'ready', 'ready'); touch('touchend'); eq(runs, 1, 'runs'); eq(el.getAttribute('aria-busy'), 'true', 'busy');
-  await sleep(80); eq(el.dataset.state, 'idle', 'settled'); await p.refresh(); eq(el.dataset.state, 'idle', 'settled after error');
+  await sleep(80); eq(el.dataset.state, 'done', 'result'); ok(!el.hasAttribute('aria-busy'), 'not busy');
+  const shown = $('.reply-pull-to-refresh__indicator'); eq(getComputedStyle(shown, '::after').content, '"Up to date"', 'visible result'); eq(getComputedStyle(shown, '::before').display, 'none', 'no spinner');
+  await sleep(1050); eq(el.dataset.state, 'idle', 'settled'); await p.refresh(); eq(el.dataset.state, 'idle', 'settled after error');
   const note = el.nextElementSibling; ok(note?.matches('.reply-error') && note.checkVisibility(), 'visible message'); eq(el.getAttribute('aria-describedby'), note.id, 'linked');
-  await p.refresh(); ok(!$('.reply-error'), 'cleared by the next try');
+  await p.refresh(); ok(!$('.reply-error'), 'cleared by the next try'); eq(el.dataset.state, 'done', 'done');
+  touch('touchstart', 0); touch('touchmove', 30); eq(el.dataset.state, 'pulling', 'can pull again at once'); ok(!shown.hasAttribute('data-message'), 'message gone'); touch('touchend');
+  const quiet = mi.createPullToRefresh(el, { messages: { done: '' } }); await quiet.refresh(); eq(el.dataset.state, 'idle', 'no message, no wait');
+});
+await test('pull to refresh: leaves sideways swipes and small movements alone', () => {
+  use('pull-to-refresh'); const el = $('#feed'); mi.createPullToRefresh(el);
+  // True when the library left the event to the browser.
+  const touch = (type, x, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })] }));
+  const pull = () => Number(el.style.getPropertyValue('--reply-pull'));
+  touch('touchstart', 0, 0); ok(touch('touchmove', 3, 5), 'too small to tell'); eq(pull(), 0, 'not moved');
+  ok(touch('touchmove', 30, 20), 'sideways'); ok(touch('touchmove', 30, 200), 'stays sideways'); eq(pull(), 0, 'still not moved'); touch('touchend');
+  touch('touchstart', 0, 0); ok(!touch('touchmove', 5, 12), 'a pull'); ok(pull() > 0 && pull() < 5, 'starts gently'); ok(!touch('touchmove', 90, 40), 'stays a pull'); ok(pull() > 20, 'follows');
+  touch('touchmove', 90, -20); eq(pull(), 0, 'back to the top'); touch('touchend'); ok(!el.hasAttribute('data-dragging'), 'let go'); eq(el.dataset.state, 'idle', 'idle');
 });
 await test('toggle: rolls back on failure; newer change wins', async () => {
   use('toggle'); const t = $('#digest-toggle');
@@ -201,7 +226,7 @@ await test('like: count, pressed, rollback', async () => {
   mi.createLikeButton(b, { onToggle: async () => { await sleep(10); if (fail) throw new Error('x'); }, onError: () => {} });
   b.click(); eq(b.getAttribute('aria-pressed'), 'true', 'pressed'); eq($('.reply-like-button__count').textContent, '129', 'count'); ok(b.hasAttribute('data-burst'), 'burst');
   await sleep(30); fail = true; b.click(); eq($('.reply-like-button__count').textContent, '128', 'optimistic'); await sleep(30);
-  eq($('.reply-like-button__count').textContent, '129', 'rolled back'); eq(b.getAttribute('aria-pressed'), 'true', 'still liked');
+  eq($('.reply-like-button__count').textContent, '129', 'rolled back'); eq(b.getAttribute('aria-pressed'), 'true', 'still liked'); eq($('.reply-error')?.textContent, 'Couldn’t save that. Try again.', 'message fits an unlike too');
   ok(b.nextElementSibling?.matches('.reply-error') && b.nextElementSibling.checkVisibility(), 'visible message');
   fail = false; b.click(); ok(!$('.reply-error'), 'cleared by the next press'); await sleep(30); ok(!$('.reply-error'), 'stays clear');
 });
@@ -213,6 +238,27 @@ await test('list: focus moves to neighbor, then to the list', async () => {
   use('animated-list'); const ul = $('ul'); const l = mi.createAnimatedList(ul); const [a, b] = ul.children;
   $('button', a).focus(); const done = l.remove(a); eq(document.activeElement, $('button', b), 'neighbor'); await done; eq(ul.children.length, 1, 'removed');
   const last = l.remove(b); eq(document.activeElement, ul, 'list'); await last; eq(ul.children.length, 0, 'empty');
+});
+await test('list: a change mid-animation carries on, without a jump', async () => {
+  use('animated-list'); const ul = $('ul'); const l = mi.createAnimatedList(ul); const last = ul.children[1]; const top = () => last.getBoundingClientRect().top;
+  const add = () => l.update(() => { const li = document.createElement('li'); li.textContent = 'New'; ul.prepend(li); return undefined; });
+  const start = top(); add(); ok(Math.abs(top() - start) < 1, 'first change starts in place');
+  await sleep(40); const [first] = ul.children; const mid = top(); const opacity = Number(getComputedStyle(first).opacity);
+  add(); ok(Math.abs(top() - mid) < 1, `no jump: ${top() - mid}`); ok(Math.abs(getComputedStyle(first).opacity - opacity) < 0.05, 'fade carries on');
+  await sleep(400); ok(Math.abs(top() - start - 2 * first.offsetHeight) < 1, 'ends in the right place'); eq(getComputedStyle(first).opacity, '1', 'fully visible');
+});
+await test('list: the gap closes while the item fades', async () => {
+  use('animated-list'); const ul = $('ul'); const l = mi.createAnimatedList(ul); const [a, b] = ul.children;
+  const [atA, atB] = [a, b].map((el) => el.getBoundingClientRect().top); const done = l.remove(a);
+  ok(Math.abs(a.getBoundingClientRect().top - atA) < 1 && Math.abs(b.getBoundingClientRect().top - atB) < 1, 'nothing jumps'); ok(b.getAnimations().length, 'neighbor is already moving');
+  const [move] = b.getAnimations(); await done; ok(!a.isConnected, 'removed'); ok(b.getAnimations().includes(move) || move.playState === 'finished', 'same move goes on');
+  await sleep(300); ok(Math.abs(b.getBoundingClientRect().top - atA) < 1, 'gap closed');
+});
+await test('number: quick updates show at once', async () => {
+  use('animated-number'); const n = mi.createAnimatedNumber($('#total'), { value: 0 }); const shown = () => $('[aria-hidden]').textContent;
+  n.set(0); n.set(1000); ok(shown() !== '1,000', 'the first change counts'); await sleep(50);
+  for (const value of [2000, 3000, 4000]) { n.set(value); eq(shown(), value.toLocaleString('en'), 'no lag'); await sleep(50); }
+  await sleep(550); n.set(5000); ok(shown() !== '5,000', 'counts again after a pause'); await sleep(750); eq(shown(), '5,000', 'arrives');
 });
 await test('number: spoken value is final at once, visible value arrives', async () => {
   use('animated-number'); const n = mi.createAnimatedNumber($('#total'), { value: 10 }); n.set(1500);

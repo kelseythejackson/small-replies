@@ -11,7 +11,7 @@ Shows an action is running, then whether it worked, in the place people are alre
 | --- | --- | --- |
 | Label and icon swap | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Spinner turn | 800ms (`loop`) | linear |
-| Error shake | 320ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
+| Error shake | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
 ## HTML and JavaScript
 

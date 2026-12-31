@@ -9,7 +9,7 @@ Opens a section in place, so people keep their position on the page.
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
-| Height | 320ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Height | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Content fade | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Chevron | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 

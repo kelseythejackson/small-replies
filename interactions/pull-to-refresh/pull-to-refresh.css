@@ -24,6 +24,13 @@
   border-radius: 50%;
   transform: rotate(calc(var(--reply-pull-progress) * 270deg));
 }
+/* After a refresh, the message takes the spinner's place while the list slides back. */
+.reply-pull-to-refresh__indicator[data-message]::before { display: none; }
+.reply-pull-to-refresh__indicator[data-message]::after {
+  content: attr(data-message);
+  font-size: 14px;
+  animation: reply-appear var(--reply-duration-fast) var(--reply-ease-out);
+}
 .reply-pull-to-refresh[data-state='ready'] .reply-pull-to-refresh__indicator { color: var(--reply-color-text); }
 .reply-pull-to-refresh[data-state='refreshing'] .reply-pull-to-refresh__indicator::before {
   animation: var(--reply-anim-spin) var(--reply-duration-loop) linear infinite;

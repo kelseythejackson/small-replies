@@ -101,7 +101,7 @@ Pass these to `createLikeButton(element, options)`. The React version takes the 
 | --- | --- | --- | --- |
 | `onToggle` | `(liked) => Promise or void` | – | Saves the change. If it rejects, the button goes back. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
-| `errorMessage` | `string` | `"That like didn’t stick. Try again."` | Shown and announced when saving fails. |
+| `errorMessage` | `string` | `"Couldn’t save that. Try again."` | Shown and announced when saving fails. |
 
 In HTML, set the starting count with `data-reply-count`, including the person's own like.
 

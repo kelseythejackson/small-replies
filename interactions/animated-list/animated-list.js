@@ -2,36 +2,71 @@ import { announce } from '../../shared/a11y.js';
 import { animate, prefersReducedMotion } from '../../shared/motion.js';
 import { once } from '../../shared/setup.js';
 
+const ID = 'reply-list';
+const running = (el) => el.getAnimations().filter((animation) => animation.id === ID);
+const stop = (el) => running(el).forEach((animation) => animation.cancel());
+
+/** Where an item is on screen, and where it is headed if it is still moving. */
+function measure(el) {
+  const { top } = el.getBoundingClientRect();
+  if (!running(el).length) return { top, target: top, opacity: 1 };
+  const style = getComputedStyle(el);
+  return { top, target: top - new DOMMatrix(style.transform).m42, opacity: Number(style.opacity) };
+}
+
 /**
  * Animates items as they enter, leave and move (FLIP: measure, change, play).
  * `mutate` is where the DOM changes, so any renderer can supply its own.
+ * A change during an animation carries on from where each item is on screen.
  */
 export const createAnimatedList = once(function createAnimatedList(list) {
+  const measureAll = () => new Map([...list.children].map((el) => [el, measure(el)]));
+
   /**
    * Runs `mutate`, fades in new items and slides the rest to their new place.
    * If the DOM changes a moment later, as in Vue, return a promise from `mutate`.
    */
   function update(mutate) {
-    const before = new Map([...list.children].map((el) => [el, el.getBoundingClientRect().top]));
+    const before = measureAll();
     const pending = mutate();
     if (typeof pending?.then === 'function') return pending.then(() => play(before));
     play(before);
   }
 
   function play(before) {
-    for (const el of list.children) {
-      if (!before.has(el)) {
-        animate(el, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }]);
+    const after = measureAll(); // all of them before any animation starts
+    for (const [el, { target }] of after) {
+      if (el.inert) continue; // on its way out
+      const was = before.get(el);
+      if (!was) {
+        animate(el, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { id: ID });
         continue;
       }
-      const moved = before.get(el) - el.getBoundingClientRect().top;
-      if (moved && !prefersReducedMotion()) {
-        animate(el, [{ transform: `translateY(${moved}px)` }, { transform: 'none' }], { duration: 'slow' });
-      }
+      if (Math.abs(was.target - target) < 0.5) continue; // same place, or already on the way there
+      stop(el);
+      if (prefersReducedMotion() && was.opacity === 1) continue;
+      const fade = was.opacity < 1; // it was still entering
+      animate(el, [
+        { transform: `translateY(${was.top - target}px)`, ...(fade && { opacity: was.opacity }) },
+        { transform: 'none', ...(fade && { opacity: 1 }) },
+      ], { duration: 'slow', id: ID });
     }
   }
 
-  /** Fades an item out, removes it, then closes the gap. */
+  /** Lifts an item out of the layout, exactly where it is, so the gap can close while it fades. */
+  function lift(item) {
+    const { top, target } = measure(item);
+    const { offsetTop, offsetLeft } = item;
+    const { width, height } = item.getBoundingClientRect();
+    stop(item);
+    Object.assign(item.style, {
+      position: 'absolute', top: `${offsetTop}px`, left: `${offsetLeft}px`, margin: '0',
+      boxSizing: 'border-box', width: `${width}px`, height: `${height}px`, pointerEvents: 'none',
+    });
+    return top - target;
+  }
+
+  /** Fades an item out while the gap closes, then removes it. */
   async function remove(item, { mutate = () => item.remove(), message = 'Item removed' } = {}) {
     if (item.inert) return; // already leaving
     // Focus would be lost with the item, so hand it to a neighbor first.
@@ -41,11 +76,15 @@ export const createAnimatedList = once(function createAnimatedList(list) {
       if (target === list) list.tabIndex = -1;
       target.focus();
     }
+    const { opacity } = measure(item);
     item.inert = true;
     if (message) announce(message);
+    let y = 0;
+    // Reduced motion: the others would jump onto the fading item, so they wait for it.
+    if (!prefersReducedMotion()) update(() => { y = lift(item); });
     await animate(item, [
-      { opacity: 1, transform: 'none' },
-      { opacity: 0, transform: 'translateX(-16px)' },
+      { opacity, transform: `translateY(${y}px)` },
+      { opacity: 0, transform: `translate(-16px, ${y}px)` },
     ], { duration: 'fast', easing: 'in', fill: 'forwards' });
     await update(mutate);
   }

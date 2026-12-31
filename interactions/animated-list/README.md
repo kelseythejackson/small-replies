@@ -11,7 +11,7 @@ Shows which item came or went, and where the others moved.
 | --- | --- | --- |
 | Enter | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Leave | 150ms (`fast`) | `in` cubic-bezier(0.4, 0, 1, 1) |
-| Move | 320ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Move | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
 ## HTML and JavaScript
 
@@ -154,7 +154,7 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 | Method | What it does |
 | --- | --- |
 | `update(change)` | Runs `change`, which edits the list, and animates the difference. If `change` returns a promise, it waits for that first. |
-| `remove(item, { mutate, message })` | Fades an item out, then removes it. `mutate` replaces the default removal. `message` is announced: "Item removed" by default. |
+| `remove(item, { mutate, message })` | Fades an item out while the gap closes, then removes it. `mutate` replaces the default removal. `message` is announced: "Item removed" by default. |
 | `destroy()` | Removes the listeners and anything it added. |
 
 `useAnimatedList()` takes no options and returns `{ ref, update, remove }`. Here `remove(item, setState, { message })` takes your state change second.

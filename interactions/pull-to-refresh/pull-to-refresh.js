@@ -3,11 +3,14 @@ import { once } from '../../shared/setup.js';
 
 const MAX_PULL = 120;
 const REST = 56;
+const SLOP = 8; // px before a drag counts as a pull, or as a sideways swipe
+const DONE_FOR = 1000; // ms the result stays in view
 
 /**
  * A gesture can't be the only way to refresh. Always pair this with a visible
- * button that calls refresh() (WCAG 2.5.7). If refreshing fails, messages.error
- * appears after the list and stays until the next try.
+ * button that calls refresh() (WCAG 2.5.7). messages.done
+ * shows above the list for a moment. If refreshing fails, messages.error appears
+ * after the list and stays until the next try.
  * @param {HTMLElement} scroller
  * @param {object} options
  * @param {() => Promise<any>} options.onRefresh
@@ -26,7 +29,11 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
   const ac = new AbortController();
   const { signal } = ac;
   const note = createErrorNote(scroller);
+  const indicator = scroller.querySelector('.reply-pull-to-refresh__indicator');
+  let startX = 0;
   let startY = null;
+  let pulling = false; // the drag is a pull for sure
+  let timer;
   let pull = 0;
   let refreshing = false;
 
@@ -35,17 +42,27 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
     scroller.style.setProperty('--reply-pull', px);
     scroller.style.setProperty('--reply-pull-progress', Math.min(px / threshold, 1));
   }
-  function start(y) {
-    if (!refreshing && scroller.scrollTop <= 0) startY = y;
+  function start(x, y) {
+    pulling = false;
+    if (refreshing || scroller.scrollTop > 0) return;
+    startX = x;
+    startY = y;
   }
-  function move(y, event) {
+  function move(x, y, event) {
     if (startY === null) return;
-    const distance = y - startY;
-    if (distance <= 0) {
-      if (pull) setPull(0);
-      else startY = null; // scrolling down the list: leave it to the browser
-      return;
+    const across = Math.abs(x - startX);
+    const down = y - startY;
+    if (!pulling) {
+      if (Math.max(across, Math.abs(down)) < SLOP) return;
+      if (down <= across) { // a sideways swipe or a scroll: leave it to the browser
+        startY = null;
+        return;
+      }
+      pulling = true;
+      clearTimeout(timer);
+      indicator?.removeAttribute('data-message');
     }
+    const distance = Math.max(0, down - SLOP); // starts from 0, so the list does not jump
     if (event.cancelable) event.preventDefault();
     scroller.setAttribute('data-dragging', '');
     // Resistance: moves freely at first, then approaches MAX_PULL.
@@ -55,6 +72,8 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
   function end() {
     if (startY === null) return;
     startY = null;
+    if (!pulling) return;
+    pulling = false;
     scroller.removeAttribute('data-dragging');
     if (pull >= threshold) refresh();
     else settle();
@@ -68,7 +87,11 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
   async function refresh() {
     if (refreshing) return;
     refreshing = true;
+    startY = null;
+    clearTimeout(timer);
     note.clear();
+    indicator?.removeAttribute('data-message');
+    scroller.removeAttribute('data-dragging');
     scroller.dataset.state = 'refreshing';
     scroller.setAttribute('aria-busy', 'true');
     setPull(REST);
@@ -83,25 +106,30 @@ export const createPullToRefresh = once(function createPullToRefresh(scroller, {
     }
     refreshing = false;
     scroller.removeAttribute('aria-busy');
-    settle();
     if (signal.aborted) return;
+    if (failed || !text.done) settle();
     if (failed) note.show(text.error); // also announces it
-    else if (text.done) announce(text.done);
+    else if (text.done) {
+      announce(text.done);
+      scroller.dataset.state = 'done';
+      indicator?.setAttribute('data-message', text.done);
+      timer = setTimeout(settle, DONE_FOR);
+    }
   }
 
-  scroller.addEventListener('touchstart', (e) => { if (e.touches.length === 1) start(e.touches[0].clientY); }, { signal, passive: true });
-  scroller.addEventListener('touchmove', (e) => move(e.touches[0].clientY, e), { signal, passive: false });
+  scroller.addEventListener('touchstart', (e) => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { signal, passive: true });
+  scroller.addEventListener('touchmove', (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { signal, passive: false });
   scroller.addEventListener('touchend', end, { signal });
-  scroller.addEventListener('touchcancel', () => { startY = null; if (!refreshing) settle(); }, { signal });
+  scroller.addEventListener('touchcancel', () => { startY = null; if (pulling) settle(); pulling = false; }, { signal });
 
   if (mouse) {
     scroller.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('a, button, input, textarea, select')) start(e.clientY);
+      if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('a, button, input, textarea, select')) start(e.clientX, e.clientY);
     }, { signal });
-    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e.clientY, e); }, { signal });
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e.clientX, e.clientY, e); }, { signal });
     addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') end(); }, { signal });
   }
 
   settle();
-  return { refresh, destroy() { ac.abort(); note.clear(); settle(); } };
+  return { refresh, destroy() { ac.abort(); note.clear(); clearTimeout(timer); indicator?.removeAttribute('data-message'); settle(); } };
 });
