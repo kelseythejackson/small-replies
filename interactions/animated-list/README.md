@@ -170,7 +170,7 @@ Needs Svelte 5.29 or newer, for `{@attach}`.
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
 - **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/animated-list/animated-list.css](animated-list.css)
-- **JavaScript:** [interactions/animated-list/animated-list.js](animated-list.js), [shared/a11y.js](../../shared/a11y.js), [shared/messages.js](../../shared/messages.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
+- **JavaScript:** [interactions/animated-list/animated-list.js](animated-list.js), [shared/a11y.js](../../shared/a11y.js), [shared/flip.js](../../shared/flip.js), [shared/motion.js](../../shared/motion.js), [shared/messages.js](../../shared/messages.js), [shared/setup.js](../../shared/setup.js)
 - **React, as well:** [interactions/animated-list/useAnimatedList.jsx](useAnimatedList.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
 
 The HTML example also borrows styles from [button](../../interactions/button/button.css) and [toast](../../interactions/toast/toast.css). You only need them if you keep that markup.

@@ -5,6 +5,9 @@ import { setupNight } from './night.js';
 import { setupFavicon } from './favicon.js';
 import { setupReplies } from './replies.js';
 import { drawHeap, drawWord, playable, shapes, wave } from './bits.js';
+import { stylesReady } from './styles.js';
+
+await stylesReady();
 
 const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;

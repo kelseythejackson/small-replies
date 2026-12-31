@@ -10,7 +10,7 @@ const petals = (count, outer, inner) => {
 };
 const rays = Array.from({ length: 12 }, (_, i) => `<path d="M0-9V-19" transform="rotate(${i * 30})"/>`).join('');
 
-export const shapes = {
+const drawings = {
   toggle: '<rect class="a" x="-27" y="-15" width="54" height="30" rx="15"/><circle class="b slide" cx="-12" r="10"/>',
   check: '<rect class="a" x="-18" y="-18" width="36" height="36" rx="9"/><path class="mark" pathLength="1" d="M-9 1l6 7 12-14"/>',
   radio: '<circle class="a" r="19"/><circle class="b" r="12"/><circle class="dot" r="5.5"/>',
@@ -26,6 +26,13 @@ export const shapes = {
   key: '<rect class="a" x="-19" y="-18" width="38" height="38" rx="8"/><rect class="b press" x="-13" y="-16" width="26" height="25" rx="6"/><path class="press" d="M-6-3.5H6M1-8.5l5 5-5 5"/>',
   star: `<path class="a turn" d="${petals(5, 21, 10)}"/>`,
 };
+const wide = new Set(['toggle', 'slider', 'typing']);
+/* The pointer only meets one clear area that never moves. If it met the parts, one sliding
+   under a still pointer would count as a new hover, and switch the control back and forth. */
+const hitArea = (kind) => (wide.has(kind)
+  ? '<rect x="-28" y="-15" width="56" height="30" rx="15" fill="none" stroke="none" pointer-events="all"/>'
+  : '<circle r="21" fill="none" stroke="none" pointer-events="all"/>');
+export const shapes = Object.fromEntries(Object.entries(drawings).map(([kind, drawing]) => [kind, `<g pointer-events="none">${drawing}</g>${hitArea(kind)}`]));
 const kinds = Object.keys(shapes);
 
 /* Seeded, so the artwork is the same on every visit. */

@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.5.0 (not released yet)
+
+### Check before you upgrade
+
+- **Dialog:** a press outside no longer closes a dialog that contains fields, so a stray press does not lose what people typed. Escape still closes it. Set `closeOnBackdrop` to `true` or `false` to decide yourself.
+- **Animated number:** it shows the decimals of the value it counts to, up to 3, instead of rounding. Pass `format` to round. It counts in 280ms instead of 500ms, with `--reply-duration-slow` and `--reply-ease-out`.
+- **Menu:** the item under the pointer takes focus, so only one is ever highlighted. Style `.reply-menu__item:focus`; there is no hover style anymore.
+- **Pull to refresh:** the result stays for 600ms instead of a second.
+- **Character counter:** the count shows only near the limit. `warnAt` is now a tenth of `max`, at least 5, instead of always 20. To show the count all the time, set `warnAt` to the same number as `max`. In React, the ring needs the `ring` prop.
+- **Validated form:** the green tick shows only after an error is fixed or one of your `validators` passes, not on every filled field.
+- **Copy and loading button:** they no longer shake on an error. The color, icon and message stay.
+
+### Added
+
+- **Password field:** `createPasswordField` and `<PasswordField>` check off each requirement while people type, and show or hide the password. It works alone and in a validated form.
+- **Autosave status:** `createAutosaveStatus` and `<AutosaveStatus>` save after a pause in typing and show Saving, Saved or Couldn’t save, with a retry button.
+- **Reorderable list:** `createReorderableList` and `useReorderableList` let people drag items into order. The others open a gap where it will land. Move buttons do the same without dragging, as WCAG 2.5.7 asks.
+- **File upload:** `createFileUpload` and `<FileUpload>` take dropped or chosen files, with progress, cancel and retry for each.
+- **Segmented control** and **radio group:** `createSegmentedControl`, `<SegmentedControl>` and `<RadioGroup>`, made of native radios.
+- **Connection status:** `createConnectionStatus` and `<ConnectionStatus>` show a banner while the connection is gone, and say briefly when it is back.
+- **Notification badge:** `createNotificationBadge` and `<NotificationBadge>` show a count that pops once when it goes up.
+- **Load more:** a recipe with the loading button and the animated list. Focus continues at the first new item.
+- Toast: `show()` also returns `update()`, `promise()` follows one task in one toast, and the type `loading` shows a spinner.
+- Skeleton: `set()` also shows `empty` and `error`, each with its own part in the markup. In React, use `state`, `empty` and `error`.
+- Toggle and like button: `set()` shows a change from elsewhere, such as newer data, without calling `onChange`. In React, `LikeButton` follows its `count`.
+- React tabs: `defaultTab` picks the tab that starts selected.
+- React accordion: `defaultOpen` also takes a list.
+- Button: a danger style, `reply-button--danger` or `<Button danger>`, solid or `quiet`. Its text color is the new token `--reply-color-on-danger`.
+- `init()` warns in the console about names it does not know, interactions that need a `create*()` call, and missing markup. One broken element no longer stops the rest.
+- `create*()` functions say which element or class is missing, instead of "Cannot read properties of null".
+- Tooltip: right after one closes, the next opens without a wait, and only one shows at a time.
+- Animated list: items also slide sideways, such as in a grid.
+
+### Fixed
+
+- Right-to-left pages: with `dir="rtl"`, the toggle, progress bar, skeleton, menu, toasts, tooltip, animated list and the icon in form fields now mirror, as tabs already did. The new token `--reply-dir` helps your own CSS do the same.
+- Accordion: panels seemed to jump open and shut, because most of the movement was over in a few frames. The height, fade and arrow now ease in and out together.
+- Button: the `hidden` attribute now hides it.
+- Toasts: older ones jumped when a new one arrived. They now slide. A leaving toast also grew by 18px first, which pushed the ones above it.
+
 ## 0.4.0
 
 ### Check before you upgrade

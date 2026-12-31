@@ -49,5 +49,16 @@ export const createToggle = once(function createToggle(input, {
     }
   }, { signal: ac.signal });
 
-  return { destroy() { ac.abort(); error.clear(); input.removeAttribute('aria-busy'); } };
+  return {
+    /** For a change from elsewhere. It counts as saved, so a save still running no longer decides. */
+    set(checked) {
+      savedBy = ++latest;
+      saved = checked;
+      failed = false;
+      input.checked = checked;
+      input.removeAttribute('aria-busy');
+      error.clear();
+    },
+    destroy() { ac.abort(); error.clear(); input.removeAttribute('aria-busy'); },
+  };
 });

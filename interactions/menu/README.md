@@ -106,7 +106,7 @@ Pass these to `createMenu(element, options)`. The React version takes the same n
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `onSelect` | `(value, item) => void` | – | Runs when an item is chosen. `value` is its `data-value`, or its text. | – |
-| `align` | `"start" or "end"` | `"start"` | Which edge of the button the list lines up with. Use `end` for a button at the right of a card or toolbar. | `data-reply-align` |
+| `align` | `"start" or "end"` | `"start"` | Which edge of the button the list lines up with. Use `end` for a button at the end of a card or toolbar. | `data-reply-align` |
 
 `createMenu(element, options)` returns:
 

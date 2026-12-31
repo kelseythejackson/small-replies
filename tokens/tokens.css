@@ -25,6 +25,9 @@
     --reply-anim-slide: reply-slide;
     --reply-anim-burst: reply-burst;
 
+    /* 1, or -1 where the page reads right to left. Multiplies sideways movement. Set below. */
+    --reply-dir: 1;
+
     /* Color. light-dark() follows the page's color-scheme. */
     --reply-color-text: light-dark(#1f1f21, #f1f1f3);
     --reply-color-muted: light-dark(#5e5e66, #a6a6b0);
@@ -35,6 +38,7 @@
     --reply-color-on-accent: light-dark(#ffffff, #1c1c20);
     --reply-color-success: light-dark(#17754a, #5fcf98);
     --reply-color-danger: light-dark(#bd2a1c, #ff9385);
+    --reply-color-on-danger: light-dark(#ffffff, #1c1c20);
     --reply-color-like: light-dark(#d0215a, #ff7ba3);
     --reply-color-focus: light-dark(#1f5fd6, #8ab4ff);
 
@@ -43,6 +47,10 @@
     --reply-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
     --reply-z-toast: 1000;
   }
+
+  /* From the dir attribute, on the page or on part of it. */
+  :is([dir], bdi):dir(rtl) { --reply-dir: -1; }
+  :is([dir], bdi):dir(ltr) { --reply-dir: 1; }
 
   /* Reduced motion: keep fades and color, drop travel, scaling and loops.
      <html data-reply-motion="reduce | full"> overrides the system setting,

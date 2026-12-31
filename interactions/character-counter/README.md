@@ -1,7 +1,7 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
 # Character counter
 
-Shows how much room is left before people run out.
+Stays quiet until people are close to the limit, then shows how much room is left.
 
 **When to use:** Bios, messages, and anything with a real limit.
 
@@ -9,8 +9,7 @@ Shows how much room is left before people run out.
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
-| Ring | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
-| Color | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Ring, if you add it | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Announce after pause | 1000ms | – |
 
 ## HTML and JavaScript
@@ -22,12 +21,9 @@ Shows how much room is left before people run out.
 
 <div class="reply-character-counter" id="bio-counter" data-reply="character-counter" data-reply-max="60">
   <label class="reply-label" for="bio">Short bio</label>
-  <textarea class="reply-input" id="bio" rows="2">Designer and part-time beekeeper.</textarea>
+  <textarea class="reply-input" id="bio" rows="2">Designer, part-time beekeeper, and maker of tiny ceramics.</textarea>
   <div class="reply-character-counter__status">
     <span class="reply-character-counter__text"></span>
-    <svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/>
-    </svg>
   </div>
 </div>
 ```
@@ -55,7 +51,7 @@ import { CharacterCounter } from 'small-replies/react';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createCharacterCounter } from 'small-replies';
 
-const bio = ref('Designer and part-time beekeeper.');
+const bio = ref('Designer, part-time beekeeper, and maker of tiny ceramics.');
 const root = ref(null);
 let counter;
 onMounted(() => {
@@ -70,9 +66,6 @@ onBeforeUnmount(() => counter.destroy());
     <textarea v-model="bio" class="reply-input" id="bio" rows="2"></textarea>
     <div class="reply-character-counter__status">
       <span class="reply-character-counter__text"></span>
-      <svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/>
-      </svg>
     </div>
   </div>
 </template>
@@ -84,7 +77,7 @@ onBeforeUnmount(() => counter.destroy());
 <script>
   import { createCharacterCounter } from 'small-replies';
 
-  let bio = $state('Designer and part-time beekeeper.');
+  let bio = $state('Designer, part-time beekeeper, and maker of tiny ceramics.');
 </script>
 
 <div {@attach (el) => createCharacterCounter(el, { max: 60 }).destroy} class="reply-character-counter">
@@ -92,9 +85,6 @@ onBeforeUnmount(() => counter.destroy());
   <textarea bind:value={bio} class="reply-input" id="bio" rows="2"></textarea>
   <div class="reply-character-counter__status">
     <span class="reply-character-counter__text"></span>
-    <svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/>
-    </svg>
   </div>
 </div>
 ```
@@ -108,8 +98,16 @@ Pass these to `createCharacterCounter(element, options)`. The React version take
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `max` | `number` | `140` | The limit. An emoji usually counts as one. | `data-reply-max` |
-| `warnAt` | `number` | `20` | How many characters are left when the warning color and announcements start. | – |
+| `warnAt` | `number` | a tenth of `max`, at least 5 | How many characters are left when the count and the announcements start. | – |
 | `messages` | `{ limit, left, over, spokenLeft, spokenOver }` | `"Up to 60 characters", "12 left", "3 over", "12 characters left", "3 characters over"` | Functions that take the number and return the text. `limit` describes the field, `left` and `over` are shown, and the spoken ones are announced. | – |
+
+To always show the length, add a ring after the text, or pass `ring` in React:
+
+```html
+<svg class="reply-character-counter__ring" viewBox="0 0 20 20" aria-hidden="true">
+  <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="100"/>
+</svg>
+```
 
 `createCharacterCounter(element, options)` returns:
 
@@ -124,6 +122,7 @@ React only:
 | --- | --- | --- | --- |
 | `label` | `string` | required | The field label. |
 | `rows` | `number` | `3` | Height of the text area. |
+| `ring` | `boolean` | `false` | Also shows the length as a ring that fills. |
 
 ## Accessibility
 

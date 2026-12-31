@@ -30,7 +30,7 @@ async function importsOf(path, found = new Set()) {
 }
 
 const cell = (text) => text.replace(/\|/g, '\\|');
-const literal = (text) => (/^(–|required|does nothing|logs to the console|the browser's message|whole number in the page language)$/.test(text) ? text : `\`${text}\``);
+const literal = (text) => (text.includes('`') || /^(–|required|the first tab|does nothing|logs to the console|the browser's message|the default message|English texts|what the browser says|moves the element|the number in the page language)$/.test(text) ? text : `\`${text}\``);
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
 
 function reference(c) {

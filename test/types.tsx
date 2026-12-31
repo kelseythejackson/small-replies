@@ -48,6 +48,9 @@ function List() {
   const { ref, update, remove } = R.useAnimatedList();
   const typed = R.useAnimatedList<HTMLUListElement>();
   const messages = R.useToast();
+  const { move } = R.useReorderableList((from, to) => [from.toFixed(), to.toFixed()]);
+  move(0, 1)?.then(() => {});
+  messages.promise(Promise.resolve(3), { loading: 'a', success: (count) => count.toFixed(), error: 'b' })?.update({ message: 'c', action: undefined });
   update(() => {});
   return (
     <>
@@ -61,7 +64,7 @@ const controls = createRef<R.PullToRefreshControls>();
 export const app = (
   <R.ToastProvider max={3}>
     <List />
-    <R.Button quiet ref={createRef<HTMLButtonElement>()} onClick={(event) => event.currentTarget.blur()} aria-label="x">Save</R.Button>
+    <R.Button quiet danger ref={createRef<HTMLButtonElement>()} onClick={(event) => event.currentTarget.blur()} aria-label="x">Save</R.Button>
     <R.ValidatedForm onSubmit={(data) => save(data)} className="wide" fieldsKey={2}>
       <R.Field label="Email" name="email" type="email" required error="Enter an email" ref={createRef<HTMLInputElement>()} />
       <R.LoadingButton type="submit">Send</R.LoadingButton>
@@ -73,10 +76,23 @@ export const app = (
     <R.PullToRefresh label="Inbox" controls={controls} onRefresh={() => fetch('/inbox')}><p>Mail</p></R.PullToRefresh>
     <button onClick={() => controls.current?.refresh()}>Refresh</button>
     <R.Skeleton loading lines={2}>Text</R.Skeleton>
-    <R.Accordion items={[{ id: 'a', title: 'A', content: <p /> }]} headingLevel={2} onChange={(id, open, index) => [id.trim(), open.valueOf(), index.toFixed()]} />
+    <R.Accordion items={[{ id: 'a', title: 'A', content: <p /> }]} headingLevel={2} defaultOpen={['a']} onChange={(id, open, index) => [id.trim(), open.valueOf(), index.toFixed()]} />
+    <R.AutosaveStatus value={{ title: 'a' }} save={(draft) => fetch(`/drafts/${draft.title.trim()}`)} delay={500} warnOnLeave={false} controls={createRef<R.AutosaveControls>()} />
+    <R.PasswordField label="Password" name="pw" autoComplete="new-password" rules={[{ label: '12 characters', pattern: '.{12,}' }]} messages={{ progress: (met, total) => `${met}/${total}` }} ref={createRef<HTMLInputElement>()} />
+    <R.Tabs items={[{ id: 'a', label: 'A', content: 'a' }]} defaultTab="a" />
     <R.Tooltip text="Saves a draft"><button>Save</button></R.Tooltip>
     <R.Dialog open title={<em>Sure?</em>} closeOnBackdrop={false} onClose={(value) => value.trim()} ref={createRef<HTMLDialogElement>()}>Text</R.Dialog>
     <R.AnimatedNumber value={3} format={(value) => value.toFixed()} />
+    <R.FileUpload upload={(file, { signal, onProgress }) => { onProgress(1); return fetch(`/${file.name}`, { signal }); }} maxSize={5} accept=".pdf" onChange={(files) => files.map(({ file }) => file.size)}>Drop</R.FileUpload>
+    <R.RadioGroup legend="Plan" options={[{ value: 'a', label: 'A', disabled: true }]} defaultValue="a" onChange={(value) => value.trim()} />
+    <R.SegmentedControl legend="View" options={[{ value: 'a', label: <em>A</em> }]} onChange={(value) => value.trim()} />
+    <R.NotificationBadge count={3} messages={{ label: (count) => count.toFixed() }} />
+    <R.ConnectionStatus online={false} onChange={(online) => online.valueOf()} />
+    <R.Skeleton state="empty" empty={<p />} error={<p />}>Text</R.Skeleton>
+    {/* @ts-expect-error: a state that does not exist */}
+    <R.Skeleton state="broken" />
+    {/* @ts-expect-error: the count is required */}
+    <R.NotificationBadge />
     {/* @ts-expect-error: the label is required */}
     <R.ProgressBar value={3} />
     {/* @ts-expect-error: it keeps its own state */}

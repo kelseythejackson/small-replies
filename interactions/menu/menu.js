@@ -1,6 +1,6 @@
 import { ensureId } from '../../shared/a11y.js';
-import { duration } from '../../shared/motion.js';
-import { once } from '../../shared/setup.js';
+import { directionOf, duration } from '../../shared/motion.js';
+import { lacks, once } from '../../shared/setup.js';
 
 const GAP = 6; // between the button and the list
 const EDGE = 8; // between the list and the edge of the window
@@ -33,21 +33,31 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
   });
 
   const isOpen = () => root.hasAttribute('data-open');
+  /** The left edge of the list when it lines up with the start or the end of the button. */
+  function leftFor(end) {
+    const { left, right } = trigger.getBoundingClientRect();
+    return end === (directionOf(root) > 0) ? right - list.offsetWidth : left;
+  }
   /** Opens where there is room, and scrolls inside when neither side has enough. */
   function chooseSide() {
     list.style.maxHeight = '';
-    const { top, bottom, left } = trigger.getBoundingClientRect();
+    const { top, bottom } = trigger.getBoundingClientRect();
     const below = innerHeight - bottom - GAP - EDGE;
     const above = top - GAP - EDGE;
     const flip = list.offsetHeight > below && above > below;
     root.toggleAttribute('data-flip', flip);
-    root.toggleAttribute('data-end', align === 'end' || left + list.offsetWidth + EDGE > document.documentElement.clientWidth);
+    const fits = (end) => {
+      const left = leftFor(end);
+      return left >= EDGE && left + list.offsetWidth + EDGE <= document.documentElement.clientWidth;
+    };
+    const end = align === 'end';
+    root.toggleAttribute('data-end', !fits(end) && fits(!end) ? !end : end);
     list.style.maxHeight = `${Math.max(0, flip ? above : below)}px`;
   }
   function place() {
-    const { top, right, bottom, left } = trigger.getBoundingClientRect();
+    const { top, bottom } = trigger.getBoundingClientRect();
     const { offsetWidth: width, offsetHeight: height } = list; // without the scale of the entrance
-    const x = root.hasAttribute('data-end') ? right - width : left;
+    const x = leftFor(root.hasAttribute('data-end'));
     const y = root.hasAttribute('data-flip') ? top - GAP - height : bottom + GAP;
     const furthest = document.documentElement.clientWidth - width - EDGE;
     list.style.translate = `${Math.round(Math.max(EDGE, Math.min(x, furthest)))}px ${Math.round(y)}px`;
@@ -84,6 +94,13 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
     if (!item) return;
     close();
     onSelect?.(item.dataset.value ?? item.textContent.trim(), item);
+  }, { signal });
+
+  // Focus is the only highlight, so the pointer moves it. pointermove, not pointerenter: a list
+  // that opens or scrolls under a resting pointer must not take focus from the keyboard.
+  list.addEventListener('pointermove', (event) => {
+    const item = event.target.closest('.reply-menu__item:not(:disabled)');
+    if (event.pointerType !== 'touch' && item && item !== document.activeElement) item.focus({ preventScroll: true });
   }, { signal });
 
   list.addEventListener('keydown', (event) => {
@@ -136,4 +153,4 @@ export const createMenu = once(function createMenu(root, { onSelect, align = roo
       list.style.removeProperty('max-height');
     },
   };
-});
+}, lacks('.reply-menu__trigger', '.reply-menu__list'));

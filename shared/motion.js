@@ -21,6 +21,9 @@ export function duration(name, el) {
 /** Easing token as a CSS string: easing('out') -> "cubic-bezier(...)" */
 export const easing = (name, el) => read(`--reply-ease-${name}`, el) || 'ease';
 
+/** 1, or -1 where the text reads right to left. Multiply sideways movement by it. */
+export const directionOf = (el) => (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
+
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**

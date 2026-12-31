@@ -168,6 +168,8 @@ Pass these to `createValidatedForm(element, options)`. The React version takes t
 
 Put `data-reply-error` on an input to replace the browser's own message for it.
 
+A green tick shows only when it says something: after an error is fixed, or when one of your `validators` passes. A field that is just filled in gets none, and neither does a new value after the server refused one.
+
 A submit button with the loading button markup shows loading, success and failure by itself. It needs no `action`, and one it has is ignored. Any other submit button gets only the failure message. An `errors` entry that matches no field shows after the button.
 
 `createValidatedForm(element, options)` returns:

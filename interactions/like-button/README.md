@@ -109,14 +109,15 @@ In HTML, set the starting count with `data-reply-count`, including the person's 
 
 | Method | What it does |
 | --- | --- |
+| `set({ liked, count })` | Shows a change from elsewhere, such as newer data. It counts as saved and does not call `onChange`. Leave out what stays the same. `count` includes the person's own like. |
 | `destroy()` | Removes the listeners and anything it added. |
 
 React only:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `count` | `number` | `0` | Starting count, including the person's own like. |
-| `defaultLiked` | `boolean` | `false` | Whether it starts liked. |
+| `count` | `number` | `0` | The count, including the person's own like. The button follows when it changes. |
+| `defaultLiked` | `boolean` | `false` | Whether it starts liked. To start over with other data, change its `key`. |
 | `label` | `string` | `"Like"` | The button text. |
 
 ## Accessibility

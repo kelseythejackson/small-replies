@@ -9,9 +9,9 @@ Opens a section in place, so people keep their position on the page.
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
-| Height | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
-| Content fade | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
-| Chevron | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
+| Height | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
+| Content fade | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
+| Chevron | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
 ## HTML and JavaScript
 
@@ -146,7 +146,7 @@ React only:
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `items` | `{ id, title, content }[]` | required | The sections, in order. |
-| `defaultOpen` | `string` | – | The `id` of the section that starts open. |
+| `defaultOpen` | `string or string[]` | – | The `id` of the section that starts open, or a list of them. With `single`, only the first opens. |
 | `headingLevel` | `number` | `3` | Heading level for the titles, to fit your page outline. |
 
 ## Accessibility

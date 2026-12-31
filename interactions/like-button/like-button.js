@@ -20,7 +20,7 @@ export const createLikeButton = once(function createLikeButton(button, {
   const error = createErrorNote(button);
   const isLiked = () => button.getAttribute('aria-pressed') === 'true';
   const format = (n) => n.toLocaleString(document.documentElement.lang || undefined);
-  const base = Number(button.dataset.replyCount || 0) - (isLiked() ? 1 : 0); // everyone else's likes
+  let base = Number(button.dataset.replyCount || 0) - (isLiked() ? 1 : 0); // everyone else's likes
   let saved = isLiked();
   let savedBy = 0; // the newest request that worked
   let latest = 0;
@@ -63,6 +63,24 @@ export const createLikeButton = once(function createLikeButton(button, {
 
   render(saved);
   return {
+    /**
+     * For a change from elsewhere, without a callback or a celebration. `count` includes the
+     * person's own like. `liked` counts as saved, so a save still running no longer decides.
+     */
+    set({ liked, count }) {
+      if (liked !== undefined) {
+        savedBy = ++latest;
+        saved = liked;
+        failed = false;
+        error.clear();
+      }
+      const now = liked ?? isLiked();
+      if (count !== undefined) {
+        base = count - (now ? 1 : 0);
+        button.dataset.replyCount = count;
+      }
+      render(now);
+    },
     destroy() {
       ac.abort();
       error.clear();

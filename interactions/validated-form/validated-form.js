@@ -1,7 +1,7 @@
 import { announce, createErrorNote, describe, ensureId } from '../../shared/a11y.js';
 import { messagesFor } from '../../shared/messages.js';
 import { duration } from '../../shared/motion.js';
-import { managedForms, once } from '../../shared/setup.js';
+import { lacks, managedForms, once } from '../../shared/setup.js';
 import { createLoadingButton } from '../loading-button/loading-button.js';
 
 /**
@@ -47,6 +47,8 @@ export const createValidatedForm = once(function createValidatedForm(form, {
     error: root.querySelector('.reply-field__error'),
     dirty: false,
     server: '', // the server's message, until the value changes
+    wasWrong: false, // showed an error since the last reset
+    unsure: false, // the server refused a value, so only it can approve the next one
   }));
 
   function messageFor({ input, server }) {
@@ -65,6 +67,10 @@ export const createValidatedForm = once(function createValidatedForm(form, {
     }
     describe(input, ensureId(error, 'reply-error'), Boolean(message));
     root.dataset.state = message ? 'invalid' : input.value ? 'valid' : 'idle';
+    if (message) field.wasWrong = true;
+    if (field.server) field.unsure = true;
+    // A tick on every filled field says nothing. It has to answer a question: is it fixed, or did your check pass?
+    root.toggleAttribute('data-confirmed', !message && !field.unsure && (field.wasWrong || Object.hasOwn(validators, input.name)));
     return message;
   }
 
@@ -148,12 +154,21 @@ export const createValidatedForm = once(function createValidatedForm(form, {
       if (field.root.dataset.state === 'invalid') check(field);
       else field.root.dataset.state = 'idle';
     }, { signal });
-    field.input.addEventListener('blur', () => {
+    field.input.addEventListener('blur', ({ relatedTarget }) => {
+      if (relatedTarget && field.root.contains(relatedTarget)) return; // to a button in the field, such as Show
       if (!field.dirty) return; // tabbing past an empty field is not a mistake
       const message = check(field);
       if (message) announce(message);
     }, { signal });
   });
+
+  // Leaving the field from a button in it counts too.
+  form.addEventListener('focusout', ({ target, relatedTarget }) => {
+    const field = fields.find(({ root, input }) => target !== input && root.contains(target) && !root.contains(relatedTarget));
+    if (!field?.dirty) return;
+    const message = check(field);
+    if (message) announce(message);
+  }, { signal });
 
   form.addEventListener('submit', (event) => {
     if (saving) {
@@ -182,7 +197,10 @@ export const createValidatedForm = once(function createValidatedForm(form, {
     fields.forEach((field) => {
       field.dirty = false;
       field.server = '';
+      field.wasWrong = false;
+      field.unsure = false;
       field.root.dataset.state = 'idle';
+      field.root.removeAttribute('data-confirmed');
       field.input.removeAttribute('aria-invalid');
       if (field.error.id) describe(field.input, field.error.id, false);
     });
@@ -201,4 +219,7 @@ export const createValidatedForm = once(function createValidatedForm(form, {
       form.noValidate = hadNoValidate;
     },
   };
+}, (form) => {
+  const check = lacks('.reply-input', '.reply-field__error > *');
+  return [...form.querySelectorAll('.reply-field')].map(check).find(Boolean);
 });

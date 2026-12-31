@@ -9,7 +9,7 @@ Counts to the new value, so people notice it changed and in which direction.
 
 | Motion | Duration | Easing |
 | --- | --- | --- |
-| Count | 500ms (`slower`) | cubic out |
+| Count | 280ms (`slow`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 
 ## HTML and JavaScript
 
@@ -100,7 +100,7 @@ Pass these to `createAnimatedNumber(element, options)`. The React version takes 
 | Option | Type | Default | What it does | HTML attribute |
 | --- | --- | --- | --- | --- |
 | `value` | `number` | `0` | The starting value. | `data-reply-value` |
-| `format` | `(number) => string` | whole number in the page language | Turns the value into text. | – |
+| `format` | `(number) => string` | the number in the page language | Turns the value into text. By default, it shows as many decimals as the value it counts to has, up to 3. | – |
 
 `createAnimatedNumber(element, options)` returns:
 

@@ -5,7 +5,7 @@ import { once } from '../../shared/setup.js';
 const MAX_PULL = 120;
 const REST = 56;
 const SLOP = 8; // px before a drag counts as a pull, or as a sideways swipe
-const DONE_FOR = 1000; // ms the result stays in view
+const DONE_FOR = 600; // ms the result stays in view
 
 /**
  * A gesture can't be the only way to refresh. Always pair this with a visible

@@ -11,7 +11,7 @@
     border-radius: inherit;
     background: var(--reply-color-accent);
     /* translate, not width: no layout work, and the round end stays round */
-    transform: translateX(calc(-100% + 100% * var(--reply-progress, 0)));
+    transform: translateX(calc((-100% + 100% * var(--reply-progress, 0)) * var(--reply-dir)));
     transition:
       transform calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-out),
       background-color var(--reply-duration-base) var(--reply-ease-out);
@@ -23,8 +23,8 @@
     animation: var(--reply-anim-slide) calc(var(--reply-duration-loop) * 1.75) var(--reply-ease-in-out) infinite;
   }
   @keyframes reply-slide {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(250%); }
+    from { transform: translateX(calc(-100% * var(--reply-dir))); }
+    to { transform: translateX(calc(250% * var(--reply-dir))); }
   }
   @media (forced-colors: active) {
     .reply-progress-bar { border: 1px solid; }

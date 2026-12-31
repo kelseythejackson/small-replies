@@ -1,5 +1,5 @@
 @layer reply {
-  @keyframes reply-shimmer { to { background-position: -100% 0; } }
+  @keyframes reply-shimmer { to { background-position: calc(-100% * var(--reply-dir)) 0; } }
 
   /* The space is held at once, but the shapes wait, so a fast load never flashes.
      In CSS, so it also works before JavaScript has loaded. */
@@ -16,11 +16,24 @@
       var(--reply-color-subtle) 35%,
       color-mix(in oklab, var(--reply-color-subtle), var(--reply-color-surface) 65%) 50%,
       var(--reply-color-subtle) 65%
-    ) 100% 0 / 200% 100%;
+    ) calc(100% * var(--reply-dir)) 0 / 200% 100%;
     animation: var(--reply-anim-shimmer) calc(var(--reply-duration-loop) * 2) linear infinite;
   }
   .reply-skeleton__line--short { width: 60%; }
   .reply-skeleton__placeholder[hidden] { display: none; }
+  .reply-skeleton__empty { color: var(--reply-color-muted); }
+  .reply-skeleton__error { position: relative; padding-inline-start: 28px; }
+  .reply-skeleton__error::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(0.5lh - 9px);
+    inset-inline-start: 0;
+    width: 18px;
+    height: 18px;
+    background: var(--reply-color-danger);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='7.25'/%3E%3Cpath d='M9 5.25v4.5M9 12.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  :is(.reply-skeleton__empty, .reply-skeleton__error) > :first-child { margin-block-start: 0; }
   @media (forced-colors: active) {
     .reply-skeleton__line { border: 1px solid; }
   }

@@ -24,11 +24,11 @@ Asks for one answer before anything else can happen.
 
 <dialog class="reply-dialog" id="confirm-delete">
   <form method="dialog">
-    <h2 class="reply-dialog__title">Delete this project?</h2>
+    <h3 class="reply-dialog__title">Delete this project?</h3>
     <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
     <div class="reply-dialog__actions">
       <button type="submit" class="reply-button reply-button--quiet">Keep it</button>
-      <button type="submit" class="reply-button" value="delete">Delete project</button>
+      <button type="submit" class="reply-button reply-button--danger" value="delete">Delete project</button>
     </div>
   </form>
 </dialog>
@@ -63,7 +63,7 @@ const [asking, setAsking] = useState(false);
     <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
     <div className="reply-dialog__actions">
       <Button type="submit" quiet>Keep it</Button>
-      <Button type="submit" value="delete">Delete project</Button>
+      <Button type="submit" danger value="delete">Delete project</Button>
     </div>
   </form>
 </Dialog>
@@ -94,11 +94,11 @@ const ask = () => dialog.open();
 
   <dialog ref="root" class="reply-dialog">
     <form method="dialog">
-      <h2 class="reply-dialog__title">Delete this project?</h2>
+      <h3 class="reply-dialog__title">Delete this project?</h3>
       <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
       <div class="reply-dialog__actions">
         <button type="submit" class="reply-button reply-button--quiet">Keep it</button>
-        <button type="submit" class="reply-button" value="delete">Delete project</button>
+        <button type="submit" class="reply-button reply-button--danger" value="delete">Delete project</button>
       </div>
     </form>
   </dialog>
@@ -126,11 +126,11 @@ const ask = () => dialog.open();
 
 <dialog {@attach confirmDelete} class="reply-dialog">
   <form method="dialog">
-    <h2 class="reply-dialog__title">Delete this project?</h2>
+    <h3 class="reply-dialog__title">Delete this project?</h3>
     <p>Its 24 files go with it, for everyone. You can’t get them back.</p>
     <div class="reply-dialog__actions">
       <button type="submit" class="reply-button reply-button--quiet">Keep it</button>
-      <button type="submit" class="reply-button" value="delete">Delete project</button>
+      <button type="submit" class="reply-button reply-button--danger" value="delete">Delete project</button>
     </div>
   </form>
 </dialog>
@@ -145,7 +145,7 @@ Pass these to `createDialog(element, options)`. The React version takes the same
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `onClose` | `(value) => void` | – | Runs once, when the dialog is gone. `value` is the `value` of the button that closed it, or `''` when it was dismissed. |
-| `closeOnBackdrop` | `boolean` | `true` | Whether a press outside the dialog closes it. Set it to `false` when people could lose what they typed. |
+| `closeOnBackdrop` | `boolean` | `true`, or `false` with fields | Whether a press outside the dialog closes it. By default, a dialog with something to fill in or choose stays open, so a stray press does not lose it. |
 
 `createDialog(element, options)` returns:
 

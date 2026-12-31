@@ -12,7 +12,6 @@ Shows an action is running, then whether it worked, in the place people are alre
 | Label and icon swap | 150ms (`fast`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Wait before spinner | 150ms | – |
 | Spinner turn | 800ms (`loop`) | linear |
-| Error shake | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
 ## HTML and JavaScript
 
@@ -127,7 +126,7 @@ Pass these to `createLoadingButton(element, options)`. The React version takes t
 - Announces loading, success and error. Write specific `messages`.
 - A failed action also shows a message after the button. It stays until the next try; set it with `messages.error`.
 - The button keeps its name while the label is hidden.
-- Reduced motion: the spinner pulses instead of turning, and there is no shake.
+- Reduced motion: the spinner pulses instead of turning.
 
 ## Files
 

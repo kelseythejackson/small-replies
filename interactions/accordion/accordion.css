@@ -26,19 +26,20 @@
     border: solid currentColor;
     border-width: 0 1.5px 1.5px 0;
     rotate: 45deg;
-    transition: rotate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-out);
+    transition: rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-in-out);
   }
   .reply-accordion__trigger[aria-expanded='true']::after { rotate: 225deg; }
   .reply-accordion__panel {
     display: grid;
     grid-template-rows: 1fr;
-    transition: grid-template-rows calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-out);
+    /* in-out: with out, most of a short panel shows within a few frames, which looks like a jump. */
+    transition: grid-template-rows calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-in-out);
   }
   .reply-accordion__panel[data-open='false'] { grid-template-rows: 0fr; }
   .reply-accordion__content {
     min-height: 0;
     overflow: hidden;
-    transition: opacity var(--reply-duration-base) var(--reply-ease-out);
+    transition: opacity var(--reply-duration-slow) var(--reply-ease-in-out);
   }
   .reply-accordion__panel[data-open='false'] .reply-accordion__content { opacity: 0; }
   .reply-accordion__content > :first-child { margin-block-start: 0; }

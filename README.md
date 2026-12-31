@@ -1,6 +1,6 @@
 # Small Replies
 
-20 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
+29 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
 
 ```bash
 npm run demo
@@ -119,8 +119,12 @@ Enter or choose something, and correct it easily.
 | --- | --- | --- | --- |
 | [Toggle](interactions/toggle/README.md) | Click, Space | Thumb: 220ms (`base`), `spring` | `createToggle` |
 | [Checkbox group](interactions/checkbox-group/README.md) | Click, Space | Check draw: 220ms (`base`), `out` | `createCheckboxGroup` |
+| [Radio group](interactions/radio-group/README.md) | Click, arrow keys | Dot in: 220ms (`base`), `spring` | CSS only |
+| [Segmented control](interactions/segmented-control/README.md) | Click, arrow keys | Highlight slide: 220ms (`base`), `in-out` | `createSegmentedControl` |
 | [Validated form](interactions/validated-form/README.md) | Leaving a changed field; each keystroke once an error shows; submit | Message opens: 220ms (`base`), `out` | `createValidatedForm` |
-| [Character counter](interactions/character-counter/README.md) | Typing | Ring: 150ms (`fast`), `out` | `createCharacterCounter` |
+| [Character counter](interactions/character-counter/README.md) | Typing | Ring, if you add it: 150ms (`fast`), `out` | `createCharacterCounter` |
+| [Password field](interactions/password-field/README.md) | Typing; click on Show; leaving the field with something missing | Check: 220ms (`base`), `spring` | `createPasswordField` |
+| [File upload](interactions/file-upload/README.md) | File dropped or chosen | File appears: 220ms (`base`), `out` | `createFileUpload` |
 
 ### Status
 
@@ -132,6 +136,9 @@ Know what the app is doing, and how it went.
 | [Progress bar](interactions/progress-bar/README.md) | Progress events | Fill: 280ms (`slow`), `out` | `createProgressBar` |
 | [Skeleton](interactions/skeleton/README.md) | Data request starts and ends | Content fade in: 220ms (`base`), `out` | `createSkeleton` |
 | [Pull to refresh](interactions/pull-to-refresh/README.md) | Pull the list down past 64px from its top | Settle: 280ms (`slow`), `out` | `createPullToRefresh` |
+| [Autosave status](interactions/autosave-status/README.md) | A pause in typing | Check draw: 220ms (`base`), `out` | `createAutosaveStatus` |
+| [Connection status](interactions/connection-status/README.md) | Connection lost or back | Open and close: 280ms (`slow`), `out` | `createConnectionStatus` |
+| [Notification badge](interactions/notification-badge/README.md) | Count goes up | Pop: 220ms (`base`), `spring` | `createNotificationBadge` |
 
 ### Reveal
 
@@ -140,7 +147,7 @@ See more without leaving your place.
 | Interaction | Trigger | Main timing | JavaScript |
 | --- | --- | --- | --- |
 | [Tabs](interactions/tabs/README.md) | Click, arrow keys | Indicator slide: 220ms (`base`), `in-out` | `createTabs` |
-| [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 280ms (`slow`), `out` | `createAccordion` |
+| [Accordion](interactions/accordion/README.md) | Click, Enter, Space | Height: 280ms (`slow`), `in-out` | `createAccordion` |
 | [Tooltip](interactions/tooltip/README.md) | Hover for 400ms, or keyboard focus at once | Enter: 150ms (`fast`), `out` | `createTooltip` |
 | [Dialog](interactions/dialog/README.md) | Click on the button that opens it | Enter: 220ms (`base`), `out` | `createDialog` |
 
@@ -151,8 +158,10 @@ Notice what’s different, and where it went.
 | Interaction | Trigger | Main timing | JavaScript |
 | --- | --- | --- | --- |
 | [Animated list](interactions/animated-list/README.md) | Item added, removed or reordered | Enter: 220ms (`base`), `out` | `createAnimatedList` |
+| [Reorderable list](interactions/reorderable-list/README.md) | Drag the handle, or press a move button | Others make room: 220ms (`base`), `out` | `createReorderableList` |
 | [Undo](interactions/undo/README.md) | Item removed | Leave: 150ms (`fast`), `in` | Recipe |
-| [Animated number](interactions/animated-number/README.md) | Value update | Count: 500ms (`slower`), `cubic out` | `createAnimatedNumber` |
+| [Load more](interactions/load-more/README.md) | Click | New items: 220ms (`base`), `out` | Recipe |
+| [Animated number](interactions/animated-number/README.md) | Value update | Count: 280ms (`slow`), `out` | `createAnimatedNumber` |
 
 <!-- list:end -->
 
@@ -245,6 +254,12 @@ Types come with the package, for `small-replies` and `small-replies/react`. Opti
 
 `tokens.css` handles the system setting for the whole library: distances and scales become 0, position changes become instant, and spinners pulse. Fades stay. If your app has its own switch, set `<html data-reply-motion="reduce">` or `"full"`.
 
+## Right to left
+
+Set `dir="rtl"` on `<html>`, or on part of the page, and everything mirrors: the toggle, progress bar and skeleton, where menus and toasts sit, the way items slide out, and the arrow keys in tabs. Use the attribute and not the CSS `direction` property, because the styles look for it. In your own CSS, multiply sideways movement by `--reply-dir`, which is 1, or -1 from right to left. Check marks and spinners look the same in both directions.
+
+The texts are in English until you [set your own](#texts-and-translation).
+
 ## Conventions
 
 - `interactions/[name]/` holds `name.css`, `name.js`, a React file and a README. Categories live only in the catalog, so regrouping never changes a path.
@@ -253,9 +268,10 @@ Types come with the package, for `small-replies` and `small-replies/react`. Opti
 - Tabs and accordion sections are known by a value: `data-value` on the button, or its text. In React it is the `id` of the item.
 - Every `create*()` takes an element and options, and returns methods plus `destroy()`.
 - Setting up an element twice is safe. A second `create*()` call replaces the first, and `init()` skips elements that are already set up.
+- Mistakes are named. A `create*()` call throws an error that says which element or class is missing. `init()` warns in the console instead and sets up the rest.
 - `init()` reads HTML attributes only. To pass a callback, call the `create*()` function.
 - State lives in `aria-*` and `data-*` attributes, so you can style and test against it.
-- React components pass `ref` to their main element: the control for `Toggle`, `Checkbox`, `Field` and `CharacterCounter`, the outer element for the rest. `Tooltip` renders nothing itself, so put the `ref` on its child.
+- React components pass `ref` to their main element: the control for `Toggle`, `Checkbox`, `Field`, `CharacterCounter` and `PasswordField`, the outer element for the rest. `Tooltip` renders nothing itself, so put the `ref` on its child.
 - React components render the markup and reuse the same JavaScript. Toggle and LikeButton are uncontrolled, because they undo themselves when saving fails.
 - The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.
 - READMEs are generated from [catalog.js](catalog.js) with `npm run docs`. The demo runs the same examples.
@@ -267,12 +283,16 @@ npm install
 npm test
 ```
 
-`npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
+`npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19, and opens the landing and demo pages. It opens them in Safari's engine too if you have it: `npx playwright-core install webkit`. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
 
 - `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
 - `npm publish` runs all checks first. Change the version and the changelog before it.
 - `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
 - Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
+
+## Upgrading from 0.4
+
+- A dialog that contains fields no longer closes on a press outside it. Set `closeOnBackdrop: true` to bring that back.
 
 ## Upgrading from 0.3
 

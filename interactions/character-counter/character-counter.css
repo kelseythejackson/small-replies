@@ -9,6 +9,9 @@
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
+  /* Holds the line open while the text is empty, so nothing jumps when it appears. */
+  .reply-character-counter__text::before { content: '\200b'; }
+  /* Optional */
   .reply-character-counter__ring { width: 20px; height: 20px; rotate: -90deg; }
   .reply-character-counter__ring circle { fill: none; stroke: var(--reply-color-subtle); stroke-width: 2.5; }
   .reply-character-counter__ring circle + circle {

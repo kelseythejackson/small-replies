@@ -1,13 +1,14 @@
 'use client';
 
-import { forwardRef, useState } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { createLikeButton } from './like-button.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-/** Uncontrolled, so it can roll back by itself. `count` includes the user's own like. */
+/** Uncontrolled, so it can roll back by itself. `count` includes the user's own like, and the button follows it. */
 export const LikeButton = forwardRef(function LikeButton({ count = 0, defaultLiked = false, onChange, onError, messages, label = 'Like', className = '', ...props }, forwardedRef) {
   const [initial] = useState({ count, liked: defaultLiked });
-  const [node] = useEnhancer(createLikeButton, { onChange, onError, messages });
+  const [node, api] = useEnhancer(createLikeButton, { onChange, onError, messages });
+  useEffect(() => { api.current.set({ count }); }, [count, api]);
   const ref = useMergedRefs(node, forwardedRef);
   return (
     <button ref={ref} type="button" className={`reply-like-button ${className}`} aria-pressed={initial.liked} data-reply-count={initial.count} {...props}>

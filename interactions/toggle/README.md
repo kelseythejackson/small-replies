@@ -111,13 +111,14 @@ Pass these to `createToggle(element, options)`. The React version takes the same
 
 | Method | What it does |
 | --- | --- |
+| `set(checked)` | Shows a change from elsewhere, such as newer data. It counts as saved and does not call `onChange`. |
 | `destroy()` | Removes the listeners and anything it added. |
 
 React only:
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `defaultChecked` | `boolean` | `false` | Whether it starts on. |
+| `defaultChecked` | `boolean` | `false` | Whether it starts on. To start over with other data, change its `key`. |
 
 ## Accessibility
 
