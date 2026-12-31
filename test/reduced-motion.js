@@ -9,11 +9,19 @@ import { $, eq, finish, fixture, ok, sleep, test, touch, use } from './harness.j
 
 const root = document.documentElement;
 const frame = () => new Promise(requestAnimationFrame);
-const drawn = () => sleep(50); // a transition needs a drawn page to start from
+/** A transition needs a drawn page to start from, and tabs and segmented controls first move after two frames. */
+async function drawn() {
+  await sleep(50);
+  for (let i = 0; i < 3; i++) await frame(); // counted, because a busy machine draws slowly
+}
 
 // Everything else counts as movement, so a property nobody thought of fails until it is added here.
 const still = /^(opacity|visibility|display|overlay|fill|stroke|color|\w+Color)$/;
 const notProperties = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+
+// Two ways to say that nothing is moved, turned or scaled. Browsers mix them.
+const unmoved = { transform: 'matrix(1, 0, 0, 1, 0, 0)', translate: '0px', scale: '1', rotate: '0deg' };
+const read = (style, name) => (style[name] === 'none' && unmoved[name]) || style[name];
 
 /** What an animation moves: the properties whose value changes on the way, not counting fades and color. */
 function movedBy(animation) {
@@ -25,7 +33,7 @@ function movedBy(animation) {
   const style = getComputedStyle(effect.target, effect.pseudoElement);
   const seen = [0, 0.25, 0.5, 0.75, 0.999].map((part) => {
     animation.currentTime = delay + duration * part;
-    return Object.fromEntries([...names].map((name) => [name, style[name]]));
+    return Object.fromEntries([...names].map((name) => [name, read(style, name)]));
   });
   animation.currentTime = currentTime;
   const where = `${effect.target.className.baseVal ?? (effect.target.className || effect.target.localName)}${effect.pseudoElement ?? ''}`;
@@ -60,8 +68,8 @@ async function movements(play) {
 }([...document.styleSheets].find((sheet) => sheet.href?.endsWith('/index.css'))));
 // A press can also jump without an animation, so this compares its shape with how it was.
 const shape = (el) => [el, ...el.querySelectorAll('*')].flatMap((part) => [undefined, '::before', '::after'].map((pseudo) => {
-  const { transform, translate, scale, rotate, width } = getComputedStyle(part, pseudo);
-  return [transform, translate, scale === 'none' ? '1' : scale, rotate, width].join(); // the same size either way
+  const style = getComputedStyle(part, pseudo);
+  return ['transform', 'translate', 'scale', 'rotate', 'width'].map((name) => read(style, name)).join();
 })).join('|');
 async function press(el) {
   const before = shape(el);
