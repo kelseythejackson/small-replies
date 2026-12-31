@@ -16,22 +16,33 @@ export const createToggle = once(function createToggle(input, {
   // After the label, not inside it, or the message would become part of the name.
   const error = createErrorNote(input, input.closest('label') ?? input);
   let saved = input.checked;
+  let savedBy = 0; // the newest request that worked
   let latest = 0;
+  let pending = 0;
+  let failed = false; // whether the latest request failed
 
   input.addEventListener('change', async () => {
     const request = ++latest;
     const { checked } = input;
+    if (!pending) saved = !checked; // the app may have set it since
+    pending++;
+    failed = false;
     error.clear();
     input.setAttribute('aria-busy', 'true');
     try {
       await onChange?.(checked);
-      if (request === latest) saved = checked;
+      if (request > savedBy) {
+        savedBy = request;
+        saved = checked;
+      }
     } catch (reason) {
       onError(reason);
       if (request !== latest) return; // a newer change decides the final state
-      input.checked = saved;
+      failed = true;
       if (!ac.signal.aborted) error.show(errorMessage);
     } finally {
+      pending--;
+      if (failed) input.checked = saved; // also when an older save arrives after the failure
       if (request === latest) input.removeAttribute('aria-busy');
     }
   }, { signal: ac.signal });

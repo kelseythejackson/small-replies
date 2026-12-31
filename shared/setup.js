@@ -26,5 +26,16 @@ export function once(setup) {
   return create;
 }
 
+/**
+ * Finds the parts of root, without those of another instance nested in one of its
+ * `container` elements. By default the parts are the containers.
+ */
+export function ownParts(root, selector, container = selector) {
+  return [...root.querySelectorAll(selector)].filter((el) => {
+    const outer = el.parentElement.closest(container);
+    return outer === root || !root.contains(outer);
+  });
+}
+
 /** Forms set up by createValidatedForm. They decide when their submit button is busy. */
 export const managedForms = new WeakSet();

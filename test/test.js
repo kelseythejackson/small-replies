@@ -385,6 +385,86 @@ await test('reduced motion: no travel, instant moves, list removal still works',
     use('animated-list'); const l = mi.createAnimatedList($('ul')); await l.remove($('li')); eq($('ul').children.length, 1, 'removed');
   } finally { delete document.documentElement.dataset.replyMotion; }
 });
+// Two quick changes, on then off: 'on' is saved after 20ms, 'off' fails after failAfter.
+async function quickChanges(create, el, isOn, failAfter) {
+  let server = false; let calls = 0;
+  create(el, async (on) => {
+    if (++calls === 1) { await sleep(20); server = on; return; }
+    await sleep(failAfter); throw new Error('demo');
+  });
+  el.click(); el.click(); await sleep(100);
+  eq(server, true, 'saved'); eq(isOn(), true, 'shows what was saved');
+}
+const failTimes = [60, 5]; // after the save, and before it
+await test('toggle: shows what was saved when only the first of two quick changes is', async () => {
+  for (const failAfter of failTimes) {
+    use('toggle'); const input = $('input'); input.checked = false;
+    await quickChanges((el, onChange) => mi.createToggle(el, { onChange, onError() {} }), input, () => input.checked, failAfter);
+  }
+});
+await test('like button: shows what was saved when only the first of two quick changes is', async () => {
+  for (const failAfter of failTimes) {
+    use('like-button'); const b = $('button');
+    await quickChanges((el, onToggle) => mi.createLikeButton(el, { onToggle, onError() {} }), b, () => b.getAttribute('aria-pressed') === 'true', failAfter);
+    eq($('.reply-like-button__count').textContent, '129', 'count');
+  }
+});
+await test('toggle and like button: a failed save goes back to a value set from code', async () => {
+  const fail = async () => { throw new Error('demo'); };
+  use('toggle'); const input = $('input'); input.checked = false;
+  mi.createToggle(input, { onChange: fail, onError() {} });
+  input.checked = true; input.click(); await sleep(20);
+  eq(input.checked, true, 'toggle');
+  use('like-button'); const b = $('button');
+  mi.createLikeButton(b, { onToggle: fail, onError() {} });
+  b.setAttribute('aria-pressed', 'true'); b.click(); await sleep(20);
+  eq(b.getAttribute('aria-pressed'), 'true', 'like');
+});
+await test('accordion: one inside another works on its own', () => {
+  const html = (id, content) => `<div class="reply-accordion" id="${id}"><div class="reply-accordion__item">
+    <button class="reply-accordion__trigger" aria-expanded="false">${id}</button>
+    <div class="reply-accordion__panel"><div class="reply-accordion__content">${content}</div></div></div></div>`;
+  for (const order of [['outer', 'inner'], ['inner', 'outer']]) {
+    fixture.innerHTML = html('outer', html('inner', 'text'));
+    const calls = [];
+    order.forEach((id) => mi.createAccordion($(`#${id}`), { onToggle: () => calls.push(id) }));
+    const [outer, inner] = fixture.querySelectorAll('button');
+    outer.click(); inner.click();
+    eq(inner.getAttribute('aria-expanded'), 'true', 'inner opens'); eq(outer.getAttribute('aria-expanded'), 'true', 'outer stays open');
+    eq(calls.join(), 'outer,inner', 'callbacks');
+  }
+});
+await test('tabs: one set inside another works on its own', () => {
+  const html = (id, first) => `<div class="reply-tabs" id="${id}"><div class="reply-tabs__list">
+    <button class="reply-tabs__tab">1</button><button class="reply-tabs__tab">2</button><span class="reply-tabs__indicator"></span></div>
+    <div class="reply-tabs__panel" id="${id}-1">${first}</div><div class="reply-tabs__panel" id="${id}-2">two</div></div>`;
+  const shown = () => [...fixture.querySelectorAll('.reply-tabs__panel')].filter((el) => !el.hidden).map((el) => el.id).join();
+  for (const order of [['outer', 'inner'], ['inner', 'outer']]) {
+    fixture.innerHTML = html('outer', html('inner', 'one'));
+    const made = Object.fromEntries(order.map((id) => [id, mi.createTabs($(`#${id}`))]));
+    eq(shown(), 'outer-1,inner-1', 'at first');
+    made.inner.select(1); eq(shown(), 'outer-1,inner-2', 'inner');
+    made.outer.select(1); eq(shown(), 'inner-2,outer-2', 'outer'); // inner-2 is inside the hidden outer-1
+    made.inner.destroy(); made.outer.destroy();
+  }
+});
+await test('validated form: a character counter over its limit stops the submit', () => {
+  fixture.innerHTML = `<form><div class="reply-character-counter"><textarea class="reply-input" name="bio"></textarea>
+    <span class="reply-character-counter__text"></span></div>
+    <div class="reply-field"><div class="reply-field__control"><input class="reply-input" name="email" required></div>
+    <div class="reply-field__error"><span></span></div></div><button>Send</button></form>`;
+  let sent = 0;
+  const form = $('form'); const bio = $('textarea'); const email = $('input');
+  mi.createCharacterCounter($('.reply-character-counter'), { max: 5 });
+  const made = mi.createValidatedForm(form, { onSubmit: () => { sent++; } });
+  const type = (el, value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  type(bio, 'too long'); form.requestSubmit();
+  eq(sent, 0, 'stopped'); eq(document.activeElement, bio, 'focus on the first problem in the page');
+  type(email, 'a'); $('button').focus(); form.requestSubmit();
+  eq(sent, 0, 'stopped by the counter alone'); eq(document.activeElement, bio, 'focus'); eq(made.validate(), false, 'validate()');
+  eq(bio.getAttribute('aria-invalid'), 'true', 'still marked');
+  type(bio, 'short'); eq(made.validate(), true, 'validate() again'); form.requestSubmit(); eq(sent, 1, 'sent');
+});
 
 try {
   const old = new URLSearchParams(location.search).get('react') === '18';
