@@ -1,34 +1,11 @@
 // Runs the test pages in Chrome, WebKit and Firefox, and opens the landing and demo pages. React 18 runs in Chrome only.
 // On a Mac, Playwright's Chromium stands in for Chrome if you have it. Set CHROME to use another Chromium browser.
-import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright-core';
+import { chrome, mac, ownChromium, serve } from './browsers.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
-
-const server = createServer(async ({ url }, response) => {
-  let path = decodeURIComponent(new URL(url, 'http://localhost').pathname);
-  if (path.endsWith('/')) path += 'index.html';
-  const file = normalize(join(root, path));
-  try {
-    if (!file.startsWith(root) || file.includes(`${sep}node_modules${sep}`)) throw new Error('Not served');
-    const body = await readFile(file);
-    response.writeHead(200, { 'content-type': `${types[extname(file)] ?? 'application/octet-stream'}; charset=utf-8` }).end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-
+const server = await serve();
 let failures = 0;
-// On a Mac, Chrome sometimes freezes as it starts, in a macOS call about App Nap. Playwright's Chromium does not.
-const mac = process.platform === 'darwin';
-const ownChromium = mac && existsSync(chromium.executablePath());
-const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : ownChromium ? {} : { channel: 'chrome' };
 
 /** Longest time for one check, in ms. They take about a minute, and all run at once. */
 const limit = 120_000;
@@ -57,7 +34,7 @@ async function runPage(name, engine, options, path, { context, react } = {}) {
   try {
     const page = await browser.newPage(context);
     page.on('pageerror', (error) => { failures += 1; console.error(`Page error, ${name}: ${error.message}`); });
-    await page.goto(`http://127.0.0.1:${server.address().port}/test/${path}`);
+    await page.goto(`${server.origin}/test/${path}`);
     await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
     const { results, version } = await page.evaluate(() => ({ results: window.results, version: window.reactVersion }));
     if (react && !version?.startsWith(`${react}.`)) { failures += 1; console.error(`${name}: expected React ${react}, got ${version}`); }
@@ -86,7 +63,7 @@ async function openBoth(name, engine, options, late) {
       const fail = (message) => { failures += 1; console.error(`FAIL, ${name}, ${path}: ${message}`); };
       const page = await browser.newPage();
       page.on('pageerror', (error) => fail(error.message));
-      const { origin } = new URL(`http://127.0.0.1:${server.address().port}`);
+      const { origin } = server;
       await page.route((url) => url.origin !== origin, (route) => route.abort()); // web fonts
       if (late) {
         await page.route('**/*.css*', async (route) => {

@@ -4,3 +4,4 @@ dist
 test/*.bundle.js
 .DS_Store
 test/names.generated.ts
+test/screenshots/
