@@ -49,7 +49,8 @@ CI runs these on every pull request:
 - every interaction with reduced motion: nothing moves, and it still completes
 - the web components, in all three browsers: with a bundler, from a CDN without the CSS, and rendered on a server first
 - the size of Button, Toggle and each web component when imported alone, and of the three CDN files
-- that the READMEs match [catalog.js](catalog.js)
+- the apps in [examples/](examples), with the packed library installed
+- that the READMEs and framework guides match [catalog.js](catalog.js) and the examples
 
 The `screenshots` check compares six interactions with `main`: button, loading button, menu, toast, skeleton and character counter, in light, dark and right to left. It turns red when one looks different, or moves differently, but does not block the merge. Download the pictures from the run page and open `index.html`. If you meant the change, merge and describe it in the changelog.
 
@@ -89,7 +90,7 @@ To let others try it, release a version such as `0.6.0-beta.1` in the usual way:
 - [ ] CI is green, or only `screenshots` is red and you meant every change in it
 - [ ] Changed interactions tried with the keyboard, reduced motion and a real phone
 - [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
-- [ ] CDN links in `README.md` and `index.html` changed to the new version. `git grep small-replies@` finds them. Leave them as they are for a beta.
+- [ ] CDN links in `README.md`, `index.html` and `examples/html/` changed to the new version, and the version in the `package.json` of the other examples. `git grep -E 'small-replies(@|": "\^)'` finds them. Then run `npm run docs`. Leave them as they are for a beta.
 - [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `main`
 - [ ] Tag, such as `v0.6.0`, pushed from `main`
 - [ ] A clean install from npm works

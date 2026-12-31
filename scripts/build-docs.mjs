@@ -1,5 +1,6 @@
-// Writes a README next to each interaction, the same reference for the demo page, and the generated lists in the root README.
-import { readFile, writeFile } from 'node:fs/promises';
+// Writes a README next to each interaction, the same reference for the demo page, the generated lists in the root README,
+// and the code of examples/ in the framework guides.
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { catalog, categories, examples, situations } from '../catalog.js';
 
 const root = new URL('../', import.meta.url);
@@ -232,4 +233,18 @@ const autoNames = catalog.filter((c) => c.auto).map((c) => `- [\`${c.auto}\`](in
 const fill = (text, name, content) => text.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*(<!-- ${name}:end -->)`), `$1\n\n${content}\n\n$2`);
 const text = await readFile(readme, 'utf8');
 await writeFile(readme, fill(fill(text, 'list', tables), 'init', autoNames));
-console.log(`Wrote ${catalog.length} READMEs and demo/reference.js`);
+
+// <!-- file: examples/… --> in a guide shows that file, which scripts/test-examples.mjs runs.
+const guides = new URL('docs/frameworks/', root);
+const guideNames = await readdir(guides);
+for (const name of guideNames) {
+  const guide = new URL(name, guides);
+  const parts = (await readFile(guide, 'utf8')).split(/(<!-- file: \S+ -->)[\s\S]*?<!-- \/file -->/);
+  for (let i = 1; i < parts.length; i += 2) {
+    const path = parts[i].match(/file: (\S+)/)[1];
+    const code = (await readFile(new URL(path, root), 'utf8')).trimEnd();
+    parts[i] += `\n${block(path.endsWith('.d.ts') ? 'ts' : path.split('.').pop(), code)}\n<!-- /file -->`;
+  }
+  await writeFile(guide, parts.join(''));
+}
+console.log(`Wrote ${catalog.length} READMEs, demo/reference.js and the code in ${guideNames.length} framework guides`);

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Small Replies in HTML</title>
+  <style>
+    :root { color-scheme: light dark; }
+    /* Keeps its place until the script has run */
+    reply-like-button:not(:defined) { display: inline-block; min-height: 44px; }
+  </style>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/small-replies@0.8.0/dist/small-replies-elements.min.js"></script>
+</head>
+<body>
+  <reply-like-button count="5"></reply-like-button>
+
+  <script type="module">
+    // Stands in for your server. If it rejects, the like goes back, with a message.
+    const saveLike = (liked) => new Promise((resolve) => setTimeout(resolve, 400));
+
+    document.querySelector('reply-like-button').addEventListener('reply-change', (event) => {
+      event.detail.waitUntil(saveLike(event.detail.liked));
+    });
+  </script>
+</body>
+</html>

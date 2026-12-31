@@ -37,9 +37,22 @@ jobs:
       - name: Check that unused React components are left out of a bundle
         if: matrix.browser == 'chrome'
         run: npm run check:size
-      - name: Check that the READMEs match catalog.js
+      - name: Check that the READMEs and guides match catalog.js and the examples
         if: matrix.browser == 'chrome'
         run: npm run docs && git diff --exit-code
+
+  examples:
+    runs-on: ubuntu-latest # comes with Chrome
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci # also builds dist/
+      - run: npm run test:examples
 
   # Fails when something looks different, so you take a look. It is not part of `test`, so a
   # change you meant to make does not block the merge.
@@ -68,11 +81,11 @@ jobs:
           path: test/screenshots
           if-no-files-found: ignore
 
-  # The one check that main requires. It passes only when every browser did.
+  # The one check that main requires. It passes only when every browser and the examples did.
   test:
-    needs: browser
+    needs: [browser, examples]
     if: always() # GitHub counts a skipped check as passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: test "${{ needs.browser.result }}" = success
+      - run: test "${{ needs.browser.result }} ${{ needs.examples.result }}" = "success success"

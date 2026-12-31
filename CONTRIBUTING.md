@@ -28,6 +28,7 @@ npm test
 ## Change the docs
 
 - The interaction READMEs, the same text on the demo page ([demo/reference.js](demo/reference.js)), and the interaction tables and `init()` list in the [README](README.md), are generated from [catalog.js](catalog.js). Edit the catalog and run `npm run docs`. CI fails if they do not match. The demo runs the same examples.
+- The framework guides in [docs/frameworks/](docs/frameworks) are written by hand, except the code between `<!-- file: … -->` lines. That comes from [examples/](examples), so change it there and run `npm run docs`.
 - Everything else in `README.md`, and the other files, is written by hand.
 
 ## Change an interaction
@@ -49,6 +50,7 @@ npm test
 
 ## Other commands
 
+- `npm run test:examples` installs the packed library in a copy of each app in [examples/](examples), builds it and tries it in Chrome. Run `npm run build` first. It needs the internet.
 - `npm run screenshots` draws the most changed interactions as they were on `main` and as they are now, and shows what looks different in `test/screenshots/index.html`. There are no stored images to update. The moments it compares are in [test/screenshots.js](test/screenshots.js).
 - `npm run build` compiles the React components and the web components to `dist/`, and bundles the CSS and the plain JavaScript into one file each for CDNs: `small-replies.min.css` and `small-replies.min.js`. The web components get one too: `small-replies-elements.min.js`. It also runs by itself on `npm install` and `npm pack` in this folder.
 - The share image and icons in `landing/share/` are drawn by `npm run share` while `npm run demo` is running. It needs Chrome and ffmpeg.
