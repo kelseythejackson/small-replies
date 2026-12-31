@@ -1,8 +1,9 @@
-import { StrictMode, createRef, useRef, useState } from 'react';
+import { StrictMode, createRef, useRef, useState, version } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import * as R from '../react/index.js';
+import * as R from '../dist/react.js';
 
+export { version };
 const errors = [];
 const original = console.error;
 

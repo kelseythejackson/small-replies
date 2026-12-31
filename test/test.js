@@ -1,4 +1,5 @@
-// Open /test/ in a browser. Run `npm run build:test` first to include React.
+// `npm test` runs this in Chrome. To watch it, run `npm run build:test` and open /test/ in a
+// visible window, or /test/?react=18 for React 18.
 import * as mi from '../index.js';
 import { catalog } from '../catalog.js';
 
@@ -333,7 +334,9 @@ await test('reduced motion: no travel, instant moves, list removal still works',
 });
 
 try {
-  const { runReactTests } = await import('./react.bundle.js');
+  const old = new URLSearchParams(location.search).get('react') === '18';
+  const { runReactTests, version } = await import(old ? './react-18.bundle.js' : './react.bundle.js');
+  window.reactVersion = version;
   await runReactTests({ test, eq, ok, sleep, root: document.querySelector('#react') });
 } catch (error) {
   results.push({ name: 'React bundle', pass: false, error: `${error.message}. Run npm run build:test.` });
