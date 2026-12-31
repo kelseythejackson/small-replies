@@ -13,6 +13,14 @@ export const $ = (selector, root = fixture) => root.querySelector(selector);
 export const ok = (value, message) => { if (!value) throw new Error(message); };
 export const eq = (a, b, message) => ok(Object.is(a, b), `${message}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
+/** Retries a check for a while, because a busy machine can be late. */
+export async function soon(check) {
+  for (const end = performance.now() + 3000; ;) {
+    try { return check(); } catch (error) { if (performance.now() > end) throw error; }
+    await new Promise(requestAnimationFrame);
+  }
+}
+
 export async function test(name, fn) {
   fixture.replaceChildren();
   try { await fn(); results.push({ name, pass: true }); }

@@ -1,5 +1,5 @@
 // Runs the test pages in Chrome, WebKit and Firefox, and opens the landing and demo pages. React 18 runs in Chrome only.
-// Set CHROME to use another Chromium browser.
+// On a Mac, Playwright's Chromium stands in for Chrome if you have it. Set CHROME to use another Chromium browser.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -25,7 +25,10 @@ const server = createServer(async ({ url }, response) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 
 let failures = 0;
-const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+// On a Mac, Chrome sometimes freezes as it starts, in a macOS call about App Nap. Playwright's Chromium does not.
+const mac = process.platform === 'darwin';
+const ownChromium = mac && existsSync(chromium.executablePath());
+const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : ownChromium ? {} : { channel: 'chrome' };
 
 /** Longest time for one check, in ms. They take about a minute, and all run at once. */
 const limit = 120_000;
@@ -144,6 +147,9 @@ const names = only ? [only] : Object.keys(suites).filter((name) => {
   console.log(`Skipped ${name}. To add it: npx playwright-core install ${name}`);
   return false;
 });
+if (mac && !process.env.CHROME && names.includes('chrome')) {
+  console.log(ownChromium ? 'Chrome checks run in Playwright’s Chromium' : 'Chrome may freeze as it starts on a Mac. To avoid that: npx playwright-core install chromium');
+}
 
 try {
   await Promise.all(names.flatMap((name) => suites[name]()));

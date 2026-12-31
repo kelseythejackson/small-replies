@@ -5,7 +5,7 @@
 // your system, run `npm run build:test`, and open /test/reduced-motion.html in a visible window.
 import * as mi from '../index.js';
 import { catalog } from '../catalog.js';
-import { $, eq, finish, fixture, ok, sleep, test, touch, use } from './harness.js';
+import { $, eq, finish, fixture, ok, sleep, soon, test, touch, use } from './harness.js';
 
 const root = document.documentElement;
 const frame = () => new Promise(requestAnimationFrame);
@@ -80,13 +80,6 @@ async function press(el) {
 
 const type = (el, value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
 const visible = (el, pseudo) => Number(getComputedStyle(el, pseudo).opacity) === 1;
-/** Retries a check for a while, because a busy machine can be late. */
-async function soon(check) {
-  for (const end = performance.now() + 3000; ;) {
-    try { return check(); } catch (error) { if (performance.now() > end) throw error; }
-    await frame();
-  }
-}
 /** Runs the example from the catalog, for recipes. */
 function runExample(id) {
   use(id);

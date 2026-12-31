@@ -1,6 +1,6 @@
 {
   "name": "small-replies",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Accessible micro-interactions in CSS and vanilla JavaScript, with React wrappers.",
   "keywords": [
     "micro-interactions",
