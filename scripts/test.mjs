@@ -29,15 +29,22 @@ async function limited(name, check) {
 }
 
 /** Opens one test page and reports what failed. A browser each, so no page is in the background and slowed down. */
-async function runPage(name, engine, options, path, { context, react } = {}) {
+async function runPage(name, engine, options, path, { context, react, bundled } = {}) {
   const browser = await engine.launch(options);
   try {
     const page = await browser.newPage(context);
     page.on('pageerror', (error) => { failures += 1; console.error(`Page error, ${name}: ${error.message}`); });
+    const swapped = new Set();
+    if (bundled) await page.route(/^[^?]*:\d+\/index\.(css|js)$/, async (route) => {
+      const type = route.request().url().split('.').pop();
+      swapped.add(type);
+      await route.fulfill({ response: await route.fetch({ url: `${server.origin}/dist/small-replies.min.${type}` }) });
+    });
     await page.goto(`${server.origin}/test/${path}`);
     await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
     const { results, version } = await page.evaluate(() => ({ results: window.results, version: window.reactVersion }));
     if (react && !version?.startsWith(`${react}.`)) { failures += 1; console.error(`${name}: expected React ${react}, got ${version}`); }
+    if (bundled && swapped.size < 2) { failures += 1; console.error(`FAIL, ${name}: the page did not load both bundled files`); }
     const failed = results.filter((result) => !result.pass);
     failed.forEach((result) => console.error(`FAIL, ${name}: ${result.name}: ${result.error}`));
     failures += failed.length;
@@ -48,6 +55,8 @@ async function runPage(name, engine, options, path, { context, react } = {}) {
 }
 const run = (name, ...rest) => limited(name, runPage(name, ...rest));
 const runReact = (name, engine, options, react) => run(`${name}, React ${react}`, engine, options, `?react=${react}`, { react });
+/** The same tests, with the two bundled files for CDNs in place of index.css and index.js. */
+const runBundled = (name, engine, options) => run(`${name}, bundled files`, engine, options, '', { bundled: true });
 /** Every interaction, with the system asking for less motion. */
 const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
 
@@ -100,6 +109,7 @@ const suites = {
     runReact('Chrome', chromium, chrome, '19'),
     runReact('Chrome', chromium, chrome, '18'),
     runReducedMotion('Chrome', chromium, chrome),
+    runBundled('Chrome', chromium, chrome),
     openPages('Chrome', chromium, chrome, false),
     openPages('Chrome, late styles', chromium, chrome, true),
   ],
@@ -107,11 +117,13 @@ const suites = {
   webkit: () => [
     runReact('WebKit', webkit, {}, '19'),
     runReducedMotion('WebKit', webkit, {}),
+    runBundled('WebKit', webkit, {}),
     openPages('WebKit, late styles', webkit, {}, true),
   ],
   firefox: () => [
     runReact('Firefox', firefox, {}, '19'),
     runReducedMotion('Firefox', firefox, {}),
+    runBundled('Firefox', firefox, {}),
     openPages('Firefox', firefox, {}, false),
   ],
 };

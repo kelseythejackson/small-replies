@@ -125,7 +125,7 @@ Both commands need an npm login with 2FA. Keep the recovery codes somewhere safe
 ## Distribution
 
 - npm is the source of truth, as one package.
-- jsDelivr and unpkg serve it from npm. Use exact versions in those URLs, never `@latest`.
+- jsDelivr and unpkg serve it from npm. Use exact versions in those URLs, never `@latest`. `dist/small-replies.min.css` and `dist/small-replies.min.js` hold everything except React, in one file each. The tests run against them too.
 - People who copy the source get no updates. They should note the version they copied and follow the upgrade sections in the README.
 
 ## Safeguards to add

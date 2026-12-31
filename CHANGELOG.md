@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- Two bundled files for pages that load the library from a CDN: `dist/small-replies.min.css` and `dist/small-replies.min.js`. They hold everything except the React components, in 2 requests instead of 61. With npm, keep importing `small-replies` and `small-replies/styles.css`.
+
 ## 0.5.1
 
 ### Fixed
