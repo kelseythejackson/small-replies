@@ -283,11 +283,12 @@ npm install
 npm test
 ```
 
-`npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19, and opens the landing and demo pages. It opens them in Safari's engine too if you have it: `npx playwright-core install webkit`. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
+`npm test` checks the types against the code, then runs every test in Chrome with React 18 and React 19, plays every interaction with reduced motion, and opens the landing and demo pages. It opens them in Safari's engine too if you have it: `npx playwright-core install webkit`. Set `CHROME` to the path of another Chromium browser if Chrome is not installed. GitHub runs the same checks on every pull request.
 
 - `npm run build` compiles the React components to `dist/`. It also runs by itself on `npm install` and `npm pack` in this folder.
 - To release, change the version with `npm version [version] --no-git-tag-version`, update the changelog, and merge to `main`. Then push a tag such as `v0.5.0` from there. GitHub runs all checks and publishes to npm.
 - `npm run docs` writes the interaction READMEs again after you change [catalog.js](catalog.js).
+- A new interaction needs a scenario in [test/reduced-motion.js](test/reduced-motion.js). The tests fail without one.
 - Types in `types/` are written by hand. The check fails when an option, prop, method or export is missing from them.
 
 ## Upgrading from 0.4

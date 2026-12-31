@@ -44,6 +44,24 @@ async function run(react) {
   }
 }
 
+/** Each interaction, with the system asking for less motion. */
+async function runReducedMotion() {
+  const browser = await chromium.launch(chrome);
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    page.on('pageerror', (error) => { failures += 1; console.error(`Page error, reduced motion: ${error.message}`); });
+    await page.goto(`http://127.0.0.1:${server.address().port}/test/reduced-motion.html`);
+    await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
+    const results = await page.evaluate(() => window.results);
+    const failed = results.filter((result) => !result.pass);
+    failed.forEach(({ name, error }) => console.error(`FAIL, reduced motion: ${name}: ${error}`));
+    failures += failed.length;
+    console.log(`Reduced motion: ${results.length - failed.length} of ${results.length} passed`);
+  } finally {
+    await browser.close();
+  }
+}
+
 /**
  * The landing and demo pages read tokens from the CSS, and Safari runs scripts before the CSS is
  * there. `late` makes the CSS slow, which is enough to show that in WebKit. Chrome would wait,
@@ -90,6 +108,7 @@ async function openPages(name, engine, options, late) {
 try {
   await Promise.all([
     ...['19', '18'].map(run),
+    runReducedMotion(),
     openPages('Chrome', chromium, chrome, false),
     openPages('Chrome, late styles', chromium, chrome, true),
     // Safari's engine, if you have it: npx playwright-core install webkit
