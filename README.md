@@ -2,11 +2,7 @@
 
 29 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
 
-```bash
-npm run demo
-```
-
-Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code.
+To try them all first, [run the demo](#working-on-the-library).
 
 ## Install
 
@@ -14,13 +10,15 @@ Then open http://localhost:5199/ for the landing page, or http://localhost:5199/
 npm install small-replies
 ```
 
-To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+This suits most projects. Files you copy instead get no updates.
+
+To copy them, take the folder `node_modules/small-replies` after installing, or [download it from GitHub](https://github.com/kelseythejackson/small-replies). Name it `small-replies`, as the examples do. If you need only one interaction, see [which files to copy](#one-interaction-only).
 
 ## Quick start
 
 ### Plain HTML
 
-Serve this folder from your site, then:
+[Install the package](#install), and copy `node_modules/small-replies` to where your site serves its files, so that `/small-replies/index.css` opens in the browser. Then:
 
 ```html
 <link rel="stylesheet" href="/small-replies/index.css">
@@ -279,7 +277,17 @@ The texts are in English until you [set your own](#texts-and-translation).
 ## Working on the library
 
 ```bash
+git clone https://github.com/kelseythejackson/small-replies.git
+cd small-replies
 npm install
+npm run demo
+```
+
+Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code. The demo needs Python 3. It is not in the npm package.
+
+To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+
+```bash
 npm test
 ```
 

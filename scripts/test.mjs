@@ -27,8 +27,29 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 let failures = 0;
 const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
 
+/** Longest time for one check, in ms. They take about a minute, and all run at once. */
+const limit = 120_000;
+let stuck = false;
+/** Fails a check that takes too long, such as when its browser hangs. The others go on. */
+async function limited(name, check) {
+  let timer;
+  const late = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      stuck = true;
+      failures += 1;
+      console.error(`FAIL, ${name}: not finished after ${limit / 1000} seconds, so the browser may be stuck. Run it again.`);
+      resolve();
+    }, limit);
+  });
+  try {
+    await Promise.race([check, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Opens one test page and reports what failed. A browser each, so no page is in the background and slowed down. */
-async function run(name, engine, options, path, { context, react } = {}) {
+async function runPage(name, engine, options, path, { context, react } = {}) {
   const browser = await engine.launch(options);
   try {
     const page = await browser.newPage(context);
@@ -45,6 +66,7 @@ async function run(name, engine, options, path, { context, react } = {}) {
     await browser.close();
   }
 }
+const run = (name, ...rest) => limited(name, runPage(name, ...rest));
 const runReact = (name, engine, options, react) => run(`${name}, React ${react}`, engine, options, `?react=${react}`, { react });
 /** Every interaction, with the system asking for less motion. */
 const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
@@ -54,7 +76,7 @@ const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion
  * there. `late` makes the CSS slow, which is enough to show that in WebKit. Chrome would wait,
  * except when a script adds the stylesheets, so there it does that too.
  */
-async function openPages(name, engine, options, late) {
+async function openBoth(name, engine, options, late) {
   const browser = await engine.launch(options);
   try {
     await Promise.all(['/', '/demo/'].map(async (path) => {
@@ -91,6 +113,7 @@ async function openPages(name, engine, options, late) {
     await browser.close();
   }
 }
+const openPages = (name, ...rest) => limited(`${name}, landing and demo pages`, openBoth(name, ...rest));
 
 const suites = {
   chrome: () => [
@@ -128,3 +151,4 @@ try {
   server.close();
 }
 if (failures) process.exitCode = 1;
+if (stuck) process.exit(); // a stuck browser would keep this running; Playwright kills it on exit
