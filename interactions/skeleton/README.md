@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Skeleton
 
 Holds the layout while content loads, and tells loading, empty and broken apart.
@@ -64,6 +66,7 @@ load('ready');
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, Skeleton } from 'small-replies/react';
 
 // 'loading', 'ready', 'empty' or 'error'
@@ -83,6 +86,7 @@ import { Button, Skeleton } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createSkeleton } from 'small-replies';
 
@@ -136,6 +140,7 @@ watch(state, (value) => skeleton.set(value));
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { onMount } from 'svelte';
   import { createSkeleton } from 'small-replies';
 

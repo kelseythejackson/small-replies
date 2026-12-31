@@ -1,6 +1,6 @@
 // Writes a README next to each interaction, and the tables in the root README.
 import { readFile, writeFile } from 'node:fs/promises';
-import { catalog, categories } from '../catalog.js';
+import { catalog, categories, examples } from '../catalog.js';
 
 const root = new URL('../', import.meta.url);
 const css = await readFile(new URL('tokens/tokens.css', root), 'utf8');
@@ -86,7 +86,11 @@ for (const c of catalog) {
   const borrowedFrom = extra.filter((id) => !c.css.includes(id));
   const links = ['tokens/tokens', 'shared/base', ...[...new Set([...extra, ...c.css])].map(pathOf)]
     .map((path) => `<link rel="stylesheet" href="/small-replies/${path}.css">`).join('\n');
+  const code = examples(c);
+  const category = categories.find(({ id }) => id === c.category);
   const doc = `<!-- Generated from catalog.js by \`npm run docs\`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [${category.title}](../../README.md#${category.id})
+
 # ${c.title}
 
 ${c.purpose}
@@ -105,15 +109,15 @@ ${block('html', `${links}\n\n${c.html}`)}
 ${c.js ? `\n${block('js', `import { ${c.imports ?? c.create} } from '/small-replies/${c.uses ? 'index' : pathOf(c.id)}.js';\n\n${c.js}`)}\n` : '\nNo JavaScript needed.\n'}${initNote(c)}
 ## React
 
-${block('jsx', `import { ${c.jsxImport} } from 'small-replies/react';\n\n${c.jsx}`)}
+${block('jsx', code.jsx)}
 ${c.jsxNote ? `\n${c.jsxNote}\n` : ''}
 ## Vue
 
-${block('vue', c.vue)}
+${block('vue', code.vue)}
 
 ## Svelte
 
-${block('svelte', c.svelte)}
+${block('svelte', code.svelte)}
 ${c.svelte.includes('{@attach') ? '\nNeeds Svelte 5.29 or newer, for `{@attach}`.\n' : ''}
 ## ${c.uses ? 'How it works' : 'Options'}
 

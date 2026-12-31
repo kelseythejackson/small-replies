@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Toast
 
 Reports the result of an action without interrupting.
@@ -59,6 +61,7 @@ document.querySelector('#toast-task').addEventListener('click', () => {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { ToastProvider, useToast } from 'small-replies/react';
 
 // Once, near the root of the app:
@@ -80,6 +83,7 @@ toast.promise(exportReport(), {
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted } from 'vue';
 import { createToaster } from 'small-replies';
 
@@ -107,6 +111,7 @@ const archive = () => toast.show({
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { onMount } from 'svelte';
   import { createToaster } from 'small-replies';
 

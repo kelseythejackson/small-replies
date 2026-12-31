@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Actions](../../README.md#actions)
+
 # Copy button
 
 Confirms that something invisible, the clipboard, has changed.
@@ -42,6 +44,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="copy-bu
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { CopyButton } from 'small-replies/react';
 
 <CopyButton text={inviteUrl} label="Copy link" />
@@ -51,6 +54,7 @@ import { CopyButton } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createCopyButton } from 'small-replies';
 
@@ -78,6 +82,7 @@ onBeforeUnmount(() => copy.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createCopyButton } from 'small-replies';
 
   const inviteUrl = 'https://example.com/invite/8f3k';

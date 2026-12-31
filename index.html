@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Gabarito:wght@400..800&display=swap">
   <!-- Raise ?v= when these files change, so browsers do not mix old and new copies. -->
   <link rel="stylesheet" href="index.css">
-  <link rel="stylesheet" href="landing/theme.css?v=3">
+  <link rel="stylesheet" href="landing/theme.css?v=4">
   <link rel="stylesheet" href="landing/landing.css?v=4">
 </head>
 <body>
@@ -134,8 +134,8 @@
     </section>
 
     <section class="wrap" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Copy the folder.<br>That’s the install.</h2>
-      <p class="lead">No dependencies and no build step. Needs Chrome 125, Safari 17.5, Firefox 125 or newer.</p>
+      <h2 id="install-title">Install it with npm.<br>Or copy the folder.</h2>
+      <p class="lead">No dependencies, and no build step for the plain files. The folder is <code>node_modules/small-replies</code>, or <a href="https://github.com/kelseythejackson/small-replies">download it from GitHub</a>. Needs Chrome 125, Safari 17.5, Firefox 125 or newer.</p>
       <div class="reply-tabs install" id="install-tabs">
         <div class="reply-tabs__list" aria-label="Setup">
           <button type="button" class="reply-tabs__tab" aria-selected="true">Plain HTML</button>
@@ -146,7 +146,7 @@
           <span class="reply-tabs__indicator" aria-hidden="true"></span>
         </div>
         <div class="reply-tabs__panel">
-          <p>Serve the folder from your site, then load two files.</p>
+          <p>Install it with <code>npm install small-replies</code>, and copy <code>node_modules/small-replies</code> to where your site serves its files. Then load two files.</p>
           <div class="code"><pre tabindex="0" aria-label="Plain HTML setup"><code>&lt;link rel="stylesheet" href="/small-replies/index.css"&gt;
 
 &lt;button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft"&gt;Save&lt;/button&gt;
@@ -225,6 +225,7 @@ onBeforeUnmount(() =&gt; toggle.destroy());
     <div class="wrap">
       <p class="statement">Twenty-nine interactions, each with a live example <strong>and its code.</strong></p>
       <a class="reply-button" href="demo/">Try all 29</a>
+      <p class="foot__links"><a href="https://github.com/kelseythejackson/small-replies">GitHub</a> <a href="https://github.com/kelseythejackson/small-replies#readme">README</a> <a href="https://www.npmjs.com/package/small-replies">npm</a></p>
     </div>
     <svg id="heap" class="art" aria-hidden="true" focusable="false"></svg>
   </footer>

@@ -158,6 +158,8 @@ pre:focus-visible { outline-offset: -4px; border-radius: 18px; }
 /* Footer */
 .foot { margin-block-start: clamp(96px, 11vw, 176px); text-align: center; }
 .foot .reply-button { margin-block-start: 28px; }
+.foot__links { display: flex; justify-content: center; gap: 24px; margin: 24px 0 0; }
+.foot__links a { padding-block: 8px; color: inherit; font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .foot svg { display: block; width: 100%; margin-block-start: 20px; }
 
 /* No hover means no tooltip, so the switch says its name. */

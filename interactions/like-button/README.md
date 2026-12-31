@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Actions](../../README.md#actions)
+
 # Like button
 
 Gives a small reward for a positive action.
@@ -40,6 +42,7 @@ createLikeButton(document.querySelector('#like'), {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { LikeButton } from 'small-replies/react';
 
 <LikeButton count={post.likes} defaultLiked={post.liked} onChange={(liked) => saveLike(post.id, liked)} />
@@ -49,6 +52,7 @@ import { LikeButton } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createLikeButton } from 'small-replies';
 
@@ -77,6 +81,7 @@ onBeforeUnmount(() => like.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createLikeButton } from 'small-replies';
 
   // Updates at once, and goes back if this rejects.

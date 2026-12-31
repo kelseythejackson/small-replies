@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Content changes](../../README.md#content-changes)
+
 # Load more
 
 Says how much is left, and continues where you stopped reading.
@@ -72,6 +74,7 @@ createLoadingButton(more, {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { LoadingButton, useAnimatedList } from 'small-replies/react';
 
 const { ref, update } = useAnimatedList();
@@ -101,6 +104,7 @@ async function loadMore() {
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { announce, createAnimatedList, createLoadingButton } from 'small-replies';
 
@@ -155,6 +159,7 @@ onBeforeUnmount(() => {
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { flushSync } from 'svelte';
   import { announce, createAnimatedList, createLoadingButton } from 'small-replies';
 

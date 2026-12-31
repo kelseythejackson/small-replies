@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Actions](../../README.md#actions)
+
 # Menu
 
 Grows out of its button, which shows what the actions belong to.
@@ -41,6 +43,7 @@ createMenu(document.querySelector('#file-menu'), {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Menu } from 'small-replies/react';
 
 <Menu
@@ -54,6 +57,7 @@ import { Menu } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createMenu } from 'small-replies';
 
@@ -82,6 +86,7 @@ onBeforeUnmount(() => menu.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createMenu } from 'small-replies';
 
   const run = (value) => console.log('Chose', value);

@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Reveal](../../README.md#reveal)
+
 # Tooltip
 
 Adds a short explanation to a control.
@@ -38,6 +40,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="tooltip
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Button, Tooltip } from 'small-replies/react';
 
 <Tooltip text="Downloads a CSV of the current view">
@@ -51,6 +54,7 @@ The child must be one element that accepts a `ref`, such as any button in this l
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createTooltip } from 'small-replies';
 
@@ -72,6 +76,7 @@ onBeforeUnmount(() => tooltip.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createTooltip } from 'small-replies';
 
   const hint = 'Downloads a CSV of the current view';

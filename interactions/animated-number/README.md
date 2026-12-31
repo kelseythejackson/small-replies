@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Content changes](../../README.md#content-changes)
+
 # Animated number
 
 Counts to the new value, so people notice it changed and in which direction.
@@ -39,6 +41,7 @@ document.querySelector('#add-seat').addEventListener('click', () => {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { AnimatedNumber } from 'small-replies/react';
 
 <AnimatedNumber value={total} format={(n) => usd.format(n)} />
@@ -48,6 +51,7 @@ import { AnimatedNumber } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createAnimatedNumber } from 'small-replies';
 
@@ -73,6 +77,7 @@ watch(amount, (value) => total.set(value));
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { untrack } from 'svelte';
   import { createAnimatedNumber } from 'small-replies';
 

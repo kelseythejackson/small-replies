@@ -71,8 +71,9 @@ h3 { color: var(--name); margin: 0; font: 700 clamp(24px, 2vw, 30px)/1.2 var(--d
 .timing dt { grid-column: 2; font-weight: 700; }
 .timing dd { margin: 0; font-family: var(--code); text-align: end; }
 
-summary { width: fit-content; padding-block: 10px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; }
-summary:focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 2px; border-radius: 4px; }
+summary, .readme { width: fit-content; padding-block: 10px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; }
+.readme { color: inherit; }
+:is(summary, .readme):focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 2px; border-radius: 4px; }
 .codes .reply-tabs__tab { font-weight: 700; }
 .codes .reply-tabs__panel { padding-block: 14px 18px; }
 .code pre { max-height: 380px; background: var(--page); }

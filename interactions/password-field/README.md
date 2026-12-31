@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Password field
 
 Checks off each requirement while people type, and lets them see what they typed.
@@ -47,6 +49,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="passwor
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { LoadingButton, PasswordField, ValidatedForm } from 'small-replies/react';
 
 <ValidatedForm onSubmit={(data) => savePassword(data.get('password'))}>
@@ -64,6 +67,7 @@ import { LoadingButton, PasswordField, ValidatedForm } from 'small-replies/react
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createPasswordField } from 'small-replies';
 
@@ -96,6 +100,7 @@ onBeforeUnmount(() => field.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createPasswordField } from 'small-replies';
 </script>
 

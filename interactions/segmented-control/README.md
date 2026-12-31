@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Segmented control
 
 One highlight slides to the choice, so it reads as one setting.
@@ -43,6 +45,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="segment
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { SegmentedControl } from 'small-replies/react';
 
 <SegmentedControl
@@ -55,6 +58,7 @@ import { SegmentedControl } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createSegmentedControl } from 'small-replies';
 
@@ -84,6 +88,7 @@ onBeforeUnmount(() => control.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createSegmentedControl } from 'small-replies';
 
   let view = $state('week');

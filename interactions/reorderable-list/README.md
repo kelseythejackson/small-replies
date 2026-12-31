@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Content changes](../../README.md#content-changes)
+
 # Reorderable list
 
 Shows what you hold, and opens a gap where it will land.
@@ -54,6 +56,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="reorder
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { useReorderableList } from 'small-replies/react';
 
 const [chores, setChores] = useState(initialChores); // [{ id, name }]
@@ -79,6 +82,7 @@ const { ref } = useReorderableList((from, to) => setChores((all) => {
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { createReorderableList } from 'small-replies';
 
@@ -113,6 +117,7 @@ onBeforeUnmount(() => list.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { flushSync } from 'svelte';
   import { createReorderableList } from 'small-replies';
 

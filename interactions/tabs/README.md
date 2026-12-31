@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Reveal](../../README.md#reveal)
+
 # Tabs
 
 The indicator slides, showing how the new view relates to the last one.
@@ -45,6 +47,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="tabs"` 
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Tabs } from 'small-replies/react';
 
 <Tabs label="Project" items={[
@@ -57,6 +60,7 @@ import { Tabs } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createTabs } from 'small-replies';
 
@@ -88,6 +92,7 @@ onBeforeUnmount(() => tabs.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createTabs } from 'small-replies';
 
   const track = (value) => console.log('Tab', value);

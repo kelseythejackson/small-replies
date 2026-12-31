@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Inputs](../../README.md#inputs)
+
 # Character counter
 
 Stays quiet until people are close to the limit, then shows how much room is left.
@@ -39,6 +41,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="charact
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { CharacterCounter } from 'small-replies/react';
 
 <CharacterCounter label="Short bio" name="bio" max={60} />
@@ -48,6 +51,7 @@ import { CharacterCounter } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createCharacterCounter } from 'small-replies';
 
@@ -75,6 +79,7 @@ onBeforeUnmount(() => counter.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createCharacterCounter } from 'small-replies';
 
   let bio = $state('Designer, part-time beekeeper, and maker of tiny ceramics.');

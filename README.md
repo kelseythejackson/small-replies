@@ -2,11 +2,7 @@
 
 29 small, accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies, and no build step for the plain files.
 
-```bash
-npm run demo
-```
-
-Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code.
+To try them all first, [run the demo](#working-on-the-library).
 
 ## Install
 
@@ -14,13 +10,15 @@ Then open http://localhost:5199/ for the landing page, or http://localhost:5199/
 npm install small-replies
 ```
 
-To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+This suits most projects. Files you copy instead get no updates.
+
+To copy them, take the folder `node_modules/small-replies` after installing, or [download it from GitHub](https://github.com/kelseythejackson/small-replies). Name it `small-replies`, as the examples do. If you need only one interaction, see [which files to copy](#one-interaction-only).
 
 ## Quick start
 
 ### Plain HTML
 
-Serve this folder from your site, then:
+[Install the package](#install), and copy `node_modules/small-replies` to where your site serves its files, so that `/small-replies/index.css` opens in the browser. Then:
 
 ```html
 <link rel="stylesheet" href="/small-replies/index.css">
@@ -279,7 +277,17 @@ The texts are in English until you [set your own](#texts-and-translation).
 ## Working on the library
 
 ```bash
+git clone https://github.com/kelseythejackson/small-replies.git
+cd small-replies
 npm install
+npm run demo
+```
+
+Then open http://localhost:5199/ for the landing page, or http://localhost:5199/demo/ for every interaction with its code. The demo needs Python 3. It is not in the npm package.
+
+To try a change you made to the library in an app, run `npm pack` in this folder and install the `.tgz` file it makes. Do not install the folder itself in a React app: npm links it instead of copying it, so the app can load a second copy of React, and hooks stop working.
+
+```bash
 npm test
 ```
 
@@ -293,7 +301,15 @@ npm test
 
 ## Upgrading from 0.4
 
+The [changelog](CHANGELOG.md#050) also lists what was added and fixed. Check these first:
+
 - A dialog that contains fields no longer closes on a press outside it. Set `closeOnBackdrop: true` to bring that back.
+- An animated number shows the decimals of the value it counts to, up to 3, instead of rounding. Pass `format` to round. It counts in 280ms instead of 500ms.
+- In a menu, the item under the pointer takes focus, and there is no hover style anymore. Move your own hover styles to `.reply-menu__item:focus`.
+- Pull to refresh shows its result for 600ms instead of a second.
+- A character counter shows the count only near the limit. `warnAt` is now a tenth of `max`, at least 5, instead of always 20. To show the count all the time, set `warnAt` to the same number as `max`. In React, the ring needs the `ring` prop.
+- A validated form shows the green tick only after an error is fixed or one of your `validators` passes, not on every filled field.
+- Copy and loading buttons no longer shake on an error. The color, icon and message stay.
 - Only these paths can be imported from the package. Anything else fails with an error that the path is not exported:
 
 | Path | What it is |
@@ -304,7 +320,7 @@ npm test
 | `small-replies/tokens/tokens.css`, `small-replies/shared/base.css` | What every interaction needs, if you import the CSS one by one |
 | `small-replies/interactions/[name]/[name].js` and `.css` | One interaction |
 
-Files you copy into your source, or load by URL, are not affected.
+The import paths do not affect files you copy into your source, or load by URL. The other changes do.
 
 ## Upgrading from 0.3
 

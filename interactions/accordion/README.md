@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Reveal](../../README.md#reveal)
+
 # Accordion
 
 Opens a section in place, so people keep their position on the page.
@@ -51,6 +53,7 @@ Or skip that script: `init()` from `index.js` sets up every `data-reply="accordi
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { Accordion } from 'small-replies/react';
 
 <Accordion single defaultOpen="plans" items={[
@@ -63,6 +66,7 @@ import { Accordion } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createAccordion } from 'small-replies';
 
@@ -100,6 +104,7 @@ onBeforeUnmount(() => accordion.destroy());
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { createAccordion } from 'small-replies';
 </script>
 

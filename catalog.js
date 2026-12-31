@@ -34,6 +34,18 @@ export const categories = [
   },
 ];
 
+const styles = "import 'small-replies/styles.css'; // once per app";
+/** Adds the CSS import at the top of a component's script, apart from code that is not an import. */
+const withStyles = (component, indent = "") =>
+  component.replace(/^(<script[^>]*>\n)(\s*import )?/, (_, tag, next) => `${tag}${indent}${styles}\n${next ?? "\n"}`);
+
+/** The framework examples as people copy them, for the demo and the READMEs. */
+export const examples = (c) => ({
+  jsx: `${styles}\nimport { ${c.jsxImport} } from 'small-replies/react';\n\n${c.jsx}`,
+  vue: withStyles(c.vue),
+  svelte: withStyles(c.svelte, "  "),
+});
+
 export const catalog = [
   {
     category: "actions",

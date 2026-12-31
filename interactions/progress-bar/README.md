@@ -1,4 +1,6 @@
 <!-- Generated from catalog.js by `npm run docs`. Edit the catalog, not this file. -->
+[Small Replies](../../README.md) / [Status](../../README.md#status)
+
 # Progress bar
 
 Shows how far along a long task is.
@@ -56,6 +58,7 @@ document.querySelector('#upload-unknown').addEventListener('click', () => {
 ## React
 
 ```jsx
+import 'small-replies/styles.css'; // once per app
 import { ProgressBar } from 'small-replies/react';
 
 <ProgressBar label="Uploading photos" value={percent} />
@@ -66,6 +69,7 @@ import { ProgressBar } from 'small-replies/react';
 
 ```vue
 <script setup>
+import 'small-replies/styles.css'; // once per app
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createProgressBar } from 'small-replies';
 
@@ -92,6 +96,7 @@ watch(percent, (value) => bar.set(value));
 
 ```svelte
 <script>
+  import 'small-replies/styles.css'; // once per app
   import { untrack } from 'svelte';
   import { createProgressBar } from 'small-replies';
 
