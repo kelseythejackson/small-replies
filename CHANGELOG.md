@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
-Nothing to change in your code.
+Released 2026-12-31. Nothing to change in your code.
 
 ### Added
 

@@ -2,6 +2,7 @@
 
 What to check and change, for each version. The [changelog](CHANGELOG.md) also lists what was added and fixed.
 
+- [From 0.6](#upgrading-from-06)
 - [From 0.5](#upgrading-from-05)
 - [From 0.4](#upgrading-from-04)
 - [From 0.3](#upgrading-from-03)
@@ -9,6 +10,10 @@ What to check and change, for each version. The [changelog](CHANGELOG.md) also l
 - [From 0.1](#upgrading-from-01)
 
 Coming from an older version, start at yours and work up to the newest.
+
+## Upgrading from 0.6
+
+There is nothing to change for 0.7. The button and the like button are now also [web components](README.md#web-components), if you want them.
 
 ## Upgrading from 0.5
 
