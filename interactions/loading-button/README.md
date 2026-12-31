@@ -105,7 +105,7 @@ Pass these to `createLoadingButton(element, options)`. The React version takes t
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `action` | `(event) => Promise` | does nothing | The work to run. If it rejects, the error state shows. |
+| `action` | `(event) => Promise` | does nothing | The work to run. If it rejects, the error state shows. Leave it out on the submit button of a validated form, where `onSubmit` does this. |
 | `onError` | `(error) => void` | logs to the console | Runs when the promise rejects, for your own logging. |
 | `messages` | `{ loading, success, error }` | `"Loading", "Done", "That didn’t work. Try again."` | Announced to screen readers. `error` is also shown after the button. Set one to `''` to skip it. |
 | `minDuration` | `number` | `400` | Shortest time the spinner shows, in ms, so it never flashes. |
@@ -116,6 +116,7 @@ Pass these to `createLoadingButton(element, options)`. The React version takes t
 | Method | What it does |
 | --- | --- |
 | `run()` | Starts the action, as a click does. |
+| `track(promise)` | Shows loading until your promise settles, then the result. Resolve to `{ state, message }` to choose `success`, `error` or `idle`. |
 | `destroy()` | Removes the listeners and anything it added. |
 
 ## Accessibility

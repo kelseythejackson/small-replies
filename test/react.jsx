@@ -109,6 +109,16 @@ export async function runReactTests({ test, eq, ok, sleep, root }) {
     show('new'); await sleep(20); eq(submit('old'), 'invalid', 'old value rejected'); eq(host.querySelector('.reply-field__error').textContent, 'not new', 'message'); eq(submit('new'), 'valid', 'new value accepted');
     flushSync(() => extra.unmount()); host.remove();
   });
+  await test('React: form and loading button work together', async () => {
+    const host = document.createElement('div'); root.append(host); const extra = createRoot(host); let runs = 0;
+    const show = (taken) => flushSync(() => extra.render(<StrictMode><R.ValidatedForm onSubmit={async () => { runs++; return taken ? { errors: { email: 'Taken' } } : undefined; }}><R.Field label="E" name="email" required /><R.LoadingButton type="submit" minDuration={0} messages={{ success: 'Joined' }}>Join</R.LoadingButton></R.ValidatedForm></StrictMode>));
+    show(true); await sleep(50); const b = host.querySelector('button'); const field = host.querySelector('.reply-field');
+    b.click(); await sleep(20); eq(b.dataset.state, 'idle', 'idle while invalid'); eq(runs, 0, 'not submitted');
+    host.querySelector('input').value = 'x'; b.click(); await sleep(20); eq(field.textContent.includes('Taken'), true, 'server error'); eq(b.dataset.state, 'idle', 'no success');
+    show(false); await sleep(20); b.click(); await sleep(20); eq(b.dataset.state, 'success', 'success'); eq(runs, 2, 'runs');
+    await sleep(120); ok([...document.querySelectorAll('[aria-live]')].some((el) => el.textContent.includes('Joined')), 'uses the button’s own messages');
+    flushSync(() => extra.unmount()); host.remove();
+  });
   await test('React: unmount cleans up, no console errors', async () => {
     app.unmount(); await sleep(50);
     eq(document.querySelectorAll('.reply-tooltip').length, 0, 'tooltips'); eq(document.querySelectorAll('.reply-toaster').length, 0, 'toaster'); eq(errors.join('\n'), '', 'console');

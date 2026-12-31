@@ -4,7 +4,7 @@ import { forwardRef } from 'react';
 import { createLoadingButton } from './loading-button.js';
 import { useEnhancer, useMergedRefs } from '../../react/useEnhancer.js';
 
-/** `action` returns a promise. */
+/** `action` returns a promise. In a ValidatedForm, use type="submit" and no action. */
 export const LoadingButton = forwardRef(function LoadingButton({ action, onError, messages, minDuration, resetAfter, children, className = '', ...props }, forwardedRef) {
   const [node] = useEnhancer(createLoadingButton, { action, onError, messages, minDuration, resetAfter });
   const ref = useMergedRefs(node, forwardedRef);

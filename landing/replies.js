@@ -38,9 +38,12 @@ export function setupReplies() {
     if (item) reply(menu, `“${item.textContent.trim()}” it is.`, { speak: true });
   }));
 
-  // An invalid submit never gets here: the library stops it and shows the error by the field.
   find('#signup', (form) => {
-    form.addEventListener('submit', () => reply(form, 'That address works. This is only a demo, so nothing was sent.', { speak: true }));
+    const button = form.querySelector('[type=submit]');
+    watch(button, ['data-state'], () => {
+      if (button.dataset.state === 'success') reply(form, 'That address works. This is only a demo, so nothing was sent. Try taken@company.com for a server error.', { speak: true });
+      else if (button.dataset.state === 'loading') clear(form);
+    });
     form.addEventListener('input', () => clear(form));
   });
 

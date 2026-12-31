@@ -215,6 +215,47 @@ await test('validation: quiet until left, fixes live, focuses first error', asyn
   type('a@x.com'); form.requestSubmit(); eq(document.activeElement, input, 'focus'); eq(sent, undefined, 'not sent');
   type('a@b.co'); form.requestSubmit(); eq(sent, 'a@b.co', 'sent');
 });
+await test('form: async submit drives the loading button', async () => {
+  use('validated-form'); const form = $('form'); const input = $('input'); const b = $('[type=submit]'); const field = $('.reply-field');
+  const logged = []; let runs = 0; let answer;
+  mi.createLoadingButton(b, { minDuration: 0, resetAfter: 50 });
+  mi.createValidatedForm(form, { onSubmit: () => { runs++; return answer(); }, onError: (error) => logged.push(error.message), errorMessage: 'Not saved' });
+  b.click(); eq(field.dataset.state, 'invalid', 'invalid'); eq(b.dataset.state, 'idle', 'button stays idle'); eq(runs, 0, 'not submitted');
+  input.value = 'a@b.co'; answer = () => sleep(40);
+  b.click(); b.click(); form.requestSubmit(); eq(runs, 1, 'submitted once'); eq(b.dataset.state, 'loading', 'loading'); eq(form.getAttribute('aria-busy'), 'true', 'busy');
+  await sleep(70); eq(b.dataset.state, 'success', 'success'); ok(!form.hasAttribute('aria-busy'), 'not busy'); await sleep(70); eq(b.dataset.state, 'idle', 'idle');
+  answer = async () => { throw new Error('offline'); };
+  b.click(); await sleep(20); eq(b.dataset.state, 'error', 'error'); eq(form.querySelectorAll('.reply-error').length, 1, 'one message'); eq($('.reply-error').textContent, 'Not saved', 'message');
+  eq(logged.join(), 'offline', 'logged once'); eq(input.value, 'a@b.co', 'value kept'); eq(field.dataset.state, 'valid', 'the field is not blamed');
+  answer = () => sleep(5); b.click(); ok(!$('.reply-error'), 'cleared by the next try'); await sleep(30); eq(b.dataset.state, 'success', 'recovers');
+});
+await test('form: server errors show by their field until it changes', async () => {
+  use('validated-form'); const form = $('form'); const input = $('input'); const b = $('[type=submit]'); const field = $('.reply-field'); let errors;
+  mi.createLoadingButton(b, { minDuration: 0 });
+  mi.createValidatedForm(form, { onSubmit: async () => ({ errors }) });
+  const shown = () => $('.reply-field__error').textContent.trim();
+  input.value = 'a@b.co'; errors = { email: 'Taken' }; b.focus(); b.click(); await sleep(20);
+  eq(field.dataset.state, 'invalid', 'invalid'); eq(shown(), 'Taken', 'message'); eq(document.activeElement, input, 'focus'); eq(b.dataset.state, 'idle', 'no success'); ok(!$('.reply-error'), 'said once');
+  input.dispatchEvent(new FocusEvent('blur')); eq(field.dataset.state, 'invalid', 'stays');
+  input.value = 'b@b.co'; input.dispatchEvent(new Event('input')); eq(field.dataset.state, 'valid', 'clears on change');
+  b.click(); await sleep(20); eq(shown(), 'Taken', 'again'); errors = {}; b.click(); await sleep(20); eq(b.dataset.state, 'success', 'same value can be sent again');
+  errors = { plan: 'No seats left' }; b.click(); await sleep(20); eq(b.dataset.state, 'error', 'error'); eq($('.reply-error').textContent, 'No seats left', 'unknown field is not lost');
+  const away = document.createElement('button'); fixture.append(away); errors = { email: 'Taken' }; b.click(); away.focus(); await sleep(20);
+  eq(field.dataset.state, 'invalid', 'shown'); eq(document.activeElement, away, 'focus is not pulled back'); await sleep(120); ok(live().includes('Taken'), 'announced');
+});
+await test('form: plain buttons, sync submits, one shake, cleanup', async () => {
+  const row = (name) => `<div class="reply-field"><div class="reply-field__control"><input class="reply-input" name="${name}" required></div><div class="reply-field__error"><span></span></div></div>`;
+  fixture.innerHTML = `<form>${row('a')}${row('b')}<button type="submit" class="reply-button">Go</button></form>`;
+  const form = $('form'); const b = $('button'); const [one, two] = form.querySelectorAll('input'); let answer; let runs = 0;
+  const f = mi.createValidatedForm(form, { onSubmit: () => { runs++; return answer?.(); }, onError() {} });
+  b.click(); eq(form.querySelectorAll('[data-shake]').length, 1, 'one shake'); eq(form.querySelectorAll('[data-state=invalid]').length, 2, 'both show errors'); eq(document.activeElement, one, 'focus');
+  one.value = two.value = 'x'; b.click(); b.click(); eq(runs, 2, 'sync submits are not blocked'); ok(!b.hasAttribute('aria-disabled'), 'plain');
+  answer = () => ({ errors: { b: 'No' } }); b.click(); eq(document.activeElement, two, 'sync errors work too');
+  answer = () => Promise.reject(new Error('x')); b.click(); eq(b.getAttribute('aria-disabled'), 'true', 'busy'); await sleep(20); ok(!b.hasAttribute('aria-disabled'), 'free'); ok(b.nextElementSibling.matches('.reply-error'), 'message');
+  answer = () => sleep(30); b.click(); ok(!$('.reply-error'), 'cleared'); f.destroy(); ok(!form.hasAttribute('aria-busy'), 'clean'); await sleep(50); ok(!b.hasAttribute('aria-disabled'), 'freed after destroy');
+  // Outside a managed form, a loading submit button still runs its own action.
+  let ran = 0; form.addEventListener('submit', (event) => event.preventDefault()); mi.createLoadingButton(b, { action: async () => { ran++; } }); b.click(); eq(ran, 1, 'own action');
+});
 await test('counter: near, over, emoji', () => {
   use('character-counter'); const root = $('#bio-counter'); mi.createCharacterCounter(root, { max: 30 }); const t = $('textarea');
   const type = (v) => { t.value = v; t.dispatchEvent(new Event('input')); return $('.reply-character-counter__text').textContent; };

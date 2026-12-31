@@ -105,7 +105,7 @@ onBeforeUnmount(() => loading.destroy());
   <span class="reply-loading-button__status" aria-hidden="true"></span>
 </button>`,
     options: [
-      ['action', '(event) => Promise', 'does nothing', 'The work to run. If it rejects, the error state shows.'],
+      ['action', '(event) => Promise', 'does nothing', 'The work to run. If it rejects, the error state shows. Leave it out on the submit button of a validated form, where `onSubmit` does this.'],
       ['onError', '(error) => void', 'logs to the console', 'Runs when the promise rejects, for your own logging.'],
       ['messages', '{ loading, success, error }', '"Loading", "Done", "That didn’t work. Try again."', 'Announced to screen readers. `error` is also shown after the button. Set one to `\'\'` to skip it.'],
       ['minDuration', 'number', '400', 'Shortest time the spinner shows, in ms, so it never flashes.'],
@@ -113,6 +113,7 @@ onBeforeUnmount(() => loading.destroy());
     ],
     returns: [
       ['run()', 'Starts the action, as a click does.'],
+      ['track(promise)', 'Shows loading until your promise settles, then the result. Resolve to `{ state, message }` to choose `success`, `error` or `idle`.'],
     ],
     a11y: ['Uses `aria-disabled`, not `disabled`, so keyboard focus is not lost while loading.', 'Announces loading, success and error. Write specific `messages`.', 'A failed action also shows a message after the button. It stays until the next try; set it with `messages.error`.', 'The button keeps its name while the label is hidden.', 'Reduced motion: the spinner pulses instead of turning, and there is no shake.'],
   },
@@ -473,11 +474,11 @@ onBeforeUnmount(() => group.destroy());
     a11y: ['Native checkboxes in a `fieldset` with a `legend`.', '"Select all" uses the real `indeterminate` state, which screen readers read as mixed.', 'The whole row is clickable.', 'Reduced motion: the check appears at once.'],
   },
   {
-    category: 'inputs', id: 'validated-form', title: 'Validated form', css: ['validated-form'], create: 'createValidatedForm', auto: 'validated-form', react: 'ValidatedForm.jsx',
+    category: 'inputs', id: 'validated-form', title: 'Validated form', css: ['button', 'loading-button', 'validated-form'], create: 'createValidatedForm', auto: 'validated-form', react: 'ValidatedForm.jsx',
     purpose: 'Points out a mistake once, and confirms the moment it is fixed.',
     use: 'Any form with rules.',
     trigger: 'Leaving a changed field; each keystroke once an error shows; submit',
-    timing: [['Message opens', 'base', 'out'], ['Icon', 'base', 'spring'], ['Shake on submit', 'slow', 'in-out']],
+    timing: [['Message opens', 'base', 'out'], ['Icon', 'base', 'spring'], ['Shake, first problem only', 'slow', 'in-out']],
     html: `<form id="signup" data-reply="validated-form">
   <div class="reply-field">
     <label class="reply-label" for="signup-email">Work email</label>
@@ -487,21 +488,31 @@ onBeforeUnmount(() => group.destroy());
     </div>
     <div class="reply-field__error"><span></span></div>
   </div>
-  <button type="submit" class="reply-button">Create account</button>
+  <button type="submit" class="reply-button reply-loading-button">
+    <span class="reply-loading-button__label">Create account</span>
+    <span class="reply-loading-button__status" aria-hidden="true"></span>
+  </button>
 </form>`,
     js: `createValidatedForm(document.querySelector('#signup'), {
   validators: {
     // Runs after the browser's own rules pass. Return a message, or nothing.
     email: (value) => (value.endsWith('@example.com') ? 'That one’s just for examples. Use your own address.' : ''),
   },
-  onSubmit: (data) => console.log('Submitting', data.get('email')),
+  // The button shows loading until this finishes. If it rejects, the button says so.
+  onSubmit: async (data) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200)); // your request
+    if (data.get('email') === 'taken@company.com') {
+      return { errors: { email: 'That email is already registered.' } }; // the server's answer, by input name
+    }
+  },
 });`,
-    jsx: `<ValidatedForm onSubmit={(data) => signUp(data.get('email'))}>
+    jsx: `// signUp returns a promise. Resolve to { errors: { email: '…' } } to show a server error by the field.
+<ValidatedForm onSubmit={(data) => signUp(data.get('email'))}>
   <Field label="Work email" name="email" type="email" required
     error="Enter an email address, like name@company.com." />
-  <Button type="submit">Create account</Button>
+  <LoadingButton type="submit">Create account</LoadingButton>
 </ValidatedForm>`,
-    jsxImport: 'Button, Field, ValidatedForm',
+    jsxImport: 'Field, LoadingButton, ValidatedForm',
     vue: `<script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createValidatedForm } from 'small-replies';
@@ -514,7 +525,13 @@ onMounted(() => {
       // Runs after the browser's own rules pass. Return a message, or nothing.
       email: (value) => (value.endsWith('@example.com') ? 'That one’s just for examples. Use your own address.' : ''),
     },
-    onSubmit: (data) => console.log('Submitting', data.get('email')),
+    // The button shows loading until this finishes. If it rejects, the button says so.
+    onSubmit: async (data) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200)); // your request
+      if (data.get('email') === 'taken@company.com') {
+        return { errors: { email: 'That email is already registered.' } }; // the server's answer, by input name
+      }
+    },
   });
 });
 onBeforeUnmount(() => validated.destroy());
@@ -530,7 +547,10 @@ onBeforeUnmount(() => validated.destroy());
       </div>
       <div class="reply-field__error"><span></span></div>
     </div>
-    <button type="submit" class="reply-button">Create account</button>
+    <button type="submit" class="reply-button reply-loading-button">
+      <span class="reply-loading-button__label">Create account</span>
+      <span class="reply-loading-button__status" aria-hidden="true"></span>
+    </button>
   </form>
 </template>`,
     svelte: `<script>
@@ -541,7 +561,13 @@ onBeforeUnmount(() => validated.destroy());
       // Runs after the browser's own rules pass. Return a message, or nothing.
       email: (value) => (value.endsWith('@example.com') ? 'That one’s just for examples. Use your own address.' : ''),
     },
-    onSubmit: (data) => console.log('Submitting', data.get('email')),
+    // The button shows loading until this finishes. If it rejects, the button says so.
+    onSubmit: async (data) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200)); // your request
+      if (data.get('email') === 'taken@company.com') {
+        return { errors: { email: 'That email is already registered.' } }; // the server's answer, by input name
+      }
+    },
   }).destroy;
 </script>
 
@@ -554,11 +580,16 @@ onBeforeUnmount(() => validated.destroy());
     </div>
     <div class="reply-field__error"><span></span></div>
   </div>
-  <button type="submit" class="reply-button">Create account</button>
+  <button type="submit" class="reply-button reply-loading-button">
+    <span class="reply-loading-button__label">Create account</span>
+    <span class="reply-loading-button__status" aria-hidden="true"></span>
+  </button>
 </form>`,
     options: [
       ['validators', '{ [name]: (value, form) => string }', '{}', 'Your own rules, by input name. Return a message, or nothing when the value is fine.'],
-      ['onSubmit', '(data, form) => void', '–', 'Runs with the `FormData` when every field is valid, instead of the normal submit.'],
+      ['onSubmit', '(data, form) => Promise or void', '–', 'Runs with the `FormData` when every field is valid, instead of the normal submit. Return a promise and further submits are ignored until it settles. Resolve to `{ errors: { [name]: message } }` to show server errors by their fields.'],
+      ['onError', '(error) => void', 'logs to the console', 'Runs when that promise rejects, for your own logging.'],
+      ['errorMessage', 'string', 'the button\'s own message', 'Shown after the submit button when that promise rejects.'],
     ],
     returns: [
       ['validate()', 'Checks every field and returns `true` when all are valid.'],
@@ -568,8 +599,8 @@ onBeforeUnmount(() => validated.destroy());
       ['label', 'string', 'required', 'On `Field`: the field label.'],
       ['error', 'string', 'the browser\'s message', 'On `Field`: shown when a browser rule fails.'],
     ],
-    optionsNote: 'Put `data-reply-error` on an input to replace the browser\'s own message for it.',
-    a11y: ['Errors are linked with `aria-describedby` and `aria-invalid`.', 'A failed submit moves focus to the first problem, which also reads its message.', 'Icon and text accompany the red border, so color is not the only signal.', 'Reduced motion: no shake, and the message fades in.', 'Client checks help people; the server still has to validate.'],
+    optionsNote: 'Put `data-reply-error` on an input to replace the browser\'s own message for it.\n\nA submit button with the loading button markup shows loading, success and failure by itself. It needs no `action`, and one it has is ignored. Any other submit button gets only the failure message. An `errors` entry that matches no field shows after the button.',
+    a11y: ['Errors are linked with `aria-describedby` and `aria-invalid`.', 'A failed submit moves focus to the first problem, which also reads its message.', 'Server errors do the same, unless focus has left the form. Then the message is only announced.', 'While saving, the form has `aria-busy`, and everything typed is kept.', 'Icon and text accompany the red border, so color is not the only signal.', 'Reduced motion: no shake, and the message fades in.', 'Client checks help people; the server still has to validate.'],
   },
   {
     category: 'inputs', id: 'character-counter', title: 'Character counter', css: ['character-counter'], create: 'createCharacterCounter', auto: 'character-counter', react: 'CharacterCounter.jsx',

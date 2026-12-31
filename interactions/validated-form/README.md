@@ -11,7 +11,7 @@ Points out a mistake once, and confirms the moment it is fixed.
 | --- | --- | --- |
 | Message opens | 220ms (`base`) | `out` cubic-bezier(0.22, 1, 0.36, 1) |
 | Icon | 220ms (`base`) | `spring` cubic-bezier(0.34, 1.56, 0.64, 1) |
-| Shake on submit | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
+| Shake, first problem only | 280ms (`slow`) | `in-out` cubic-bezier(0.65, 0, 0.35, 1) |
 
 ## HTML and JavaScript
 
@@ -19,6 +19,7 @@ Points out a mistake once, and confirms the moment it is fixed.
 <link rel="stylesheet" href="/small-replies/tokens/tokens.css">
 <link rel="stylesheet" href="/small-replies/shared/base.css">
 <link rel="stylesheet" href="/small-replies/interactions/button/button.css">
+<link rel="stylesheet" href="/small-replies/interactions/loading-button/loading-button.css">
 <link rel="stylesheet" href="/small-replies/interactions/validated-form/validated-form.css">
 
 <form id="signup" data-reply="validated-form">
@@ -30,7 +31,10 @@ Points out a mistake once, and confirms the moment it is fixed.
     </div>
     <div class="reply-field__error"><span></span></div>
   </div>
-  <button type="submit" class="reply-button">Create account</button>
+  <button type="submit" class="reply-button reply-loading-button">
+    <span class="reply-loading-button__label">Create account</span>
+    <span class="reply-loading-button__status" aria-hidden="true"></span>
+  </button>
 </form>
 ```
 
@@ -42,21 +46,28 @@ createValidatedForm(document.querySelector('#signup'), {
     // Runs after the browser's own rules pass. Return a message, or nothing.
     email: (value) => (value.endsWith('@example.com') ? 'That one’s just for examples. Use your own address.' : ''),
   },
-  onSubmit: (data) => console.log('Submitting', data.get('email')),
+  // The button shows loading until this finishes. If it rejects, the button says so.
+  onSubmit: async (data) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200)); // your request
+    if (data.get('email') === 'taken@company.com') {
+      return { errors: { email: 'That email is already registered.' } }; // the server's answer, by input name
+    }
+  },
 });
 ```
 
-Or skip that script: `init()` from `index.js` sets up every `data-reply="validated-form"` element. It cannot pass `validators` or `onSubmit`, so keep the script when you need those.
+Or skip that script: `init()` from `index.js` sets up every `data-reply="validated-form"` element. It cannot pass `validators` or `onSubmit` or `onError`, so keep the script when you need those.
 
 ## React
 
 ```jsx
-import { Button, Field, ValidatedForm } from 'small-replies/react';
+import { Field, LoadingButton, ValidatedForm } from 'small-replies/react';
 
+// signUp returns a promise. Resolve to { errors: { email: '…' } } to show a server error by the field.
 <ValidatedForm onSubmit={(data) => signUp(data.get('email'))}>
   <Field label="Work email" name="email" type="email" required
     error="Enter an email address, like name@company.com." />
-  <Button type="submit">Create account</Button>
+  <LoadingButton type="submit">Create account</LoadingButton>
 </ValidatedForm>
 ```
 
@@ -75,7 +86,13 @@ onMounted(() => {
       // Runs after the browser's own rules pass. Return a message, or nothing.
       email: (value) => (value.endsWith('@example.com') ? 'That one’s just for examples. Use your own address.' : ''),
     },
-    onSubmit: (data) => console.log('Submitting', data.get('email')),
+    // The button shows loading until this finishes. If it rejects, the button says so.
+    onSubmit: async (data) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200)); // your request
+      if (data.get('email') === 'taken@company.com') {
+        return { errors: { email: 'That email is already registered.' } }; // the server's answer, by input name
+      }
+    },
   });
 });
 onBeforeUnmount(() => validated.destroy());
@@ -91,7 +108,10 @@ onBeforeUnmount(() => validated.destroy());
       </div>
       <div class="reply-field__error"><span></span></div>
     </div>
-    <button type="submit" class="reply-button">Create account</button>
+    <button type="submit" class="reply-button reply-loading-button">
+      <span class="reply-loading-button__label">Create account</span>
+      <span class="reply-loading-button__status" aria-hidden="true"></span>
+    </button>
   </form>
 </template>
 ```
@@ -107,7 +127,13 @@ onBeforeUnmount(() => validated.destroy());
       // Runs after the browser's own rules pass. Return a message, or nothing.
       email: (value) => (value.endsWith('@example.com') ? 'That one’s just for examples. Use your own address.' : ''),
     },
-    onSubmit: (data) => console.log('Submitting', data.get('email')),
+    // The button shows loading until this finishes. If it rejects, the button says so.
+    onSubmit: async (data) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200)); // your request
+      if (data.get('email') === 'taken@company.com') {
+        return { errors: { email: 'That email is already registered.' } }; // the server's answer, by input name
+      }
+    },
   }).destroy;
 </script>
 
@@ -120,7 +146,10 @@ onBeforeUnmount(() => validated.destroy());
     </div>
     <div class="reply-field__error"><span></span></div>
   </div>
-  <button type="submit" class="reply-button">Create account</button>
+  <button type="submit" class="reply-button reply-loading-button">
+    <span class="reply-loading-button__label">Create account</span>
+    <span class="reply-loading-button__status" aria-hidden="true"></span>
+  </button>
 </form>
 ```
 
@@ -133,9 +162,13 @@ Pass these to `createValidatedForm(element, options)`. The React version takes t
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `validators` | `{ [name]: (value, form) => string }` | `{}` | Your own rules, by input name. Return a message, or nothing when the value is fine. |
-| `onSubmit` | `(data, form) => void` | – | Runs with the `FormData` when every field is valid, instead of the normal submit. |
+| `onSubmit` | `(data, form) => Promise or void` | – | Runs with the `FormData` when every field is valid, instead of the normal submit. Return a promise and further submits are ignored until it settles. Resolve to `{ errors: { [name]: message } }` to show server errors by their fields. |
+| `onError` | `(error) => void` | logs to the console | Runs when that promise rejects, for your own logging. |
+| `errorMessage` | `string` | `the button's own message` | Shown after the submit button when that promise rejects. |
 
 Put `data-reply-error` on an input to replace the browser's own message for it.
+
+A submit button with the loading button markup shows loading, success and failure by itself. It needs no `action`, and one it has is ignored. Any other submit button gets only the failure message. An `errors` entry that matches no field shows after the button.
 
 `createValidatedForm(element, options)` returns:
 
@@ -156,6 +189,8 @@ React only:
 
 - Errors are linked with `aria-describedby` and `aria-invalid`.
 - A failed submit moves focus to the first problem, which also reads its message.
+- Server errors do the same, unless focus has left the form. Then the message is only announced.
+- While saving, the form has `aria-busy`, and everything typed is kept.
 - Icon and text accompany the red border, so color is not the only signal.
 - Reduced motion: no shake, and the message fades in.
 - Client checks help people; the server still has to validate.
@@ -164,8 +199,6 @@ React only:
 
 To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.
 
-- **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/validated-form/validated-form.css](validated-form.css)
-- **JavaScript:** [interactions/validated-form/validated-form.js](validated-form.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js)
+- **CSS:** [tokens/tokens.css](../../tokens/tokens.css), [shared/base.css](../../shared/base.css), [interactions/button/button.css](../../interactions/button/button.css), [interactions/loading-button/loading-button.css](../../interactions/loading-button/loading-button.css), [interactions/validated-form/validated-form.css](validated-form.css)
+- **JavaScript:** [interactions/validated-form/validated-form.js](validated-form.js), [shared/a11y.js](../../shared/a11y.js), [shared/motion.js](../../shared/motion.js), [shared/setup.js](../../shared/setup.js), [interactions/loading-button/loading-button.js](../../interactions/loading-button/loading-button.js)
 - **React, as well:** [interactions/validated-form/ValidatedForm.jsx](ValidatedForm.jsx), [react/useEnhancer.js](../../react/useEnhancer.js)
-
-The HTML example also borrows styles from [button](../../interactions/button/button.css). You only need them if you keep that markup.
