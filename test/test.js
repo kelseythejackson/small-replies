@@ -2,7 +2,7 @@
 // visible window, or /test/?react=18 for React 18.
 import * as mi from '../index.js';
 import { catalog } from '../catalog.js';
-import { $, eq, fail, finish, fixture, ok, sleep, test, touch, use } from './harness.js';
+import { $, eq, fail, finish, fixture, ok, sleep, soon, test, touch, use } from './harness.js';
 
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 const live = () => [...document.querySelectorAll('[aria-live]')].map((el) => el.textContent).join('|');
@@ -104,7 +104,7 @@ const openDialog = (options) => { use('dialog'); const el = $('dialog'); $('#del
 await test('dialog: opens, is named, returns focus, closes with motion', async () => {
   const values = []; const { el, d } = openDialog({ onClose: (v) => values.push(v) });
   ok(el.matches(':modal'), 'modal'); eq(el.getAttribute('aria-labelledby'), $('.reply-dialog__title').id, 'named'); ok(el.contains(document.activeElement), 'focus inside');
-  await sleep(350); eq(getComputedStyle(el).opacity, '1', 'visible'); eq(getComputedStyle(el, '::backdrop').opacity, '1', 'backdrop');
+  await soon(() => { eq(getComputedStyle(el).opacity, '1', 'visible'); eq(getComputedStyle(el, '::backdrop').opacity, '1', 'backdrop'); });
   $('[value=delete]').click(); ok(el.open, 'still leaving'); d.close('again'); await sleep(300);
   ok(!el.open, 'closed'); eq(document.activeElement, $('#delete-project'), 'focus back'); eq(values.join(), 'delete', 'once, with its value');
   d.open(); const done = d.close(); await done; ok(!el.open, 'close() resolves after'); eq(values.join(), 'delete,', 'old value is gone');
@@ -133,9 +133,9 @@ await test('undo: restores in place, saves when the toast ends, restores on fail
   const rows = () => [...fixture.querySelectorAll('#files li:not([inert])')].map((el) => el.dataset.name).join(); const del = (name) => $(`[data-name="${name}"] button`).click();
   const button = (text, i) => [...fixture.querySelectorAll('.reply-toast:not([inert])')].find((el) => el.textContent.includes(text)).querySelectorAll('button')[i];
   const t = run(); del('Budget'); del('Contract'); eq(rows(), 'Floor plan', 'both gone at once');
-  button('Budget', 0).click(); await sleep(500); eq(rows(), 'Budget,Floor plan', 'back in its place, during the fade');
-  const back = $('[data-name=Budget]'); eq(getComputedStyle(back).opacity, '1', 'visible'); eq(back.style.cssText, '', 'styles as they were'); ok(!back.inert, 'not inert');
-  button('Contract', 1).click(); await sleep(500); eq(rows(), 'Budget,Contract,Floor plan', 'back after a failure'); ok($('.reply-toast[data-type=error]'), 'says so');
+  button('Budget', 0).click(); await soon(() => eq(rows(), 'Budget,Floor plan', 'back in its place, during the fade'));
+  const back = $('[data-name=Budget]'); await soon(() => eq(getComputedStyle(back).opacity, '1', 'visible')); eq(back.style.cssText, '', 'styles as they were'); ok(!back.inert, 'not inert');
+  button('Contract', 1).click(); await soon(() => eq(rows(), 'Budget,Contract,Floor plan', 'back after a failure')); ok($('.reply-toast[data-type=error]'), 'says so');
   del('Floor plan'); await sleep(300); button('Floor plan', 1).click(); await sleep(300); eq(rows(), 'Budget,Contract', 'saved'); t.destroy();
 });
 await test('tooltip: describes, opens, Escape closes, keeps other ids', async () => {

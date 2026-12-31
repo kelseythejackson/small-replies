@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
 ### Fixed
 
-- Character counter: in Firefox, the ring always looked full. It now fills as people type, as in other browsers.
+- Character counter: in Firefox, the ring always looked full. It now fills as people type, as in other browsers. Nothing to change in your code.
+- READMEs: the React, Vue and Svelte examples left out the import of the CSS.
 
 ## 0.5.0
 
