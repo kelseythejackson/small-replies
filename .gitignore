@@ -3,6 +3,6 @@ dist
 *.tgz
 test/*.bundle.js
 .DS_Store
-test/names.generated.ts
-test/screenshots/
 test/server.html
+docs/index.html
+docs/*/index.html

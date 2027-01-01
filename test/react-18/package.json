@@ -1,8 +1,0 @@
-{
-  "private": true,
-  "description": "React 18, only for the tests. It cannot sit next to React 19 in the main package.",
-  "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  }
-}

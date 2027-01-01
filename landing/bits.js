@@ -184,6 +184,24 @@ export function drawHeap(svg, width) {
   svg.innerHTML = bits.sort((p, q) => p.y - q.y).map(draw).join('');
 }
 
+/** Fills a box of any size, but not where `skip(x, y, r)` says so. Returns the controls with their elements. */
+export function drawField(svg, { width, height, sizes, skip }) {
+  const sets = [['pink', 'peach', 'gold', 'lilac'], ['lime', 'green', 'gold', 'sky'], ['lilac', 'sky', 'pink'], ['peach', 'pink', 'lime', 'gold'], ['sky', 'lilac', 'green', 'pink']];
+  const bits = pack({
+    width, height, sizes, seed: 5, spacing: 1.12,
+    inside: (x, y, r) => !skip(x, y, r),
+    palette: (x) => sets[Math.floor((x / width) * sets.length)],
+  });
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.innerHTML = bits.map(draw).join('');
+  const elements = svg.querySelectorAll('.bit');
+  bits.forEach((bit, i) => {
+    bit.element = elements[i];
+    bit.element.style.setProperty('--x', (bit.x / width).toFixed(2));
+  });
+  return bits;
+}
+
 /** Hover, press or tap switches a control. */
 export function playable(svg) {
   const flip = (event) => event.target.closest('.bit')?.classList.toggle('on');

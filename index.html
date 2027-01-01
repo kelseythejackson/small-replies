@@ -1,243 +1,564 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Small Replies: 29 accessible micro-interactions for the web</title>
-  <meta name="description" content="Toggles, toasts, menus and 26 more accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies and no build step.">
-  <script>
-    // Before first paint, so a saved choice never flashes the other colors.
-    try { const theme = localStorage.getItem('reply-theme'); if (theme) document.documentElement.dataset.theme = theme; } catch {}
-  </script>
-  <link rel="icon" href="landing/share/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="icon" href="landing/share/favicon.svg" sizes="any" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="landing/share/apple-touch-icon.png">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Small Replies: 29 accessible micro-interactions for the web">
-  <meta property="og:description" content="Toggles, toasts, menus and 26 more accessible interactions in plain CSS and JavaScript, with code for React, Vue and Svelte. No dependencies and no build step.">
-  <meta property="og:image" content="https://kelseythejackson.github.io/small-replies/landing/share/share.gif">
-  <meta property="og:image:type" content="image/gif">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The word click, built from small interface controls, beside the line: Every press deserves an answer.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://kelseythejackson.github.io/small-replies/landing/share/share.png">
-  <meta name="twitter:image:alt" content="The word click, built from small interface controls, beside the line: Every press deserves an answer.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Gabarito:wght@400..800&display=swap">
-  <!-- Raise ?v= when these files change, so browsers do not mix old and new copies. -->
-  <link rel="stylesheet" href="index.css">
-  <link rel="stylesheet" href="landing/theme.css?v=4">
-  <link rel="stylesheet" href="landing/landing.css?v=4">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Small Replies: accessible web components with careful motion</title>
+    <meta
+      name="description"
+      content="A button, tabs, an OTP input, a reorder list and a drop zone that answer every press. Web components for plain HTML and any framework."
+    />
+    <script>
+      // Before first paint, so a saved choice never flashes the other colors.
+      try {
+        const theme = localStorage.getItem("reply-theme");
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <link
+      rel="icon"
+      href="landing/share/favicon-32.png"
+      sizes="32x32"
+      type="image/png"
+    />
+    <link
+      rel="icon"
+      href="landing/share/favicon.svg"
+      sizes="any"
+      type="image/svg+xml"
+    />
+    <link rel="apple-touch-icon" href="landing/share/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Small Replies: accessible web components with careful motion"
+    />
+    <meta
+      property="og:description"
+      content="A button, tabs, an OTP input, a reorder list and a drop zone that answer every press. Web components for plain HTML and any framework."
+    />
+    <meta
+      property="og:image"
+      content="https://kelseythejackson.github.io/small-replies/landing/share/share.gif?v=2"
+    />
+    <meta property="og:image:type" content="image/gif" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Every press deserves an answer. Beside it, a button turns into a green check, and a wave of colorful interface controls spreads around it."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://kelseythejackson.github.io/small-replies/landing/share/share.png?v=2"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Every press deserves an answer. Beside it, a button turns into a green check, and a wave of colorful interface controls spreads around it."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Gabarito:wght@400..800&display=swap"
+    />
+    <!-- Raise ?v= when these files change, so browsers do not mix old and new copies. -->
+    <link rel="stylesheet" href="landing/theme.css?v=6" />
+    <link rel="stylesheet" href="landing/landing.css?v=8" />
+    <script type="module" src="dist/small-replies.min.js?v=10"></script>
+  </head>
+  <body>
+    <svg
+      class="backdrop backdrop--new art"
+      id="backdrop"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
+    <a class="skip" href="#main">Skip to content</a>
 
-  <header class="nav wrap">
-    <a class="nav__name" href="#main">
-      <svg viewBox="0 0 32 20" width="35" height="22" aria-hidden="true"><rect x="1" y="1" width="30" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="10" r="5" fill="currentColor"/></svg>
-      Small Replies
-    </a>
-    <nav aria-label="Page">
-      <a href="#interactions">Interactions</a>
-      <a href="#timing">Timing</a>
-      <a href="#access">Accessibility</a>
-      <a href="demo/">Demo</a>
-    </nav>
-    <button type="button" class="night" id="night" aria-label="Night mode" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <mask id="night-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="12" cy="12" r="7.5"/></mask>
-        <g mask="url(#night-mask)"><circle class="sun" cx="12" cy="12" r="5" fill="currentColor"/></g>
-        <path class="rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M4.6 19.4l1.4-1.4M18 6l1.4-1.4"/>
-      </svg>
-      <span class="night__label">Night</span>
-    </button>
-    <a class="reply-button nav__cta" href="#install">Get the code</a>
-  </header>
-
-  <main id="main">
-    <section class="hero">
-      <div class="wrap">
-        <h1>Every press deserves an answer. <br>Here are 29, ready to copy.</h1>
-        <p class="lead">Accessible toggles, toasts, menus and more, in plain CSS and JavaScript, with code for React, Vue and Svelte.</p>
-        <div class="actions">
-          <a class="reply-button" href="#install">Get the code</a>
-          <a class="reply-button reply-button--quiet" href="demo/">Try all 29</a>
-        </div>
+    <header class="nav wrap">
+      <div class="nav__brand">
+        <button
+          type="button"
+          class="egg"
+          id="egg"
+          aria-label="Flip the switch"
+          aria-haspopup="dialog"
+        >
+          <svg viewBox="0 0 32 20" width="35" height="22" aria-hidden="true">
+            <rect
+              x="1"
+              y="1"
+              width="30"
+              height="18"
+              rx="9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <circle class="knob" cx="10" cy="10" r="5" fill="currentColor" />
+          </svg>
+        </button>
+        <a class="nav__name" href="#main">Small Replies</a>
       </div>
-      <div class="word">
-        <!-- Blank controls, shown until bits.js has placed the real ones. One word per device, as in drawArt(). -->
-        <svg class="ghost ghost--click" viewBox="0 0 1340 520" aria-hidden="true"><defs><clipPath id="blanks-click-cut"><rect y="180" width="1340" height="320"/></clipPath><mask id="blanks-click-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1340" height="520"><g class="letters" stroke="#fff"><path pathLength="1" d="M220.3 417.2L211.4 423.5L201.7 428.7L191.6 432.8L181 435.7L170.2 437.5L159.3 438L148.4 437.3L137.6 435.4L127.1 432.3L117 428.1L107.5 422.7L98.6 416.4L90.5 409.1L83.2 400.9L76.9 391.9L71.6 382.3L67.5 372.2L64.4 361.7L62.6 350.9L62 340L62.6 329.1L64.4 318.3L67.5 307.8L71.6 297.7L76.9 288.1L83.2 279.1L90.5 270.9L98.6 263.6L107.5 257.3L117 251.9L127.1 247.7L137.6 244.6L148.4 242.7L159.3 242L170.2 242.5L181 244.3L191.6 247.2L201.7 251.3L211.4 256.5L220.3 262.8"/><path pathLength="1" d="M372 20L372 500"/><path pathLength="1" d="M552 180L552 500"/><path pathLength="1" d="M552 74L552 74.1" stroke-linecap="round" class="tittle"/><path pathLength="1" d="M852.3 417.2L843.4 423.5L833.7 428.7L823.6 432.8L813 435.7L802.2 437.5L791.3 438L780.4 437.3L769.6 435.4L759.1 432.3L749 428.1L739.5 422.7L730.6 416.4L722.5 409.1L715.2 400.9L708.9 391.9L703.6 382.3L699.5 372.2L696.4 361.7L694.6 350.9L694 340L694.6 329.1L696.4 318.3L699.5 307.8L703.6 297.7L708.9 288.1L715.2 279.1L722.5 270.9L730.6 263.6L739.5 257.3L749 251.9L759.1 247.7L769.6 244.6L780.4 242.7L791.3 242L802.2 242.5L813 244.3L823.6 247.2L833.7 251.3L843.4 256.5L852.3 262.8"/><path pathLength="1" d="M1000 20L1000 500"/><path pathLength="1" d="M1010 400L1376 47" clip-path="url(#blanks-click-cut)"/><path pathLength="1" d="M1110 290L1376 668" clip-path="url(#blanks-click-cut)"/></g></mask></defs><g mask="url(#blanks-click-m)"><rect class="base" width="1340" height="520"/><g class="blank" style="--i:0"><path stroke-width="53" d="M274 420h0M176 230h0M82 276h0M43 394h0M227 256h0M225 327h0M168 295h0M223 469h0M5 345h0M102 495h0M111 364h0M161 183h0M84 435h0M201 379h0M178 487h0M76 219h0M168 433h0M133 256h0M24 292h0M248 206h0M33 244h0M41 457h0"/><path stroke-width="41" d="M74 336h0M209 184h0M229 418h0M115 184h0M258 297h0M119 305h0M126 406h0M262 373h0"/><path stroke-width="29" d="M43 354h0M137 463h0M271 461h0M41 327h0M277 271h0M134 212h0M157 388h0M141 495h0M205 290h0M5 391h0"/></g><g class="blank" style="--i:1"><path stroke-width="53" d="M385 35h0M435 91h0M304 123h0M360 431h0M373 490h0M443 331h0M314 388h0M356 223h0M433 243h0M428 478h0M390 300h0M406 194h0M307 47h0M301 238h0M386 361h0M436 391h0M364 122h0M319 183h0M326 512h0M311 318h0M337 1h0M443 157h0M311 463h0M339 272h0M435 13h0"/><path stroke-width="41" d="M353 69h0M395 406h0M441 437h0M374 165h0M391 257h0M343 347h0M402 443h0M391 84h0"/><path stroke-width="29" d="M357 387h0M397 139h0M325 92h0M428 284h0M323 427h0M423 53h0M348 314h0M427 519h0"/></g><g class="blank" style="--i:2"><path stroke-width="53" d="M534 314h0M539 125h0M491 459h0M546 516h0M504 182h0M611 151h0M604 61h0M529 38h0M618 223h0M634 319h0M576 17h0M605 498h0M608 408h0M553 451h0M563 219h0M584 357h0M498 245h0M535 401h0M643 369h0M486 509h0M484 63h0M483 376h0M589 263h0"/><path stroke-width="41" d="M534 82h0M570 162h0M588 306h0M583 111h0M600 453h0M484 296h0M488 334h0"/><path stroke-width="29" d="M588 189h0M556 280h0M539 251h0M534 353h0M495 109h0M566 76h0M647 407h0M525 484h0M522 275h0M492 412h0M495 145h0M542 183h0"/></g><g class="blank" style="--i:3"><path stroke-width="53" d="M734 204h0M810 464h0M775 280h0M856 319h0M708 301h0M714 485h0M849 495h0M736 397h0M910 456h0M796 189h0M915 273h0M733 345h0M787 384h0M679 427h0M658 269h0M847 189h0M894 379h0M769 505h0M847 398h0M899 215h0M692 374h0M729 253h0M686 222h0M851 251h0"/><path stroke-width="41" d="M758 460h0M797 236h0M771 423h0M866 452h0M676 332h0M822 355h0M809 312h0"/><path stroke-width="29" d="M857 358h0M808 418h0M896 418h0M725 445h0M827 222h0M897 311h0M815 266h0M761 319h0M761 230h0M878 282h0"/></g><g class="blank" style="--i:4"><path stroke-width="53" d="M1174 253h0M1010 283h0M944 191h0M959 348h0M999 409h0M1031 193h0M1000 139h0M1177 451h0M1042 491h0M1064 5h0M985 75h0M1164 329h0M978 7h0M1101 267h0M1261 243h0M1043 429h0M1179 376h0M1325 189h0M1271 409h0M1108 350h0M973 510h0M1215 495h0M1052 92h0M934 81h0M1110 215h0M1301 477h0M931 33h0M1203 192h0M959 239h0M1052 375h0M991 459h0M1276 184h0M1057 309h0M1116 411h0M1223 349h0M1221 426h0M1049 142h0M1009 333h0M1025 47h0M1219 277h0M945 142h0M1044 242h0"/><path stroke-width="41" d="M954 403h0M957 290h0M1143 287h0M1141 184h0M1259 489h0M1340 499h0M989 205h0"/><path stroke-width="29" d="M1214 229h0M950 478h0M1005 370h0M1259 452h0M950 444h0M1013 102h0M970 109h0M1074 406h0M1140 373h0M1094 304h0M934 319h0M1156 420h0M1022 6h0M1238 205h0M1169 215h0M1203 312h0M1010 520h0M1063 51h0M933 506h0M1119 314h0M1001 241h0M1173 495h0M1240 387h0M1296 217h0M1140 444h0"/></g></g></svg>
-        <svg class="ghost ghost--tap" viewBox="0 0 950 620" aria-hidden="true"><defs><clipPath id="blanks-tap-cut"><rect y="180" width="950" height="320"/></clipPath><mask id="blanks-tap-m" maskUnits="userSpaceOnUse" x="0" y="0" width="950" height="620"><g class="letters" stroke="#fff"><path pathLength="1" d="M120 10L120 318L120 318L120.1 321.1L120.2 324.3L120.6 327.4L121 330.5L121.5 333.6L122.2 336.7L123 339.7L123.9 342.7L124.9 345.7L126.1 348.6L127.3 351.5L128.7 354.3L130.2 357.1L131.8 359.8L133.5 362.4L135.3 365L137.2 367.5L139.2 370L141.3 372.3L143.4 374.6L145.7 376.7L148 378.8L150.5 380.8L153 382.7L155.6 384.5L158.2 386.2L160.9 387.8L163.7 389.3L166.5 390.7L169.4 391.9L172.3 393.1L175.3 394.1L178.3 395L181.3 395.8L184.4 396.5L187.5 397L190.6 397.4L193.7 397.8L196.9 397.9L200 398L252 398"/><path pathLength="1" d="M8 202L252 202"/><path pathLength="1" d="M538 300L536.8 315.3L533.2 330.3L527.3 344.5L519.3 357.6L509.3 369.3L497.6 379.3L484.5 387.3L470.3 393.2L455.3 396.8L440 398L424.7 396.8L409.7 393.2L395.5 387.3L382.4 379.3L370.7 369.3L360.7 357.6L352.7 344.5L346.8 330.3L343.2 315.3L342 300L343.2 284.7L346.8 269.7L352.7 255.5L360.7 242.4L370.7 230.7L382.4 220.7L395.5 212.7L409.7 206.8L424.7 203.2L440 202L455.3 203.2L470.3 206.8L484.5 212.7L497.6 220.7L509.3 230.7L519.3 242.4L527.3 255.5L533.2 269.7L536.8 284.7L538 300Z"/><path pathLength="1" d="M538 140L538 460"/><path pathLength="1" d="M886 300L884.8 315.3L881.2 330.3L875.3 344.5L867.3 357.6L857.3 369.3L845.6 379.3L832.5 387.3L818.3 393.2L803.3 396.8L788 398L772.7 396.8L757.7 393.2L743.5 387.3L730.4 379.3L718.7 369.3L708.7 357.6L700.7 344.5L694.8 330.3L691.2 315.3L690 300L691.2 284.7L694.8 269.7L700.7 255.5L708.7 242.4L718.7 230.7L730.4 220.7L743.5 212.7L757.7 206.8L772.7 203.2L788 202L803.3 203.2L818.3 206.8L832.5 212.7L845.6 220.7L857.3 230.7L867.3 242.4L875.3 255.5L881.2 269.7L884.8 284.7L886 300Z"/><path pathLength="1" d="M690 140L690 620"/></g></mask></defs><g mask="url(#blanks-tap-m)"><rect class="base" width="950" height="620"/><g class="blank" style="--i:0"><path stroke-width="53" d="M160 33h0M226 150h0M231 455h0M58 329h0M121 222h0M83 22h0M97 103h0M26 172h0M208 393h0M224 201h0M105 279h0M125 354h0M137 412h0M159 288h0M83 383h0M186 91h0M264 358h0M157 179h0M167 450h0M51 233h0M201 260h0M208 330h0M119 59h0M147 131h0M102 157h0M261 252h0M2 256h0M57 72h0"/><path stroke-width="41" d="M67 189h0M56 118h0M170 222h0M257 410h0M5 134h0M55 281h0M2 212h0M170 366h0"/><path stroke-width="29" d="M266 186h0M57 150h0M125 8h0M109 319h0M158 336h0M182 146h0M283 216h0M272 450h0M176 412h0M137 92h0"/></g><g class="blank" style="--i:1"><path stroke-width="53" d="M378 374h0M520 243h0M575 122h0M469 467h0M606 249h0M572 394h0M522 494h0M598 490h0M537 69h0M578 173h0M414 193h0M462 283h0M321 199h0M530 335h0M514 164h0M351 435h0M345 283h0M468 346h0M440 414h0M304 427h0M446 235h0M491 396h0M399 252h0M413 309h0M291 152h0M288 295h0M485 124h0M314 368h0M580 315h0M367 151h0M562 456h0M404 460h0M439 146h0M620 535h0"/><path stroke-width="41" d="M508 444h0M555 274h0M336 327h0M511 287h0M484 201h0M528 120h0M565 521h0M365 220h0M393 416h0M431 369h0M309 251h0M545 207h0"/><path stroke-width="29" d="M462 176h0M529 415h0M346 398h0M568 239h0M483 242h0M604 353h0M376 308h0M534 377h0M502 88h0M575 355h0M490 316h0M367 337h0"/></g><g class="blank" style="--i:2"><path stroke-width="53" d="M894 430h0M869 158h0M909 208h0M708 487h0M643 335h0M731 231h0M898 269h0M667 546h0M812 196h0M841 268h0M809 331h0M930 330h0M726 151h0M673 191h0M633 610h0M836 448h0M795 147h0M868 381h0M785 418h0M716 300h0M624 423h0M744 553h0M745 446h0M723 348h0M647 113h0M733 606h0M663 458h0M661 269h0M733 97h0M675 389h0M783 241h0M948 267h0M623 203h0M932 382h0M687 75h0M879 314h0M684 615h0"/><path stroke-width="41" d="M755 511h0M767 355h0M860 203h0M626 158h0M759 277h0M744 386h0M764 202h0M688 234h0M702 428h0M633 380h0M793 464h0M820 392h0M705 573h0M649 500h0"/><path stroke-width="29" d="M662 153h0M718 189h0M709 528h0M693 124h0M626 300h0M763 169h0M756 128h0M686 335h0M759 316h0M897 357h0M865 240h0M650 230h0M834 228h0M793 374h0M846 344h0M629 571h0"/></g></g></svg>
-        <svg id="word" class="art" aria-hidden="true" focusable="false"></svg>
-      </div>
-      <div class="word__foot wrap">
-        <p>Yes, they all work. Run your pointer through them, or tap a few.</p>
-        <button type="button" class="reply-button reply-button--quiet" id="press-all">Press them all</button>
-      </div>
-    </section>
+      <nav aria-label="Page">
+        <a href="#components">Components</a>
+        <a href="#color">Color</a>
+        <a href="#access">Accessibility</a>
+        <a href="docs/">Docs</a>
+      </nav>
+      <button
+        type="button"
+        class="night"
+        id="night"
+        aria-label="Night mode"
+        title="Night mode"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <mask
+            id="night-mask"
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="24"
+            height="24"
+          >
+            <rect width="24" height="24" fill="#fff" />
+            <circle class="bite" cx="12" cy="12" r="7.5" />
+          </mask>
+          <g mask="url(#night-mask)">
+            <circle class="sun" cx="12" cy="12" r="5" fill="currentColor" />
+          </g>
+          <path
+            class="rays"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M4.6 19.4l1.4-1.4M18 6l1.4-1.4"
+          />
+        </svg>
+        <span class="night__label">Night</span>
+      </button>
+      <a class="button nav__cta" href="#install">Get the code</a>
+    </header>
 
-    <section class="wrap" id="interactions" aria-labelledby="interactions-title">
-      <h2 class="statement" id="interactions-title">Press a button and nothing happens? You press it again. <strong>A small reply is all it&nbsp;takes.</strong></h2>
-      <div class="fields" id="fields"></div>
-    </section>
-
-    <section class="wrap" id="timing" aria-labelledby="timing-title">
-      <div class="panel">
-        <div class="panel__intro">
-          <h2 id="timing-title">Set the pace once.<br>All 29 follow.</h2>
-          <p class="lead">Timing, easing and color live in one file of CSS variables, and the JavaScript reads the same ones.</p>
-          <label class="macro">
-            <input type="checkbox" role="switch" class="reply-toggle macro__switch" id="slow" aria-labelledby="slow-label" aria-describedby="slow-note">
-            <span class="macro__text">
-              <span class="macro__label" id="slow-label">Slow motion</span>
-              <span class="macro__time" aria-hidden="true"><span id="thumb-time">220</span>ms</span>
-            </span>
-          </label>
-          <p class="panel__note" id="slow-note">This is the library’s own toggle. Turn it on and the whole page runs 5 times slower, so you can catch the details.</p>
-        </div>
-        <form class="tuner" id="tuner">
-          <div>
-            <div class="tuner__line"><label for="base">Base duration</label><output for="base" id="base-out">220ms</output></div>
-            <input type="range" id="base" min="100" max="600" step="20" value="220">
+    <main id="main">
+      <section class="hero wrap">
+        <div>
+          <h1>Every press deserves an answer.</h1>
+          <p class="lead">
+            Web components that show people their press worked. For plain HTML
+            and any framework.
+          </p>
+          <div class="get" id="get">
+            <fieldset class="ways">
+              <legend class="hidden-text">How to install</legend>
+              <label
+                ><input type="radio" name="way" value="npm" checked />npm</label
+              >
+              <label
+                ><input type="radio" name="way" value="script" />Script
+                tag</label
+              >
+            </fieldset>
+            <div class="code">
+              <pre
+                tabindex="0"
+                aria-label="Install"
+              ><code>npm install small-replies</code></pre>
+            </div>
           </div>
-          <fieldset class="swatches">
-            <legend>Accent</legend>
-            <label><input type="radio" name="accent" value="violet" checked><span>Violet</span></label>
-            <label><input type="radio" name="accent" value="green"><span>Green</span></label>
-            <label><input type="radio" name="accent" value="berry"><span>Berry</span></label>
-            <label><input type="radio" name="accent" value="rust"><span>Rust</span></label>
-            <button type="reset" class="tuner__reset">Reset</button>
-          </fieldset>
-          <div class="code"><pre tabindex="0" aria-label="Your theme in CSS"><code id="theme-code"></code></pre></div>
-        </form>
-      </div>
-      <ul class="curves" id="curves" aria-label="Easing curves"></ul>
-    </section>
-
-    <section class="wrap" id="access" aria-labelledby="access-title">
-      <h2 id="access-title">Everyone gets the reply.</h2>
-      <p class="lead">Each interaction documents how it behaves with a keyboard, a screen reader and reduced motion. <a href="demo/">Read the notes under each example.</a></p>
-      <div class="cards">
-        <div class="card card--wide card--violet">
-          <p><strong>Reduced motion.</strong> Follows the system setting. Travel, scaling and loops stop. Fades and color changes stay, so nobody misses the message.</p>
-          <label class="reply-toggle-row">Reduce motion on this page <input type="checkbox" role="switch" class="reply-toggle" id="reduce"></label>
+          <p class="get__more">
+            <a href="docs/complete-button/">Give 'em a try</a>
+          </p>
         </div>
-        <div class="card card--peach"><p><strong>Keyboard.</strong> Tabs and menus follow the ARIA patterns, with arrow keys, Home, End and Escape.</p><svg class="art" data-shape="key" aria-hidden="true"></svg></div>
-        <div class="card card--green"><p><strong>Screen readers.</strong> Loading, success and errors are announced. Anything that would only add noise stays quiet.</p><svg class="art" data-shape="bubble" aria-hidden="true"></svg></div>
-        <div class="card card--lilac"><p><strong>Focus.</strong> Remove a focused list item and focus moves to its neighbor. Close a menu and it returns to the button.</p><svg class="art" data-shape="cursor" aria-hidden="true"></svg></div>
-        <div class="card card--pink"><p><strong>More than color.</strong> Every error, like and copied link also changes its icon, text or shape.</p><svg class="art" data-shape="heart" aria-hidden="true"></svg></div>
-        <div class="card card--wide card--lime"><p><strong>Failed saves.</strong> Toggles and likes update at once. If saving fails, they go back and say so.</p><svg class="art" data-shape="toggle" aria-hidden="true"></svg></div>
-      </div>
-    </section>
-
-    <section class="wrap" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install it with npm.<br>Or copy the folder.</h2>
-      <p class="lead">No dependencies, and no build step for the plain files. The folder is <code>node_modules/small-replies</code>, or <a href="https://github.com/kelseythejackson/small-replies">download it from GitHub</a>. Needs Chrome 125, Safari 17.5, Firefox 125 or newer.</p>
-      <div class="reply-tabs install" id="install-tabs">
-        <div class="reply-tabs__list" aria-label="Setup">
-          <button type="button" class="reply-tabs__tab" aria-selected="true">HTML</button>
-          <button type="button" class="reply-tabs__tab">React</button>
-          <button type="button" class="reply-tabs__tab">Vue</button>
-          <button type="button" class="reply-tabs__tab">Svelte</button>
-          <button type="button" class="reply-tabs__tab">Just one</button>
-          <span class="reply-tabs__indicator" aria-hidden="true"></span>
+        <!-- Both buttons do the same 2 seconds of work. Only one of them says so. -->
+        <div
+          class="duel"
+          role="group"
+          aria-label="The same button, plain and with Small Replies"
+        >
+          <div class="side side--plain">
+            <h2>Plain button</h2>
+            <button type="button" class="plain" id="plain">Send invite</button>
+            <p class="tally">
+              <strong id="plain-sent">0</strong> <span>invites sent</span>
+            </p>
+            <p class="verdict" id="plain-says" role="status">
+              Press it. Sending takes 2 seconds.
+            </p>
+          </div>
+          <div class="side side--reply">
+            <h2>Small Replies</h2>
+            <reply-complete-button id="reply"
+              >Send invite</reply-complete-button
+            >
+            <p class="tally">
+              <strong id="reply-sent">0</strong> <span>invites sent</span>
+            </p>
+            <p class="verdict" id="reply-says">
+              Now this one. Press it as often as you like.
+            </p>
+          </div>
         </div>
-        <div class="reply-tabs__panel">
-          <p>To try it without installing anything, paste this into an HTML file. It loads the library from the jsDelivr CDN.</p>
-          <div class="code"><pre tabindex="0" aria-label="HTML setup from a CDN"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/small-replies@0.7.0/dist/small-replies.min.css"&gt;
+        <button type="button" class="pause" id="pause">
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path class="pause__stop" d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z" />
+            <path class="pause__play" d="M2 1l11 6-11 6z" />
+          </svg>
+          <span>Pause background</span>
+        </button>
+      </section>
 
-&lt;button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft"&gt;Save&lt;/button&gt;
-
-&lt;script type="module"&gt;
-  import { init } from 'https://cdn.jsdelivr.net/npm/small-replies@0.7.0/dist/small-replies.min.js';
-  init();
-&lt;/script&gt;</code></pre></div>
-          <p>For a live site, host the files yourself. Install the library with <code>npm install small-replies</code>, and copy <code>node_modules/small-replies</code> to where your site serves its files. Then load two files.</p>
-          <div class="code"><pre tabindex="0" aria-label="HTML setup"><code>&lt;link rel="stylesheet" href="/small-replies/index.css"&gt;
-
-&lt;button type="button" class="reply-button" data-reply="tooltip" data-reply-text="Saves a draft"&gt;Save&lt;/button&gt;
-
-&lt;script type="module"&gt;
-  import { init, createToaster } from '/small-replies/index.js';
-
-  init();                         // sets up every data-reply element
-  const toast = createToaster();  // interactions with callbacks have a create function
-  toast.success('Saved');
-&lt;/script&gt;</code></pre></div>
+      <section class="wrap" id="components" aria-labelledby="components-title">
+        <h2 class="statement" id="components-title">
+          Press a button and nothing happens? You press it again.
+          <strong>A small reply is all it&nbsp;takes.</strong>
+        </h2>
+        <div class="fields">
+          <article class="field field--lilac">
+            <h3>
+              <strong>Complete button.</strong> Shows its work is running, then
+              draws a check.
+            </h3>
+            <div class="field__stage">
+              <div class="piece piece--center">
+                <reply-complete-button id="complete"
+                  >Send invite</reply-complete-button
+                >
+              </div>
+            </div>
+            <p class="field__more">
+              <a href="docs/complete-button/#appearance">See different looks</a>
+            </p>
+          </article>
+          <article class="field field--pink">
+            <h3>
+              <strong>OTP input.</strong> The cells move together into one bar
+              when the code is right.
+            </h3>
+            <div class="field__stage">
+              <div class="piece piece--center">
+                <reply-otp-input id="code"></reply-otp-input>
+              </div>
+            </div>
+            <p class="field__more">
+              Here, 123456 is right. <a href="docs/otp-input/">See its code</a>
+            </p>
+          </article>
+          <article class="field field--sky">
+            <h3>
+              <strong>Reorder list.</strong> Drag a row, and a slot shows where
+              it will land.
+            </h3>
+            <div class="field__stage">
+              <div class="piece">
+                <reply-reorder-list label="Packing list">
+                  <reply-reorder-item>Passport</reply-reorder-item>
+                  <reply-reorder-item>Phone charger</reply-reorder-item>
+                  <reply-reorder-item>Rain jacket</reply-reorder-item>
+                </reply-reorder-list>
+              </div>
+            </div>
+            <p class="field__more">
+              <a href="docs/reorder-list/">See the list’s code</a>
+            </p>
+          </article>
+          <article class="field field--peach">
+            <h3>
+              <strong>Drop zone.</strong> Its corners close around a file, and
+              it fills up while the file uploads.
+            </h3>
+            <div class="field__stage">
+              <div class="piece">
+                <reply-dropzone id="zone"
+                  >Any file. It stays on your computer.</reply-dropzone
+                >
+              </div>
+            </div>
+            <p class="field__more">
+              <a href="docs/dropzone/">See the drop zone’s code</a>
+            </p>
+          </article>
+          <article class="field field--lime field--row">
+            <h3>
+              <strong>Sliding tabs.</strong> The line stretches as it slides to
+              the next tab, and fits any word.
+            </h3>
+            <div class="field__stage">
+              <div class="piece">
+                <reply-tab-group label="Trip">
+                  <reply-tab panel="plan">Plan</reply-tab>
+                  <reply-tab panel="travelers">Who is coming</reply-tab>
+                  <reply-tab panel="budget">Budget</reply-tab>
+                  <reply-tab-panel name="plan" active
+                    >Three days by the sea, and one for the
+                    museum.</reply-tab-panel
+                  >
+                  <reply-tab-panel name="travelers"
+                    >Four people, and a dog who gets the window
+                    seat.</reply-tab-panel
+                  >
+                  <reply-tab-panel name="budget"
+                    >Most of it is for food.</reply-tab-panel
+                  >
+                </reply-tab-group>
+              </div>
+            </div>
+            <p class="field__more">
+              <a href="docs/tab-group/">See the tabs’ code</a>
+            </p>
+          </article>
         </div>
-        <div class="reply-tabs__panel" hidden>
-          <p>Install it with <code>npm install small-replies</code>. The components arrive compiled, for React 18 and 19.</p>
-          <div class="code"><pre tabindex="0" aria-label="React setup"><code>import 'small-replies/styles.css';
-import { LikeButton } from 'small-replies/react';
+      </section>
 
-&lt;LikeButton
-  count={post.likes}
-  defaultLiked={post.liked}
-  onChange={(liked) =&gt; saveLike(post.id, liked)}
-/&gt;</code></pre></div>
+      <section class="wrap" id="color" aria-labelledby="color-title">
+        <div class="panel">
+          <div class="panel__intro">
+            <h2 id="color-title">Pick a color.</h2>
+            <p class="lead">
+              Colors and sizes are CSS variables. Choose here, and the
+              components above change with it.
+            </p>
+            <div class="panel__try">
+              <reply-complete-button id="tried"
+                >Try it here</reply-complete-button
+              >
+            </div>
+          </div>
+          <form class="tuner" id="tuner">
+            <div>
+              <div class="tuner__line">
+                <label for="size">Size of the button and the OTP input</label
+                ><output for="size" id="size-out">52px</output>
+              </div>
+              <input
+                type="range"
+                id="size"
+                min="44"
+                max="68"
+                step="4"
+                value="52"
+              />
+            </div>
+            <fieldset class="swatches">
+              <legend>Accent</legend>
+              <label
+                ><input
+                  type="radio"
+                  name="accent"
+                  value="violet"
+                  checked
+                /><span>Violet</span></label
+              >
+              <label
+                ><input type="radio" name="accent" value="green" /><span
+                  >Green</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="accent" value="berry" /><span
+                  >Berry</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="accent" value="rust" /><span
+                  >Rust</span
+                ></label
+              >
+              <button type="reset" class="tuner__reset">Reset</button>
+            </fieldset>
+            <div class="code">
+              <pre
+                tabindex="0"
+                aria-label="Your theme in CSS"
+              ><code id="theme-code"></code></pre>
+            </div>
+          </form>
         </div>
-        <div class="reply-tabs__panel" hidden>
-          <p>Install it with <code>npm install small-replies</code>. If you copy the folder into your source instead, import <code>index.js</code> and <code>index.css</code> by their path. You write the markup, and the library adds the behavior.</p>
-          <div class="code"><pre tabindex="0" aria-label="Vue setup"><code>&lt;script setup&gt;
-import 'small-replies/styles.css'; // once per app
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { createToggle } from 'small-replies';
+      </section>
 
-const input = ref(null);
-let toggle;
-onMounted(() =&gt; {
-  toggle = createToggle(input.value, { onChange: (checked) =&gt; saveSetting(checked) });
-});
-onBeforeUnmount(() =&gt; toggle.destroy());
+      <section class="wrap" id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Everyone gets the reply.</h2>
+        <p class="lead">
+          Every component works with a keyboard, tells screen readers what
+          happens, and respects reduced motion.
+        </p>
+        <div class="cards">
+          <div class="card card--wide card--violet">
+            <p>
+              <strong>Reduced motion.</strong> Follows the system setting.
+              Sliding, stretching and tilting stop. Fades and color changes
+              stay, so nobody misses the message.
+            </p>
+            <svg class="art" data-shape="slider" aria-hidden="true"></svg>
+          </div>
+          <div class="card card--peach">
+            <p>
+              <strong>Keyboard.</strong> Tabs and the reorder list work with the
+              arrow keys, Home and End.
+            </p>
+            <svg class="art" data-shape="key" aria-hidden="true"></svg>
+          </div>
+          <div class="card card--green">
+            <p>
+              <strong>Screen readers.</strong> Loading, success and errors are
+              announced, and so is a row’s new place.
+            </p>
+            <svg class="art" data-shape="bubble" aria-hidden="true"></svg>
+          </div>
+          <div class="card card--lilac">
+            <p>
+              <strong>No dragging needed.</strong> The list has buttons to move
+              a row, and the drop zone opens your files.
+            </p>
+            <svg class="art" data-shape="cursor" aria-hidden="true"></svg>
+          </div>
+          <div class="card card--pink">
+            <p>
+              <strong>More than color.</strong> Success and errors also change
+              the icon, the text or the shape.
+            </p>
+            <svg class="art" data-shape="heart" aria-hidden="true"></svg>
+          </div>
+          <div class="card card--wide card--lime">
+            <p>
+              <strong>When it fails.</strong> The button, the OTP input and the
+              drop zone say so, and let people try again.
+            </p>
+            <svg class="art" data-shape="toggle" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">One script.<br />Or one install.</h2>
+        <p class="lead">
+          Paste a script into your page, or install the package with npm.
+          Everything it needs comes with it. Works in Chrome 123, Safari 17.5,
+          Firefox 120, or newer.
+        </p>
+        <reply-tab-group class="install" label="Setup">
+          <reply-tab panel="html">HTML</reply-tab>
+          <reply-tab panel="npm">npm</reply-tab>
+          <reply-tab panel="react">React</reply-tab>
+          <reply-tab panel="vue">Vue</reply-tab>
+          <reply-tab panel="svelte">Svelte</reply-tab>
+          <reply-tab-panel name="html" active
+            ><p>Nothing to install. Paste this into an HTML file.</p>
+            <div class="code">
+              <pre
+                tabindex="0"
+                aria-label="HTML setup"
+              ><code>&lt;script type="module" src="https://cdn.jsdelivr.net/npm/small-replies@0.8.0/dist/small-replies.min.js"&gt;&lt;/script&gt;
+
+&lt;reply-complete-button&gt;Save&lt;/reply-complete-button&gt;</code></pre>
+            </div></reply-tab-panel
+          >
+          <reply-tab-panel name="npm"
+            ><p>
+              Install it with <code>npm install small-replies</code>, and import
+              it in your JavaScript.
+            </p>
+            <div class="code">
+              <pre
+                tabindex="0"
+                aria-label="Setup with npm"
+              ><code>import 'small-replies';                  // all
+import 'small-replies/complete-button'; // or only one</code></pre>
+            </div></reply-tab-panel
+          >
+          <reply-tab-panel name="react"
+            ><p>For React 19, after <code>npm install small-replies</code>.</p>
+            <div class="code">
+              <pre
+                tabindex="0"
+                aria-label="React setup"
+              ><code>import 'small-replies';
+
+&lt;reply-complete-button onreply-action={(event) =&gt; event.detail.waitUntil(save())}&gt;
+  Save
+&lt;/reply-complete-button&gt;</code></pre>
+            </div></reply-tab-panel
+          >
+          <reply-tab-panel name="vue"
+            ><p>
+              After <code>npm install small-replies</code>, set
+              <code>compilerOptions.isCustomElement</code> to
+              <code>(tag) =&gt; tag.startsWith('reply-')</code>.
+            </p>
+            <div class="code">
+              <pre
+                tabindex="0"
+                aria-label="Vue setup"
+              ><code>&lt;script setup&gt;
+import 'small-replies';
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;label class="reply-toggle-row"&gt;
-    Email notifications
-    &lt;input ref="input" type="checkbox" role="switch" class="reply-toggle"&gt;
-  &lt;/label&gt;
-&lt;/template&gt;</code></pre></div>
-        </div>
-        <div class="reply-tabs__panel" hidden>
-          <p>Install or copy it the same way as for Vue. You write the markup, and <code>{@attach}</code> sets it up and removes it. That needs Svelte 5.29 or newer.</p>
-          <div class="code"><pre tabindex="0" aria-label="Svelte setup"><code>&lt;script&gt;
-  import 'small-replies/styles.css'; // once per app
-  import { createToggle } from 'small-replies';
-
-  const toggle = (el) =&gt; createToggle(el, { onChange: (checked) =&gt; saveSetting(checked) }).destroy;
+  &lt;reply-complete-button @reply-action="(event) =&gt; event.detail.waitUntil(save())"&gt;
+    Save
+  &lt;/reply-complete-button&gt;
+&lt;/template&gt;</code></pre>
+            </div></reply-tab-panel
+          >
+          <reply-tab-panel name="svelte"
+            ><p>For Svelte 5, after <code>npm install small-replies</code>.</p>
+            <div class="code">
+              <pre tabindex="0" aria-label="Svelte setup"><code>&lt;script&gt;
+  import 'small-replies';
 &lt;/script&gt;
 
-&lt;label class="reply-toggle-row"&gt;
-  Email notifications
-  &lt;input {@attach toggle} type="checkbox" role="switch" class="reply-toggle"&gt;
-&lt;/label&gt;</code></pre></div>
-        </div>
-        <div class="reply-tabs__panel" hidden>
-          <p>Copy <code>tokens</code>, <code>shared</code> and one interaction’s folder, and keep their layout. Its README lists every file, including the extra one for React.</p>
-          <div class="code"><pre tabindex="0" aria-label="Setup for a single interaction"><code>&lt;link rel="stylesheet" href="/small-replies/tokens/tokens.css"&gt;
-&lt;link rel="stylesheet" href="/small-replies/shared/base.css"&gt;
-&lt;link rel="stylesheet" href="/small-replies/interactions/toggle/toggle.css"&gt;
+&lt;reply-complete-button onreply-action={(event) =&gt; event.detail.waitUntil(save())}&gt;
+  Save
+&lt;/reply-complete-button&gt;</code></pre>
+            </div></reply-tab-panel
+          >
+        </reply-tab-group>
+      </section>
+    </main>
 
-&lt;label class="reply-toggle-row"&gt;
-  Email notifications
-  &lt;input type="checkbox" role="switch" class="reply-toggle"&gt;
-&lt;/label&gt;</code></pre></div>
-        </div>
+    <footer class="foot">
+      <div class="wrap">
+        <p class="statement">
+          well made components, each with a live example
+          <strong>and its code.</strong>
+        </p>
+        <a class="button" href="docs/complete-button/">Try them all</a>
+        <p class="foot__links">
+          <a href="https://github.com/kelseythejackson/small-replies">GitHub</a>
+          <a href="https://github.com/kelseythejackson/small-replies#readme"
+            >README</a
+          >
+          <a href="https://www.npmjs.com/package/small-replies">npm</a>
+        </p>
       </div>
-    </section>
-  </main>
+      <svg id="heap" class="art" aria-hidden="true" focusable="false"></svg>
+    </footer>
 
-  <footer class="foot">
-    <div class="wrap">
-      <p class="statement">Twenty-nine interactions, each with a live example <strong>and its code.</strong></p>
-      <a class="reply-button" href="demo/">Try all 29</a>
-      <p class="foot__links"><a href="https://github.com/kelseythejackson/small-replies">GitHub</a> <a href="https://github.com/kelseythejackson/small-replies#readme">README</a> <a href="https://www.npmjs.com/package/small-replies">npm</a></p>
-    </div>
-    <svg id="heap" class="art" aria-hidden="true" focusable="false"></svg>
-  </footer>
-
-  <script type="module" src="landing/landing.js?v=4"></script>
-</body>
+    <script type="module" src="landing/landing.js?v=9"></script>
+    <!-- Opens from the switch beside the name, or by typing "click" -->
+    <dialog
+      class="word"
+      id="word-box"
+      aria-label="A word made of little controls"
+    >
+      <svg id="word" class="art" aria-hidden="true" focusable="false"></svg>
+      <div class="word__foot">
+        <p>
+          You found it. They all work, so run your pointer through them, or tap
+          a few.
+        </p>
+        <button type="button" class="button" id="press-all">
+          Press them all
+        </button>
+        <button type="button" class="button button--quiet" id="word-close">
+          Close
+        </button>
+      </div>
+    </dialog>
+  </body>
 </html>

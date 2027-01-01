@@ -1,250 +1,155 @@
-// Writes a README next to each interaction, the same reference for the demo page, the generated lists in the root README,
-// and the code of examples/ in the framework guides.
-import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { catalog, categories, examples, situations } from '../catalog.js';
+// Makes the pages in docs/ from docs/content.js, and their API tables from dist/custom-elements.json.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { color, escape } from '../docs/code.js';
+import { CDN, components, defaults, guides } from '../docs/content.js';
 
-const root = new URL('../', import.meta.url);
+const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const SITE = 'https://kelseythejackson.github.io/small-replies/';
+const manifest = JSON.parse(await readFile(at('dist/custom-elements.json'), 'utf8'));
+const elements = manifest.modules.flatMap((module) => module.declarations ?? []).filter((one) => one.tagName);
 
-// The demo's search relies on these ids, and nothing else would notice a wrong one.
-const placed = new Set(situations.flatMap((one) => one.interactions));
-const known = new Set(catalog.map((c) => c.id));
-const unknown = [...placed].filter((id) => !known.has(id));
-const missing = [...known].filter((id) => !placed.has(id));
-if (unknown.length) throw new Error(`Situations in catalog.js name interactions that do not exist: ${unknown.join(', ')}`);
-if (missing.length) throw new Error(`Add these to a situation in catalog.js: ${missing.join(', ')}`);
-const demo = 'https://kelseythejackson.github.io/small-replies/demo/';
-const css = await readFile(new URL('tokens/tokens.css', root), 'utf8');
-const ms = Object.fromEntries([...css.matchAll(/--reply-duration-(\w+): (\d+)ms/g)].map((m) => [m[1], Number(m[2])]));
-const curve = Object.fromEntries([...css.matchAll(/--reply-ease-([\w-]+): (cubic-bezier\([^)]*\))/g)].map((m) => [m[1], m[2]]));
+const shown = Object.values(components).flatMap((page) => page.tags);
+const missing = elements.filter(({ tagName }) => !shown.includes(tagName));
+if (missing.length) throw new Error(`Not in docs/content.js: ${missing.map((one) => one.tagName)}`);
 
-const time = (value) => {
-  const [name, factor = 1] = value.split(' × ');
-  return ms[name] ? `${ms[name] * factor}ms (\`${name}\`${factor > 1 ? ` × ${factor}` : ''})` : value;
-};
-const ease = (name) => (curve[name] ? `\`${name}\` ${curve[name]}` : name || '–');
-const pathOf = (id) => `interactions/${id}/${id}`;
-const block = (lang, code) => `\`\`\`${lang}\n${code}\n\`\`\``;
+const prose = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, ' ');
+const slug = (text) => text.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const code = (text, name) => `<div class="code"><pre tabindex="0" aria-label="${name}"><code>${color(text)}</code></pre></div>`;
+const heading = (level, title) => `<h${level} id="${slug(title)}">${title}</h${level}>`;
 
-// Examples may borrow another interaction's classes, so list that CSS too.
-const borrowed = { 'reply-button': 'button', 'reply-animated-list': 'animated-list', 'reply-toast__button': 'toast' };
-
-// Everything a file imports from this library, followed all the way down.
-async function importsOf(path, found = new Set()) {
-  if (found.has(path)) return found;
-  found.add(path);
-  const source = await readFile(new URL(path, root), 'utf8');
-  for (const [, target] of source.matchAll(/^import .* from '(\.[^']+)';$/gm)) {
-    await importsOf(new URL(target, new URL(path, root)).href.slice(root.href.length), found);
-  }
-  return found;
+function example({ title, text, html, js, fail }) {
+  const codes = [html && code(html, `HTML, ${title}`), js && code(js, `JavaScript, ${title}`)].filter(Boolean).join('');
+  const sent = html?.includes('<form') ? '<p class="sent" role="status"></p>' : '';
+  return `<section>${heading(3, title)}<p>${prose(text)}</p>
+${html
+    ? `<div class="example"><div class="preview"${fail ? ' data-fail' : ''}>${html}${sent}</div><details><summary>Code</summary>${codes}</details></div>`
+    : `<div class="alone">${codes}</div>`}</section>`;
 }
 
-const cell = (text) => text.replace(/\|/g, '\\|');
-const literal = (text) => (text.includes('`') || /^(–|required|the first tab|does nothing|logs to the console|the browser's message|the default message|English texts|what the browser says|moves the element|the number in the page language)$/.test(text) ? text : `\`${text}\``);
-const rows = (head, list) => ({ head, rows: list });
-const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
-
-// Groups by where they apply: { title, parts }. A part is Markdown, or a table as { head, rows }.
-// The README and the demo page show them differently.
-function reference(c) {
-  if (c.notes) return [{ parts: [c.notes.join('\n').replace('\n', '\n\n')] }];
-  const everywhere = [];
-  const markup = [];
-  const react = [];
-  const optionTable = (list) => {
-    const attributes = list.some((option) => option[4]);
-    return rows(
-      ['Option', 'Type', 'Default', 'What it does', ...(attributes ? ['HTML attribute'] : [])],
-      list.map(([name, type, fallback, what, attribute]) => [`\`${name}\``, `\`${type}\``, literal(fallback), what, ...(attributes ? [attribute ? `\`${attribute}\`` : '–'] : [])]),
-    );
+function playground(id, page) {
+  const knob = ({ id: name, name: label, choices, text, number, min, max, check }) => {
+    if (choices) return `<fieldset class="knob"><legend>${label}</legend><div class="choices">${choices.map((choice, i) => `<label><input type="radio" name="${name}" value="${choice}"${i ? '' : ' checked'}>${choice}</label>`).join('')}</div></fieldset>`;
+    if (check) return `<label class="knob knob--check"><input type="checkbox" name="${name}">${label}</label>`;
+    return `<label class="knob knob--text"><span>${label}</span><input name="${name}" autocomplete="off" ${number ? `type="number" min="${min}" max="${max}" value="${number}"` : `type="text" value="${text}"`}></label>`;
   };
-  if (c.create) {
-    const target = c.create === 'createToaster' ? '' : 'element';
-    const call = `${c.create}(${[target, c.options.length && 'options'].filter(Boolean).join(', ')})`;
-    const missing = c.notInReact ?? [];
-    const wrong = missing.filter((name) => !c.options.some((option) => option[0] === name));
-    if (wrong.length) throw new Error(`${c.id}: notInReact names options that do not exist: ${wrong.join(', ')}`);
-    const shared = c.options.filter(([name]) => !missing.includes(name));
-    const own = c.options.filter(([name]) => missing.includes(name));
-    if (shared.length) everywhere.push(`Options of \`${call}\`. ${c.optionsIntro ?? `In React, they are props of \`<${c.react.replace('.jsx', '')}>\`.`}`, optionTable(shared));
-    if (own.length) markup.push(`\`${call}\` also takes:`, optionTable(own));
-    const methods = (c.returns ?? []).map(([method, what]) => [`\`${method}\``, what]);
-    const destroy = ['`destroy()`', target ? 'Removes the listeners and anything it added.' : 'Removes the stack and every toast in it.'];
-    if (c.reactHook) {
-      everywhere.push(`Methods that \`${call}\` returns. In React, \`${c.reactHook}()\` returns the same ones.`, rows(['Method', 'What it does'], methods));
-      markup.push(`\`${call}\` also returns:`, rows(['Method', 'What it does'], [destroy]));
-    } else {
-      markup.push(`Methods that \`${call}\` returns:`, rows(['Method', 'What it does'], [...methods, destroy]));
-    }
-  }
-  if (c.optionsNote) everywhere.push(c.optionsNote);
-  if (c.markupNote) markup.push(c.markupNote);
-  if (c.reactNote) react.push(c.reactNote);
-  if (c.props) react.push(c.create ? 'More props:' : 'Props:', rows(['Prop', 'Type', 'Default', 'What it does'], c.props.map(([name, type, fallback, what]) => [`\`${name}\``, `\`${type}\``, literal(fallback), what])));
-  return [['All frameworks', everywhere], ['HTML, Vue and Svelte', markup], ['React', react]]
-    .filter(([, parts]) => parts.length).map(([title, parts]) => ({ title, parts }));
-}
-const readmeReference = (c) => reference(c)
-  .flatMap(({ title, parts }) => [...(title ? [`### ${title}`] : []), ...parts.map((part) => (part.head ? table(part.head, part.rows) : part))]).join('\n\n');
-
-// Which interaction each React component or hook belongs to.
-const reactIndex = await readFile(new URL('react/index.js', root), 'utf8');
-const ownerOf = new Map([...reactIndex.matchAll(/^export \{ ([^}]+) \} from '\.\.\/interactions\/([\w-]+)\//gm)]
-  .flatMap(([, names, id]) => names.split(', ').map((name) => [name, id])));
-
-async function filesFor(c) {
-  const own = `interactions/${c.id}/`;
-  const css = ['tokens/tokens.css', 'shared/base.css', ...c.css.map((id) => `${pathOf(id)}.css`)];
-  const all = async (paths) => [...new Set((await Promise.all(paths.map((path) => importsOf(path)))).flatMap((found) => [...found]))];
-  const made = c.uses ? catalog.filter(({ id }) => c.uses.includes(id)) : [c];
-  const js = await all(made.filter((one) => one.create).map((one) => `${pathOf(one.id)}.js`));
-  const react = (await all(made.map((one) => `interactions/${one.id}/${one.react}`))).filter((path) => !js.includes(path));
-  // The React example may use other components, such as a button.
-  const others = [...new Set(c.jsxImport.split(', ').map((name) => ownerOf.get(name)))].map((id) => catalog.find((one) => one.id === id));
-  const example = [
-    ...others.flatMap((one) => one.css.map((id) => `${pathOf(id)}.css`)),
-    ...await all(others.map((one) => `interactions/${one.id}/${one.react}`)),
-  ].filter((path, i, paths) => ![...css, ...js, ...react].includes(path) && paths.indexOf(path) === i);
-  const link = (path) => `[${path}](${path.startsWith(own) ? path.slice(own.length) : `../../${path}`})`;
-  return [['CSS', css], ['JavaScript', js], ['React, as well', react], ['Only for the React example', example]]
-    .filter(([, paths]) => paths.length)
-    .map(([title, paths]) => `- **${title}:** ${paths.map(link).join(', ')}`).join('\n');
+  const html = page.play(defaults(page));
+  return `<div class="play" data-page="${id}"><div class="preview">${html}</div>
+<form class="play__side"><h2>Change it</h2>${page.knobs.map(knob).join('')}</form>
+${code(html, 'The code for this example')}</div>`;
 }
 
-function initNote(c) {
-  if (!c.auto) return '';
-  const callbacks = c.options.filter(([, type]) => type.includes('=>')).map(([name]) => `\`${name}\``);
-  const limit = callbacks.length ? ` It cannot pass ${callbacks.join(' or ')}, so keep the script when you need ${callbacks.length > 1 ? 'those' : 'that'}.` : '';
-  return `\nOr skip that script: \`init()\` from \`index.js\` sets up every \`data-reply="${c.auto}"\` element.${limit}\n`;
-}
-
-const filesIntro = 'To take only this interaction, copy these files and keep the folder layout, because they import each other by relative path.';
-const borrowedNote = (ids) => (ids.length ? `The HTML example also borrows styles from ${ids.map((id) => `[${id}](../../${pathOf(id)}.css)`).join(' and ')}. You only need them if you keep that markup.` : '');
-
-/* ---- The same reference as HTML, for the demo page. Only the Markdown that the catalog uses. ---- */
-const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const repo = 'https://github.com/kelseythejackson/small-replies/blob/main/';
-// Another interaction is on the same page. Anything else is a file on GitHub.
-const target = (href, id) => {
-  if (/^https?:/.test(href)) return href;
-  const other = href.match(/^\.\.\/([\w-]+)\/README\.md$/);
-  return other ? `#${other[1]}-specimen` : new URL(href, `${repo}interactions/${id}/`).href;
-};
-const inline = (text, id) => text.split(/(`[^`]+`)/).map((part) => (part.startsWith('`')
-  ? `<code>${escape(part.slice(1, -1))}</code>`
-  : escape(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'))).join('')
-  .replace(/\[((?:[^\]<]|<[^>]+>)+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${target(href, id)}">${label}</a>`);
-const list = (lines, id) => `<ul>${lines.map((line) => `<li>${inline(line.replace(/^- /, ''), id)}</li>`).join('')}</ul>`;
-const prose = (text, id) => text.split(/(```\w*\n[\s\S]*?\n```)/).map((piece) => {
-  const fence = piece.match(/^```\w*\n([\s\S]*)\n```$/);
-  return fence ? `<pre tabindex="0" aria-label="Code"><code>${escape(fence[1])}</code></pre>` : paragraphs(piece, id);
-}).join('');
-const paragraphs = (text, id) => text.split(/\n\n+/).filter((one) => one.trim()).map((one) => {
-  const lines = one.trim().split('\n');
-  return lines.every((line) => line.startsWith('- ')) ? list(lines, id) : `<p>${inline(lines.join(' '), id)}</p>`;
-}).join('');
-// A list, not a table: it needs no sideways scrolling on a phone.
-const terms = ({ head, rows: all }, id) => `<dl>${all.map((row) => {
-  const [name, ...rest] = row;
-  const at = (title) => rest[head.indexOf(title) - 1];
-  const facts = [
-    at('Type') && `Type ${inline(at('Type'), id)}`,
-    at('Default') === 'required' ? 'Required' : at('Default') && at('Default') !== '–' && `Default: ${inline(at('Default'), id)}`,
-    at('HTML attribute') && at('HTML attribute') !== '–' && `HTML ${inline(at('HTML attribute'), id)}`,
-  ].filter(Boolean);
-  return `<div><dt>${inline(name, id)}</dt><dd>${inline(at('What it does'), id)}${facts.length ? `<ul class="terms">${facts.map((fact) => `<li>${fact}</li>`).join('')}</ul>` : ''}</dd></div>`;
-}).join('')}</dl>`;
-
-const pages = {};
-for (const c of catalog) {
-  const extra = Object.entries(borrowed).filter(([name]) => new RegExp(`\\b${name}\\b`).test(c.html)).map(([, id]) => id);
-  const borrowedFrom = extra.filter((id) => !c.css.includes(id));
-  const links = ['tokens/tokens', 'shared/base', ...[...new Set([...extra, ...c.css])].map(pathOf)]
-    .map((path) => `<link rel="stylesheet" href="/small-replies/${path}.css">`).join('\n');
-  const code = examples(c);
-  const category = categories.find(({ id }) => id === c.category);
-  const doc = `<!-- Generated from catalog.js by \`npm run docs\`. Edit the catalog, not this file. -->
-[Small Replies](../../README.md) / [${category.title}](../../README.md#${category.id})
-
-# ${c.title}
-
-${c.purpose} [Try it in the demo](${demo}#${c.id}-specimen).
-
-**When to use:** ${c.use}
-
-**Trigger:** ${c.trigger}
-
-| Motion | Duration | Easing |
-| --- | --- | --- |
-${c.timing.map(([what, d, e]) => `| ${what} | ${time(d)} | ${ease(e)} |`).join('\n')}
-
-## HTML
-
-${block('html', `${links}\n\n${c.html}`)}
-${c.js ? `\n${block('js', `import { ${c.imports ?? c.create} } from '/small-replies/${c.uses ? 'index' : pathOf(c.id)}.js';\n\n${c.js}`)}\n` : '\nNo JavaScript needed.\n'}${initNote(c)}
-## React
-
-${block('jsx', code.jsx)}
-${c.jsxNote ? `\n${c.jsxNote}\n` : ''}
-## Vue
-
-${block('vue', code.vue)}
-
-## Svelte
-
-${block('svelte', code.svelte)}
-${code.svelte.includes('{@attach') ? '\nNeeds Svelte 5.29 or newer, for `{@attach}`.\n' : ''}
-## ${c.uses ? 'How it works' : 'Options'}
-
-${readmeReference(c)}
-
-## Accessibility
-
-${c.a11y.map((line) => `- ${line}`).join('\n')}
-
-## Files
-
-${filesIntro}
-
-${await filesFor(c)}
-${borrowedFrom.length ? `\n${borrowedNote(borrowedFrom)}\n` : ''}`;
-  await writeFile(new URL(`interactions/${c.id}/README.md`, root), doc);
-
-  pages[c.id] = {
-    title: c.uses ? 'How it works' : 'Options',
-    reference: reference(c).map(({ title, parts }) => `${title ? `<h4>${title}</h4>` : ''}${parts.map((part) => (part.head ? terms(part, c.id) : prose(part, c.id))).join('')}`).join(''),
-    accessibility: list(c.a11y, c.id),
-    files: prose([filesIntro, await filesFor(c), borrowedNote(borrowedFrom)].join('\n\n'), c.id),
+function api(id, page) {
+  const own = page.tags.map((tag) => elements.find((one) => one.tagName === tag));
+  const many = own.length > 1;
+  const table = (title, allColumns, pick) => {
+    const columns = allColumns.filter(([, cell]) => own.some((element) => pick(element).some(cell))); // none that stay empty
+    const rows = own.flatMap((element) => pick(element).map((item) => `<tr>${many ? `<td><code>${element.tagName}</code></td>` : ''}${columns.map(([, cell]) => `<td>${cell(item)}</td>`).join('')}</tr>`));
+    if (!rows.length) return '';
+    return `${heading(3, title)}
+<div class="scroll" tabindex="0" role="region" aria-label="${title}"><table><thead><tr>${many ? '<th scope="col">Element</th>' : ''}${columns.map(([name]) => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+<tbody>${rows.join('\n')}</tbody></table></div>`;
   };
+  const name = ['Name', (item) => `<code>${item.name}</code>`];
+  const about = ['Description', (item) => prose(item.description ?? '')];
+  const type = ['Type', (item) => (item.type?.text ? `<code>${escape(item.type.text.replace(' | undefined', ''))}</code>` : '')];
+  const preset = ['Default', (item) => (item.default && item.default !== "''" ? `<code>${escape(item.default)}</code>` : '')];
+  const onlyProperties = ({ members = [], attributes = [] }) => members.filter((member) => member.description && !attributes.some((one) => (one.fieldName ?? one.name) === member.name));
+  return [
+    heading(3, 'Importing'),
+    `<reply-tab-group class="import" label="How to import">
+<reply-tab panel="script">Script tag</reply-tab><reply-tab panel="npm">npm</reply-tab><reply-tab panel="one">Only this one</reply-tab>
+<reply-tab-panel name="script" active>${code(CDN, 'Script tag')}</reply-tab-panel>
+<reply-tab-panel name="npm">${code("import 'small-replies';", 'Import')}</reply-tab-panel>
+<reply-tab-panel name="one">${code(`import 'small-replies/${id}';`, 'Import only this one')}</reply-tab-panel>
+</reply-tab-group>`,
+    table('Attributes', [name, about, type, preset], ({ attributes = [] }) => attributes),
+    table('Properties', [name, about, type], onlyProperties),
+    table('Events', [name, about], ({ events = [] }) => events),
+    table('Content', [about], ({ slots = [] }) => slots),
+    table('CSS properties', [name, about, preset], ({ cssProperties = [] }) => cssProperties),
+    table('CSS parts', [name, about], ({ cssParts = [] }) => cssParts),
+  ].filter(Boolean).join('\n');
 }
 
-await writeFile(new URL('demo/reference.js', root), `// Generated from catalog.js by \`npm run docs\`. Edit the catalog, not this file.\nexport const reference = ${JSON.stringify(pages, null, 2)};\n`);
-
-const tables = categories.map((category) => `### ${category.title}
-
-${category.intro}
-
-| Interaction | What it does | Trigger | JavaScript |
-| --- | --- | --- | --- |
-${catalog.filter((c) => c.category === category.id).map((c) => `| [${c.title}](interactions/${c.id}/README.md) | ${c.purpose} | ${c.trigger} | ${c.create ? `\`${c.create}\`` : c.uses ? 'Recipe' : 'CSS only'} |`).join('\n')}`).join('\n\n');
-
-const readme = new URL('README.md', root);
-const autoNames = catalog.filter((c) => c.auto).map((c) => `- [\`${c.auto}\`](interactions/${c.id}/README.md)`).join('\n');
-const fill = (text, name, content) => text.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*(<!-- ${name}:end -->)`), `$1\n\n${content}\n\n$2`);
-const text = await readFile(readme, 'utf8');
-await writeFile(readme, fill(fill(text, 'list', tables), 'init', autoNames));
-
-// <!-- file: examples/… --> in a guide shows that file, which scripts/test-examples.mjs runs.
-const guides = new URL('docs/frameworks/', root);
-const guideNames = await readdir(guides);
-for (const name of guideNames) {
-  const guide = new URL(name, guides);
-  const parts = (await readFile(guide, 'utf8')).split(/(<!-- file: \S+ -->)[\s\S]*?<!-- \/file -->/);
-  for (let i = 1; i < parts.length; i += 2) {
-    const path = parts[i].match(/file: (\S+)/)[1];
-    const code = (await readFile(new URL(path, root), 'utf8')).trimEnd();
-    parts[i] += `\n${block(path.endsWith('.d.ts') ? 'ts' : path.split('.').pop(), code)}\n<!-- /file -->`;
-  }
-  await writeFile(guide, parts.join(''));
+const all = { ...guides, ...components };
+function render(id, page) {
+  const up = id ? '../../' : '../';
+  const main = page.tags
+    ? `<h1>${page.name}</h1>
+<p class="tag">&lt;${page.tags[0]}&gt;</p>
+<p class="lead">${page.lead}</p>${page.note ? `\n<p>${page.note}</p>` : ''}
+${playground(id, page)}
+${heading(2, 'Examples')}
+${page.examples.map(example).join('\n')}
+${heading(2, 'Accessibility')}
+<ul class="facts">${page.access.map((fact) => `<li>${prose(fact)}</li>`).join('')}</ul>
+${heading(2, 'API')}
+${api(id, page)}`
+    : `<h1>${page.name}</h1>
+<p class="lead">${page.lead}</p>
+${page.sections.map(({ title, text, codes }) => `${heading(2, title)}\n<p>${prose(text)}</p>\n${codes.map((one) => `<div class="alone">${code(one, title)}</div>`).join('\n')}`).join('\n')}`;
+  const group = (title, pages) => `<section><h2>${title}</h2><ul>${Object.entries(pages).map(([key, { name }]) => `<li><a href="${up}docs/${key && `${key}/`}"${key === id ? ' aria-current="page"' : ''}>${name}</a></li>`).join('')}</ul></section>`;
+  const heads = [...main.matchAll(/<h([23]) id="([^"]+)">(.*?)<\/h/g)];
+  const ids = heads.map((head) => head[2]);
+  if (new Set(ids).size !== ids.length) throw new Error(`Two headings on "${page.name}" have the same name`);
+  const title = `${page.name}, Small Replies`;
+  const image = id === 'complete-button' ? 'share/link-preview.png?v=2' : 'landing/share/share.png?v=2';
+  return `<!doctype html>
+<!-- Made by scripts/build-docs.mjs. Change docs/content.js instead. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${page.lead}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${page.lead}">
+<meta property="og:url" content="${SITE}docs/${id && `${id}/`}">
+<meta property="og:image" content="${SITE}${image}">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Before first paint, so a saved choice never flashes the other colors.
+  try { const theme = localStorage.getItem('reply-theme'); if (theme) document.documentElement.dataset.theme = theme; } catch {}
+</script>
+<link rel="icon" href="${up}landing/share/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="${up}landing/share/favicon.svg" sizes="any" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Gabarito:wght@400..800&display=swap">
+<link rel="stylesheet" href="${up}landing/theme.css?v=6">
+<link rel="stylesheet" href="${up}docs/docs.css">
+<script type="module" src="${up}dist/small-replies.min.js?v=10"></script>
+<script type="module" src="${up}docs/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav bar">
+<a class="nav__name brand" href="${up}"><svg viewBox="0 0 32 20" width="35" height="22" aria-hidden="true"><rect x="1" y="1" width="30" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="10" r="5" fill="currentColor"/></svg>Small Replies</a>
+<nav aria-label="Site"><a href="${up}docs/" aria-current="true">Docs</a><a href="https://github.com/kelseythejackson/small-replies">GitHub</a></nav>
+<button type="button" class="night" id="night" aria-label="Night mode" title="Night mode" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><mask id="night-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="12" cy="12" r="7.5"/></mask><g mask="url(#night-mask)"><circle class="sun" cx="12" cy="12" r="5" fill="currentColor"/></g><path class="rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M4.6 19.4l1.4-1.4M18 6l1.4-1.4"/></svg>
+<span class="night__label">Night</span>
+</button>
+</header>
+<div class="layout">
+<nav class="pages" aria-label="Docs">
+<button type="button" class="pages__toggle" aria-expanded="false">All pages</button>
+${group('Getting started', guides)}
+${group('Components', components)}
+</nav>
+<main id="main">
+${main}
+</main>
+<nav class="toc" aria-label="On this page"><ul>${heads.map(([, level, key, name]) => `<li${level === '3' ? ' class="deep"' : ''}><a href="#${key}">${name}</a></li>`).join('')}</ul></nav>
+</div>
+</body>
+</html>
+`;
 }
-console.log(`Wrote ${catalog.length} READMEs, demo/reference.js and the code in ${guideNames.length} framework guides`);
+
+await Promise.all(Object.entries(all).map(async ([id, page]) => {
+  await mkdir(at(`docs/${id}`), { recursive: true });
+  await writeFile(at(`docs/${id && `${id}/`}index.html`), render(id, page));
+}));

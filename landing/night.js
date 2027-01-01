@@ -1,5 +1,4 @@
-import { createTooltip } from '../interactions/tooltip/tooltip.js';
-import { duration, easing, prefersReducedMotion } from '../shared/motion.js';
+import { prefersReducedMotion } from './motion.js';
 
 const root = document.documentElement;
 const system = matchMedia('(prefers-color-scheme: dark)');
@@ -9,7 +8,6 @@ const isNight = () => (root.dataset.theme ? root.dataset.theme === 'dark' : syst
 export function setupNight(button) {
   const show = () => button.setAttribute('aria-pressed', String(isNight()));
   show();
-  createTooltip(button, { text: 'Turns the lights down, or back up', placement: 'bottom' });
   system.addEventListener('change', show);
 
   button.addEventListener('click', async () => {
@@ -27,7 +25,7 @@ export function setupNight(button) {
       await document.startViewTransition(apply).ready;
       root.animate(
         { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: duration('slower'), easing: easing('in-out'), pseudoElement: '::view-transition-new(root)' },
+        { duration: 500, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
       );
     } catch { /* skipped, for example in a hidden tab: the colors still change */ }
   });

@@ -1,0 +1,7 @@
+/* The Create GIF button in the local demo. Its script is gif-button.js. */
+.gif { margin-top: 16px; }
+.gif button { min-height: 44px; padding: 0 18px; border: 1px solid var(--strong); border-radius: 99px; background: none; color: var(--strong); font: inherit; cursor: pointer; }
+.gif button[aria-disabled='true'] { opacity: 0.6; cursor: default; }
+.gif button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.gif p { min-height: 1.55em; margin: 10px 0 0; }
+.gif img { display: block; width: 100%; max-width: 480px; height: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }

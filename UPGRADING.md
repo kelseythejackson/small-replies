@@ -2,6 +2,7 @@
 
 What to check and change, for each version. The [changelog](CHANGELOG.md) also lists what was added and fixed.
 
+- [From 0.7](#upgrading-from-07)
 - [From 0.6](#upgrading-from-06)
 - [From 0.5](#upgrading-from-05)
 - [From 0.4](#upgrading-from-04)
@@ -10,6 +11,10 @@ What to check and change, for each version. The [changelog](CHANGELOG.md) also l
 - [From 0.1](#upgrading-from-01)
 
 Coming from an older version, start at yours and work up to the newest.
+
+## Upgrading from 0.7
+
+Only the new [complete button, tabs, OTP input, reorder list and drop zone](README.md) are left. If you use anything else, stay on 0.7: `npm install small-replies@0.7.0`. It will not get fixes.
 
 ## Upgrading from 0.6
 

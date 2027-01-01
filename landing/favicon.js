@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '../shared/motion.js';
+import { prefersReducedMotion } from './motion.js';
 
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const mix = (a, b, t) => `rgb(${a.map((n, i) => Math.round(n + (b[i] - n) * t)).join()})`;
