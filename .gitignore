@@ -6,3 +6,4 @@ test/*.bundle.js
 test/server.html
 docs/index.html
 docs/*/index.html
+share/clips
