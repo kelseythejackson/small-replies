@@ -1,6 +1,6 @@
 {
   "name": "small-replies",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Small web components with careful motion: a button that shows its work, tabs with a sliding line, a field for verification codes, a list to drag into order, and a drop zone for files. Accessible, and built with Lit.",
   "keywords": [
     "button",

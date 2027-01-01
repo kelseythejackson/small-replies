@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
+
+Released 2026-12-31.
 
 ### Check before you upgrade
 
@@ -91,7 +93,7 @@ Released 2026-12-30.
 ### Check before you upgrade
 
 - **Names:** callbacks for a new state are all `onChange`, and texts are all in `messages`. Tabs and accordion report a value first, and the position after it. The [upgrade guide](UPGRADING.md#upgrading-from-03) lists every old and new name.
-- **CSS:** the library is in the cascade layer `reply`, so any CSS of yours outside a layer wins over it, including resets and rules for plain elements. See [your own CSS](README.md#your-own-css).
+- **CSS:** the library is in the cascade layer `reply`, so any CSS of yours outside a layer wins over it, including resets and rules for plain elements. See [your own CSS](https://github.com/kelseythejackson/small-replies/blob/v0.7.0/README.md#your-own-css).
 - **Tokens:** `--reply-move-fast`, `-base` and `-slow` are gone. Multiply a duration by `--reply-move` instead.
 - **Loading button:** as the submit button of a validated form, it no longer runs its own `action`, and the console shows a warning. The form's `onSubmit` drives it instead.
 - **Validated form:** when `onSubmit` returns a promise, further submits are ignored until it settles.
