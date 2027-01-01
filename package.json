@@ -74,6 +74,7 @@
   },
   "scripts": {
     "demo": "node scripts/demo.mjs",
+    "clips": "node scripts/create-clips.mjs",
     "build": "node scripts/build.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm test",
