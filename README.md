@@ -1,3 +1,5 @@
+[![Every press deserves an answer. Beside it, a button turns into a green check, and a wave of colorful interface controls spreads around it.](https://kelseythejackson.github.io/small-replies/landing/share/share.gif)](https://kelseythejackson.github.io/small-replies/)
+
 # Small Replies
 
 Small web components, built with [Lit](https://lit.dev), so they work in plain HTML and in any framework:

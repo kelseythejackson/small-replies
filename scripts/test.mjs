@@ -77,6 +77,9 @@ async function sound(page) {
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('The page is wider than the window');
   await page.addScriptTag({ path: fileURLToPath(import.meta.resolve('axe-core/axe.min.js')) });
   await page.waitForTimeout(700); // colors fade
+  // A pressed button shows its label again after a while, and halfway through that fade the text is pale.
+  await page.waitForFunction(() => [...document.querySelectorAll('reply-complete-button')].every(({ shadowRoot }) => (
+    !shadowRoot.querySelector('[data-state=loading], [data-state=success]') && !shadowRoot.getAnimations().length)));
   const problems = await page.evaluate(async () => (await window.axe.run()).violations.map(({ id, nodes }) => `${id}: ${nodes[0].html.slice(0, 120)}`));
   if (problems.length) throw new Error(`Accessibility problems: ${problems.join('; ')}`);
 }
