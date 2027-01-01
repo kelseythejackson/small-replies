@@ -222,6 +222,34 @@ const TAKES = {
       await take.wait(900);
     },
   },
+  switch: {
+    name: 'Switch', docs: 'switch',
+    hook: 'It leans where it will go.',
+    problem: ['You flip a switch.', 'Did it feel it?'],
+    states: ['Off', 'Pressed', 'On', 'Pressed again'],
+    detail: { state: '2', title: 'The thumb stretches before you let go.', text: 'It grows by a quarter, toward the other side.' },
+    code: '<reply-switch>\n  Notifications\n</reply-switch>',
+    html: '<reply-switch>Notifications</reply-switch>',
+    async play(take) {
+      const press = async (name) => {
+        await take.down();
+        await take.wait(450);
+        await take.mark(name);
+        if (name === '2') await take.mark('cover');
+        await take.up();
+        await take.wait(900);
+      };
+      await take.wait(500);
+      await take.mark('1');
+      await take.move('reply-switch [part~=track]', 550);
+      await take.wait(100);
+      await press('2');
+      await take.mark('3');
+      await press('4');
+      await take.leave(450);
+      await take.wait(700);
+    },
+  },
 };
 
 /* The page that is recorded. */
@@ -243,6 +271,7 @@ ${FONTS}
   .wide { width: ${width > 600 ? 300 : 272}px; }
   reply-complete-button { --reply-size: ${width > 600 ? 84 : 72}px; font-size: ${width > 600 ? 28 : 24}px; }
   reply-otp-input { --reply-size: ${width > 600 ? 52 : 43}px; }
+  reply-switch { --reply-size: ${width > 600 ? 112 : 96}px; font-size: ${width > 600 ? 28 : 24}px; }
   form { height: ${width > 600 ? 86 : 77}px; } /* so the message does not move the field */
   .pointer { position: fixed; z-index: 9; left: 0; top: 0; pointer-events: none; }
   .pointer > svg { display: block; width: 24px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); transform-origin: 3px 2px; }

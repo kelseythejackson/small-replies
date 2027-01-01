@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Switch:** `<reply-switch>` turns something on or off, also in forms. While it is pressed, its thumb stretches toward where it is about to go.
+
 ## 0.8.0
 
 Released 2026-12-31.

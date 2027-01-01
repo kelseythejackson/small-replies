@@ -1,7 +1,7 @@
 {
   "name": "small-replies",
   "version": "0.8.0",
-  "description": "Small web components with careful motion: a button that shows its work, tabs with a sliding line, a field for verification codes, a list to drag into order, and a drop zone for files. Accessible, and built with Lit.",
+  "description": "Small web components with careful motion: a button that shows its work, tabs with a sliding line, a field for verification codes, a list to drag into order, a drop zone for files, and a switch that stretches when pressed. Accessible, and built with Lit.",
   "keywords": [
     "button",
     "loading-button",
@@ -13,6 +13,8 @@
     "sortable",
     "dropzone",
     "file-upload",
+    "switch",
+    "toggle",
     "micro-interactions",
     "accessibility",
     "animation",
@@ -58,6 +60,10 @@
     "./reorder-list": {
       "types": "./dist/reorder-list.d.ts",
       "default": "./dist/reorder-list.js"
+    },
+    "./switch": {
+      "types": "./dist/switch.d.ts",
+      "default": "./dist/switch.js"
     },
     "./tab-group": {
       "types": "./dist/tab-group.d.ts",

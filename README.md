@@ -9,6 +9,7 @@ Small web components, built with [Lit](https://lit.dev), so they work in plain H
 - **[OTP input](#otp-input):** takes a one-time code. When it is right, the cells move together into one bar.
 - **[Reorder list](#reorder-list):** people drag its rows into order, and a slot shows where a row will land.
 - **[Drop zone](#drop-zone):** its corners close around a file, and it fills up while the file uploads.
+- **[Switch](#switch):** its thumb stretches toward where it is about to go while it is pressed.
 
 **[See it](https://kelseythejackson.github.io/small-replies/)** or **[read the docs](https://kelseythejackson.github.io/small-replies/docs/)**
 
@@ -233,9 +234,37 @@ zone.addEventListener("reply-action", (event) => {
 - **More styles:** `::part(zone)`, `::part(frame)` and `::part(problem)`.
 - **Reduced motion:** nothing slides. Colors fade, and the fill jumps along.
 
+## Switch
+
+```html
+<form>
+  <reply-switch name="notifications" checked>Email notifications</reply-switch>
+</form>
+```
+
+In a form, that is all: it sends `on` when it is on, and nothing when it is off. To know when people flip it, listen for `change`, as with a checkbox:
+
+```js
+const toggle = document.querySelector("reply-switch");
+toggle.addEventListener("change", () => save(toggle.checked));
+```
+
+| Attribute  | What it does                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `checked`  | It starts on. People change only the `checked` property, so resetting a form goes back to what you wrote here. |
+| `name`     | Its name in the form                                                                                          |
+| `disabled` | People cannot use it                                                                                          |
+
+- **What is in it:** the label. It names the switch for screen readers too, so it always needs one.
+- **Keyboard:** Space flips it.
+- **Wider:** the label and the switch go to opposite ends, as in a list of settings.
+- **Color and size:** `--reply-accent` is the track when it is on, `--reply-focus` the line around it with keyboard focus, and `--reply-size` the width of the track. `52px` by default.
+- **More styles:** `::part(label)`, `::part(track)` and `::part(thumb)`.
+- **Reduced motion:** the thumb jumps, and the color fades.
+
 ## Load only one
 
-Use `small-replies/complete-button`, `small-replies/tab-group`, `small-replies/otp-input`, `small-replies/reorder-list` or `small-replies/dropzone` instead of `small-replies`.
+Use `small-replies/complete-button`, `small-replies/tab-group`, `small-replies/otp-input`, `small-replies/reorder-list`, `small-replies/dropzone` or `small-replies/switch` instead of `small-replies`.
 
 ## Frameworks
 

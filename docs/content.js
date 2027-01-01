@@ -90,6 +90,21 @@ export const components = {
     knobs: [{ id: 'label', name: 'Label', text: 'Drop a file here, or choose one' }, { id: 'hint', name: 'Hint', text: 'One file of any kind' }, { id: 'images', name: 'Images only', check: true }, { id: 'disabled', name: 'Disabled', check: true }],
     play: ({ label, hint, images, disabled }) => `<reply-dropzone${attribute('label', label === 'Drop a file here, or choose one' ? '' : label)}${attribute('accept', images && 'image/*')}${attribute('disabled', disabled)}>${escape(hint)}</reply-dropzone>`,
   },
+  switch: {
+    name: 'Switch', tags: ['reply-switch'],
+    lead: 'Turns something on or off. While it is pressed, the thumb stretches toward where it is about to go.',
+    examples: [
+      { title: 'Start on', text: 'Set `checked` to start with it on. To change it later, set the `checked` property.', html: '<reply-switch checked>Email notifications</reply-switch>' },
+      { title: 'Know when it changes', text: 'Listen for `change`, as with a checkbox. `checked` has the new value. Nothing fires when your own code sets it.', html: '<reply-switch>Email notifications</reply-switch>', js: `toggle.addEventListener('change', () => {\n  save(toggle.checked);\n});` },
+      { title: 'In a form', text: 'With a `name`, the form sends `on` when it is on, and nothing when it is off.', html: '<form>\n  <reply-switch name="news" checked>Send me news</reply-switch>\n  <button>Save</button>\n</form>' },
+      { title: 'In a list of settings', text: 'Make it wider, and the label and the switch go to opposite ends.', html: '<reply-switch style="width: 100%">Email notifications</reply-switch>\n<reply-switch style="width: 100%" checked>Sounds</reply-switch>' },
+      { title: 'Disabled', text: 'Use `disabled` when people cannot use it yet.', html: '<reply-switch disabled>Email notifications</reply-switch>\n<reply-switch checked disabled>Sounds</reply-switch>' },
+      { title: 'Color and size', text: 'Set the CSS properties on the switch, or on anything around it. The size is the width of the track. The thumb is dark in dark mode, so use a light color there.', html: '<reply-switch checked style="--reply-accent: light-dark(#b5276f, #ffb9da); --reply-size: 72px">Email notifications</reply-switch>' },
+    ],
+    access: ['It is a native checkbox with the role of a switch, so Space works.', 'The label names it, and pressing the label flips it too.', 'With reduced motion, the thumb jumps, and only the color fades.'],
+    knobs: [{ id: 'label', name: 'Label', text: 'Email notifications' }, { id: 'checked', name: 'Start on', check: true }, { id: 'disabled', name: 'Disabled', check: true }],
+    play: ({ label, checked, disabled }) => `<reply-switch${attribute('checked', checked)}${attribute('disabled', disabled)}>${escape(label || 'Email notifications')}</reply-switch>`,
+  },
 };
 export const guides = {
   '': {

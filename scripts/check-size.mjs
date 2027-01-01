@@ -13,8 +13,9 @@ for (const [name, contents, limit] of [
   ['the OTP input, without Lit', await alone('otp-input'), 3600],
   ['the drop zone, without Lit', await alone('dropzone'), 4700],
   ['the reorder list, without Lit', await alone('reorder-list'), 4500],
+  ['the switch, without Lit', await alone('switch'), 1900],
   ['the tabs, without Lit', await alone('tab-group'), 3000],
-  ['small-replies.min.js, with Lit', await readFile(at('dist/small-replies.min.js')), 21000],
+  ['small-replies.min.js, with Lit', await readFile(at('dist/small-replies.min.js')), 22200],
 ]) {
   const size = gzipSync(contents).length;
   const ok = size <= limit;

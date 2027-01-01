@@ -1,7 +1,7 @@
 // Only checked, never run: the types as people get them from the package.
 import type { JSX } from 'react';
 import type { SvelteHTMLElements } from 'svelte/elements';
-import type { ReplyOtpInput, ReplyCompleteButton, ReplyDropzone, ReplyReorderList, ReplyTabGroup, ReplyTabPanel } from 'small-replies';
+import type { ReplyOtpInput, ReplyCompleteButton, ReplyDropzone, ReplyReorderList, ReplySwitch, ReplyTabGroup, ReplyTabPanel } from 'small-replies';
 import type {} from 'small-replies/react-jsx';
 import type {} from 'small-replies/svelte';
 
@@ -37,6 +37,11 @@ export const listInReact: JSX.Element = (
 const zone: ReplyDropzone = document.createElement('reply-dropzone');
 zone.addEventListener('reply-action', (event) => { event.detail.waitUntil(fetch('/upload', { method: 'POST', body: zone.file, signal: event.detail.signal })); zone.progress = 50; });
 export const zoneInReact: JSX.Element = <reply-dropzone name="photo" accept="image/*" max-size={10}>An image</reply-dropzone>;
+
+const toggle: ReplySwitch = document.createElement('reply-switch');
+toggle.addEventListener('change', () => { const on: boolean = toggle.checked; console.log(on); });
+export const toggleInReact: JSX.Element = <reply-switch name="news" checked onChange={(event) => { const on: boolean = event.currentTarget.checked; console.log(on); }}>News</reply-switch>;
+export const toggleInSvelte: SvelteHTMLElements['reply-switch'] = { checked: true, onchange: (event) => console.log(event.currentTarget.checked) };
 
 export const inReact: JSX.Element = (
   <reply-complete-button className="wide" appearance="fill" onreply-action={(event) => event.detail.waitUntil(fetch('/'))}>Complete</reply-complete-button>
