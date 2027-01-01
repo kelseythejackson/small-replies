@@ -1,173 +1,201 @@
-// Runs the test pages in Chrome, WebKit and Firefox, and opens the landing and demo pages. React 18 runs in Chrome only.
-// On a Mac, Playwright's Chromium stands in for Chrome if you have it. Set CHROME to use another Chromium browser.
+// Runs test/test.js in Chrome, WebKit (Safari's engine) and Firefox, with and without reduced motion, and tries the landing page and the docs.
+// Run `npm run build` first. BROWSER=webkit runs only that one. Browsers you do not have are skipped, except Chrome.
 import { existsSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { chromium, firefox, webkit } from 'playwright-core';
-import { chrome, mac, ownChromium, serve } from './browsers.mjs';
+import { render } from '@lit-labs/ssr';
+import { collectResult } from '@lit-labs/ssr/lib/render-result.js';
+import 'small-replies'; // registers the button, for rendering it here as a server would
+import { markup } from '../test/server-markup.js';
+import { chrome, serve } from './browsers.mjs';
 
-const server = await serve();
-let failures = 0;
+const at = (path) => fileURLToPath(new URL(`../test/${path}`, import.meta.url));
+await build({ entryPoints: [at('test.js')], outfile: at('test.bundle.js'), bundle: true, format: 'esm', logLevel: 'warning' });
+await writeFile(at('server.html'), `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tests</title><link rel="icon" href="data:,"></head>
+<body style="padding-bottom: 60vh"><!-- so that a test can have its element in the middle of the window -->
+  <h1>Tests</h1>
+  <div id="server">${await collectResult(render(markup))}</div>
+  <div id="fixture"></div>
+  <script type="module" src="test.bundle.js"></script>
+</body>
+</html>
+`);
 
-/** Longest time for one check, in ms. They take about a minute, and all run at once. */
-const limit = 120_000;
-let stuck = false;
-/** Fails a check that takes too long, such as when its browser hangs. The others go on. */
-async function limited(name, check) {
-  let timer;
-  const late = new Promise((resolve) => {
-    timer = setTimeout(() => {
-      stuck = true;
-      failures += 1;
-      console.error(`FAIL, ${name}: not finished after ${limit / 1000} seconds, so the browser may be stuck. Run it again.`);
-      resolve();
-    }, limit);
-  });
-  try {
-    await Promise.race([check, late]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/** Opens one test page and reports what failed. A browser each, so no page is in the background and slowed down. */
-async function runPage(name, engine, options, path, { context, react, bundled } = {}) {
-  const browser = await engine.launch(options);
-  try {
-    const page = await browser.newPage(context);
-    page.on('pageerror', (error) => { failures += 1; console.error(`Page error, ${name}: ${error.message}`); });
-    const swapped = new Set();
-    if (bundled) await page.route(/^[^?]*:\d+\/index\.(css|js)$/, async (route) => {
-      const type = route.request().url().split('.').pop();
-      swapped.add(type);
-      await route.fulfill({ response: await route.fetch({ url: `${server.origin}/dist/small-replies.min.${type}` }) });
-    });
-    await page.exposeFunction('pressKey', (key) => page.keyboard.press(key)); // a real key, which a page cannot send itself
-    await page.goto(`${server.origin}/test/${path}`);
-    await page.waitForFunction(() => Array.isArray(window.results), null, { timeout: 90_000 });
-    const { results, version } = await page.evaluate(() => ({ results: window.results, version: window.reactVersion }));
-    if (react && !version?.startsWith(`${react}.`)) { failures += 1; console.error(`${name}: expected React ${react}, got ${version}`); }
-    if (bundled && swapped.size < 2) { failures += 1; console.error(`FAIL, ${name}: the page did not load both bundled files`); }
-    const failed = results.filter((result) => !result.pass);
-    failed.forEach((result) => console.error(`FAIL, ${name}: ${result.name}: ${result.error}`));
-    failures += failed.length;
-    console.log(`${name}: ${results.length - failed.length} of ${results.length} passed`);
-  } finally {
-    await browser.close();
-  }
-}
-const run = (name, ...rest) => limited(name, runPage(name, ...rest));
-const runReact = (name, engine, options, react) => run(`${name}, React ${react}`, engine, options, `?react=${react}`, { react });
-/** The same tests, with the two bundled files for CDNs in place of index.css and index.js. */
-const runBundled = (name, engine, options) => run(`${name}, bundled files`, engine, options, '', { bundled: true });
-/** Every interaction, with the system asking for less motion. */
-const runReducedMotion = (name, engine, options) => run(`${name}, reduced motion`, engine, options, 'reduced-motion.html', { context: { reducedMotion: 'reduce' } });
-const runElements = (name, engine, options) => run(`${name}, web components`, engine, options, 'elements.html');
-const runServer = (name, engine, options) => run(`${name}, web components from a server`, engine, options, 'server.html');
-const runCdn = (name, engine, options) => run(`${name}, web components from a CDN`, engine, options, 'cdn.html');
-
-/**
- * The landing and demo pages read tokens from the CSS, and Safari runs scripts before the CSS is
- * there. `late` makes the CSS slow, which is enough to show that in WebKit. Chrome would wait,
- * except when a script adds the stylesheets, so there it does that too.
- */
-async function openBoth(name, engine, options, late) {
-  const browser = await engine.launch(options);
-  try {
-    await Promise.all(['/', '/demo/'].map(async (path) => {
-      const fail = (message) => { failures += 1; console.error(`FAIL, ${name}, ${path}: ${message}`); };
-      const page = await browser.newPage();
-      page.on('pageerror', (error) => fail(error.message));
-      const { origin } = server;
-      await page.route((url) => url.origin !== origin, (route) => route.abort()); // web fonts
-      if (late) {
-        await page.route('**/*.css*', async (route) => {
-          await new Promise((resolve) => setTimeout(resolve, 100));
-          await route.continue();
-        });
-        if (engine === chromium) await page.route(origin + path, async (route) => {
-          const response = await route.fetch();
-          const body = (await response.text()).replace(/^ *(<link rel="stylesheet" .*>)$/gm, (_, link) => `<script>document.head.append(document.createRange().createContextualFragment('${link}'))</script>`);
-          await route.fulfill({ response, body });
-        });
-      }
-      await page.goto(origin + path);
-      await page.waitForTimeout(1000);
-      const { curves, times, theme } = await page.evaluate(() => ({
-        curves: [...document.querySelectorAll('#curves path, .timing path')].map((el) => el.getAttribute('d')),
-        times: [...document.querySelectorAll('[data-token], .timing__value')].map((el) => el.textContent),
-        theme: document.querySelector('#theme-code')?.textContent,
-      }));
-      if (new Set(curves).size < 4) fail(`expected 4 different curves, got ${new Set(curves).size}`);
-      const wrong = times.filter((time) => !/^[1-9]/.test(time) && !/^0ms( linear)?$/.test(time));
-      if (!times.length || wrong.length) fail(`times without a number: ${wrong.slice(0, 3).join(', ') || 'none shown'}`);
-      if (path === '/' && !theme) fail('no theme code');
-      if (path === '/demo/') {
-        const width = await page.evaluate(() => document.querySelector('.specimen:not([hidden]) .handle').getAttribute('aria-valuenow'));
-        if (!(width > 0)) fail(`the resize handle has no value for screen readers: ${width}`);
-        // Picking the web component swaps every example that has one.
-        await page.evaluate(() => document.querySelector('[data-pick="Web component"]').click());
-        await page.waitForFunction(() => {
-          const examples = [...document.querySelectorAll('[data-element]')];
-          return examples.length && examples.every((one) => !one.hidden && one.previousElementSibling.hidden
-            && one.childElementCount && !one.querySelector(':not(:defined)'));
-        }, null, { timeout: 10_000 }).catch(() => fail('the web components did not show'));
-      }
-    }));
-    console.log(`${name}: opened the landing and demo pages`);
-  } finally {
-    await browser.close();
-  }
-}
-const openPages = (name, ...rest) => limited(`${name}, landing and demo pages`, openBoth(name, ...rest));
-
-const suites = {
-  chrome: () => [
-    runReact('Chrome', chromium, chrome, '19'),
-    runReact('Chrome', chromium, chrome, '18'),
-    runReducedMotion('Chrome', chromium, chrome),
-    runBundled('Chrome', chromium, chrome),
-    runElements('Chrome', chromium, chrome),
-    runServer('Chrome', chromium, chrome),
-    runCdn('Chrome', chromium, chrome),
-    openPages('Chrome', chromium, chrome, false),
-    openPages('Chrome, late styles', chromium, chrome, true),
-  ],
-  // Safari's engine
-  webkit: () => [
-    runReact('WebKit', webkit, {}, '19'),
-    runReducedMotion('WebKit', webkit, {}),
-    runBundled('WebKit', webkit, {}),
-    runElements('WebKit', webkit, {}),
-    runServer('WebKit', webkit, {}),
-    runCdn('WebKit', webkit, {}),
-    openPages('WebKit, late styles', webkit, {}, true),
-  ],
-  firefox: () => [
-    runReact('Firefox', firefox, {}, '19'),
-    runReducedMotion('Firefox', firefox, {}),
-    runBundled('Firefox', firefox, {}),
-    runElements('Firefox', firefox, {}),
-    runServer('Firefox', firefox, {}),
-    runCdn('Firefox', firefox, {}),
-    openPages('Firefox', firefox, {}, false),
-  ],
-};
-// BROWSER=webkit runs only that one, and fails without it. Otherwise: Chrome, and the others if you have them.
+const engines = { chrome: [chromium, chrome], webkit: [webkit, {}], firefox: [firefox, {}] };
 const only = process.env.BROWSER;
-if (only && !suites[only]) throw new Error(`BROWSER is ${only}, but has to be ${Object.keys(suites).join(', ')}`);
-const names = only ? [only] : Object.keys(suites).filter((name) => {
-  const engine = { webkit, firefox }[name];
-  if (!engine || existsSync(engine.executablePath())) return true;
+if (only && !engines[only]) throw new Error(`BROWSER is ${only}, but has to be ${Object.keys(engines).join(', ')}`);
+const names = only ? [only] : Object.keys(engines).filter((name) => {
+  if (name === 'chrome' || existsSync(engines[name][0].executablePath())) return true;
   console.log(`Skipped ${name}. To add it: npx playwright-core install ${name}`);
   return false;
 });
-if (mac && !process.env.CHROME && names.includes('chrome')) {
-  console.log(ownChromium ? 'Chrome checks run in Playwright’s Chromium' : 'Chrome may freeze as it starts on a Mac. To avoid that: npx playwright-core install chromium');
+
+const server = await serve();
+const fail = (message) => { process.exitCode = 1; console.error(`FAIL, ${message}`); };
+
+async function open(name, context, path, check) {
+  const [engine, options] = engines[name];
+  const browser = await engine.launch(options);
+  try {
+    const page = await browser.newPage(context);
+    page.setDefaultTimeout(60_000);
+    page.on('pageerror', (error) => fail(`${name}: ${error.message}`));
+    await page.exposeFunction('pressKey', (key) => page.keyboard.press(key)); // a real key, which a page cannot send itself
+    await page.exposeFunction('mouse', (action, ...at) => page.mouse[action](...at));
+    await page.goto(server.origin + path);
+    await check(page);
+  } catch (error) {
+    fail(`${name}, ${path}: ${error.message}`);
+  } finally {
+    await browser.close();
+  }
 }
+const tests = (name, reducedMotion) => open(name, { reducedMotion }, '/test/server.html', async (page) => {
+  const results = await (await page.waitForFunction(() => window.results)).jsonValue();
+  const failed = results.filter((one) => !one.pass);
+  failed.forEach((one) => fail(`${name}: ${one.name}: ${one.error}`));
+  console.log(`${name}${reducedMotion === 'reduce' ? ', reduced motion' : ''}: ${results.length - failed.length} of ${results.length} passed`);
+});
+/** Every link leads somewhere, nothing sticks out sideways, and axe finds no problems. */
+async function sound(page) {
+  const broken = await page.evaluate(async () => {
+    const links = new Set([...document.querySelectorAll('a[href]')].map((a) => a.href).filter((href) => new URL(href).origin === location.origin));
+    const pages = {};
+    const get = (path) => { pages[path] ??= fetch(path).then((response) => (response.ok ? response.text() : '')); return pages[path]; };
+    const missing = await Promise.all([...links].map(async (href) => {
+      const { pathname, hash } = new URL(href);
+      const text = await get(pathname);
+      return text && (!hash || new DOMParser().parseFromString(text, 'text/html').querySelector(hash)) ? [] : [href];
+    }));
+    return missing.flat();
+  });
+  if (broken.length) throw new Error(`Links to nothing: ${broken}`);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('The page is wider than the window');
+  await page.addScriptTag({ path: fileURLToPath(import.meta.resolve('axe-core/axe.min.js')) });
+  await page.waitForTimeout(700); // colors fade
+  const problems = await page.evaluate(async () => (await window.axe.run()).violations.map(({ id, nodes }) => `${id}: ${nodes[0].html.slice(0, 120)}`));
+  if (problems.length) throw new Error(`Accessibility problems: ${problems.join('; ')}`);
+}
+const landing = (name) => open(name, {}, '/', async (page) => {
+  for (let press = 0; press < 3; press += 1) {
+    await page.locator('#plain').click();
+    await page.locator('#reply').click();
+  }
+  await page.getByText('Your friend got 3 invites.').waitFor();
+  await page.getByText('One press, one invite').waitFor();
+  const lit = (count) => page.waitForFunction((least) => { const on = document.querySelectorAll('#backdrop .on').length; return least ? on >= least : !on; }, count);
+  await lit(20); // the wave
+  await page.getByRole('button', { name: 'Pause background' }).click();
+  await page.mouse.move(0, 0);
+  await lit(0);
+  await page.waitForTimeout(1200); // three turns
+  if (await page.locator('#backdrop .on').count()) throw new Error('The background did not pause');
+  await page.getByRole('button', { name: 'Play background' }).click();
+  await page.mouse.move(0, 0);
+  await lit(1);
+  const sent = await page.locator('.tally strong').allInnerTexts();
+  if (sent.join() !== '3,1') throw new Error(`The two buttons sent ${sent}, not 3,1`);
+  await page.getByText('Script tag').click();
+  await page.locator('#get code').filter({ hasText: 'cdn.jsdelivr.net' }).waitFor();
+  const word = page.locator('#word-box');
+  await page.locator('#egg').click();
+  await word.locator('.bit').first().waitFor();
+  await page.keyboard.press('Escape');
+  await word.waitFor({ state: 'hidden' });
+  await page.keyboard.type('click');
+  await word.waitFor();
+  await page.locator('#word-close').click();
+  await page.locator('#complete').getByRole('button').click();
+  await page.locator('#complete [data-state=success]').waitFor();
+  await page.getByText('Green').click();
+  await page.locator('#theme-code').filter({ hasText: '#1f7048' }).waitFor();
+  const color = await page.locator('#complete .pill').evaluate((el) => getComputedStyle(el).getPropertyValue('--reply-accent'));
+  if (!color.includes('#1f7048')) throw new Error(`The button did not get the color: ${color}`);
+  await page.getByRole('tab', { name: 'Vue' }).click();
+  await page.getByText('isCustomElement').waitFor();
+  await sound(page);
+  await page.locator('#night').click();
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).colorScheme === 'dark');
+  await sound(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#pause').waitFor({ state: 'hidden' });
+  console.log(`${name}: tried the landing page`);
+});
+/** What to try on each page of the docs. They use the one file for CDNs. */
+const docs = {
+  '': async (page) => page.getByRole('heading', { name: 'Installation' }).waitFor(),
+  'frameworks/': async (page) => page.getByText('isCustomElement').waitFor(),
+  'complete-button/': async (page) => {
+    const play = page.locator('.play');
+    const said = (selector, text) => play.locator(selector).filter({ hasText: text }).waitFor({ state: 'attached' });
+    const press = () => play.locator('reply-complete-button button').click();
+    await press();
+    await said('reply-complete-button [role=status]', 'Completed');
+    await play.getByLabel('checkbox', { exact: true }).check();
+    await play.getByLabel('Label').fill('A & B');
+    await said('pre', '<reply-complete-button appearance="checkbox">A &amp; B</reply-complete-button>');
+    await play.getByLabel('Make it fail').check();
+    await press();
+    await said('[role=alert]', 'Try again');
+  },
+  'tab-group/': async (page) => {
+    const play = page.locator('.play');
+    await play.getByRole('tab', { name: 'People' }).click();
+    await play.getByRole('tabpanel', { name: 'People' }).waitFor();
+    await play.getByLabel('Turn off Budget').check();
+    await play.locator('pre').filter({ hasText: 'panel="budget" disabled' }).waitFor();
+  },
+  'otp-input/': async (page) => {
+    const play = page.locator('.play');
+    await play.getByLabel('Verification code').fill('111111');
+    await play.getByText('That code didn’t work').waitFor();
+    await play.getByLabel('Digits').fill('4');
+    await play.getByLabel('Verification code').fill('1234');
+    await play.getByText('Code accepted').waitFor({ state: 'attached' });
+  },
+  'reorder-list/': async (page) => {
+    const row = (text) => page.locator('.play reply-reorder-item').filter({ hasText: text });
+    const handle = row('Passport').getByRole('button').first();
+    await handle.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const [first, last] = [await handle.boundingBox(), await row('Good book').boundingBox()];
+    await page.mouse.move(first.x + 20, first.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(first.x + 20, last.y + last.height, { steps: 8 });
+    await page.mouse.up();
+    await page.getByText('Passport, 4 of 4').waitFor({ state: 'attached' });
+  },
+  'dropzone/': async (page) => {
+    await page.locator('.play reply-dropzone input').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.alloc(2000) });
+    await page.getByText('photo.png is uploaded').waitFor({ state: 'attached' });
+  },
+};
+const tryDocs = (name) => open(name, {}, '/docs/', async (page) => {
+  for (const [path, check] of Object.entries(docs)) {
+    try {
+      await page.goto(`${server.origin}/docs/${path}`);
+      await check(page);
+      await sound(page);
+    } catch (error) {
+      throw new Error(`docs/${path}: ${error.message}`, { cause: error });
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.getByRole('link', { name: 'OTP input' }).waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'All pages' }).click();
+  await page.getByRole('link', { name: 'OTP input' }).click();
+  await page.waitForURL('**/docs/otp-input/');
+  await sound(page);
+  await page.goto(`${server.origin}/demo/`); // the address before the docs
+  await page.waitForURL('**/docs/complete-button/');
+  console.log(`${name}: tried every page of the docs`);
+});
 
 try {
-  await Promise.all(names.flatMap((name) => suites[name]()));
+  await Promise.all(names.flatMap((name) => [tests(name, 'no-preference'), tests(name, 'reduce'), tryDocs(name), landing(name)]));
 } finally {
   server.close();
 }
-if (failures) process.exitCode = 1;
-if (stuck) process.exit(); // a stuck browser would keep this running; Playwright kills it on exit

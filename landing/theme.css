@@ -1,5 +1,4 @@
-/* Shared look of the landing page and the demo. Components come from ../index.css
-   and are themed with its tokens. */
+/* The look of the landing page: colors, type, header, artwork and footer. */
 /* Arial, scaled to the width of each web font, so lines keep their breaks while the fonts load. */
 @font-face { font-family: 'Gabarito Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 91.6%; }
 @font-face { font-family: 'Atkinson Fallback'; src: local('Arial'), local('ArialMT'); size-adjust: 97.2%; }
@@ -38,16 +37,26 @@
   --c-sky: #a8cef6;
   --c-cream: #fdf9f6;
 
-  /* Library theme */
-  --reply-color-text: var(--strong);
-  --reply-color-muted: var(--violet);
-  --reply-color-surface: light-dark(#ffffff, #28165c);
-  --reply-color-subtle: var(--tint);
-  --reply-color-border: light-dark(#8b74d8, #9c86ea);
-  --reply-color-accent: light-dark(#6547c7, #d6caff);
-  --reply-color-on-accent: light-dark(#ffffff, #28165c);
-  --reply-color-focus: light-dark(#1b1140, #ffffff);
-  --reply-radius: 10px;
+  /* Motion. Reduced motion sets the last two to 0. */
+  --time-instant: 100ms;
+  --time-base: 220ms;
+  --time-slow: 280ms;
+  --time-slower: 500ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --travel: 1;
+  --move: 1;
+
+  --color-text: var(--strong);
+  --color-muted: var(--violet);
+  --color-surface: light-dark(#ffffff, #28165c);
+  --color-subtle: var(--tint);
+  --color-border: light-dark(#8b74d8, #9c86ea);
+  --color-accent: light-dark(#6547c7, #d6caff);
+  --color-on-accent: light-dark(#ffffff, #28165c);
+  --color-focus: light-dark(#1b1140, #ffffff);
+  --reply-focus: var(--color-focus); /* for the components */
 
   /* Type. One job per face, in two weights: regular to read, bold to name or press.
      Components bring no font of their own; they inherit the page's.
@@ -65,32 +74,40 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; overflow-x: clip; background: var(--page); color: var(--violet); font: 17px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
 .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
-.reply-button { font: 700 16px/1 var(--text); }
-a.reply-button { text-decoration: none; white-space: nowrap; }
-:is(a, pre, input):focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 2px; border-radius: 4px; }
-a.reply-button:focus-visible { border-radius: 999px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--color-accent); border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent); font: 700 16px/1 var(--text); cursor: pointer; transition: background-color var(--time-base) var(--ease-out), scale var(--time-base) var(--ease-out); }
+.button--quiet { background: transparent; color: var(--color-text); }
+@media (hover: hover) {
+  .button:hover { background: color-mix(in oklab, var(--color-accent) 86%, var(--color-surface)); }
+  .button--quiet:hover { background: var(--color-subtle); }
+}
+.button:active { scale: calc(1 - 0.04 * var(--travel)); transition-duration: var(--time-instant); }
+.button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a.button { text-decoration: none; white-space: nowrap; }
+:is(a, pre, input):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
+a.button:focus-visible { border-radius: 999px; }
 .skip { position: absolute; inset: 8px auto auto 8px; z-index: 10; padding: 10px 16px; background: var(--page); color: inherit; }
 .skip:not(:focus) { clip-path: inset(50%); }
 
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; padding-block: 18px; }
-.nav a:not(.reply-button) { color: inherit; font-weight: 700; text-decoration: none; }
-.nav__name { display: flex; align-items: center; gap: 10px; padding-block: 10px; font-family: var(--display); font-size: 23px; letter-spacing: -0.01em; }
+.nav a:not(.button) { color: inherit; font-weight: 700; text-decoration: none; }
+.nav__brand { display: flex; align-items: center; gap: 5px; }
+.nav__name { padding-block: 10px; font-family: var(--display); font-size: 23px; letter-spacing: -0.01em; }
 .nav nav { display: flex; }
 .nav nav a { padding: 8px 14px; border-radius: 99px; font-size: 16px; }
 .nav nav a:is(:hover, [aria-current]) { background: var(--tint); }
 .nav__cta { margin-inline-start: auto; }
 
 /* Night switch: the sun shrinks its rays and is covered into a moon. */
-.night { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--tint); color: var(--violet); cursor: pointer; transition: scale var(--reply-duration-base) var(--reply-ease-spring); }
+.night { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--tint); color: var(--violet); cursor: pointer; transition: scale var(--time-base) var(--ease-spring); }
 .nav .night { margin-inline-start: auto; }
 .nav .nav__cta { margin-inline-start: 0; }
 .night:hover { color: var(--strong); }
-.night:active { scale: calc(1 - 0.08 * var(--reply-travel)); }
-.night:focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 3px; }
+.night:active { scale: calc(1 - 0.08 * var(--travel)); }
+.night:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .night__label { display: none; }
 .night svg { width: 24px; height: 24px; overflow: visible; }
-.night :is(.sun, .rays) { transform-origin: 12px 12px; transition: scale calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring), rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring); }
-.night .bite { translate: 14px -12px; transition: translate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-out); }
+.night :is(.sun, .rays) { transform-origin: 12px 12px; transition: scale calc(var(--time-slow) * var(--move)) var(--ease-spring), rotate calc(var(--time-slow) * var(--move)) var(--ease-spring); }
+.night .bite { translate: 14px -12px; transition: translate calc(var(--time-slow) * var(--move)) var(--ease-out); }
 .night[aria-pressed="true"] .sun { scale: 1.75; }
 .night[aria-pressed="true"] .rays { scale: 0; rotate: 60deg; }
 .night[aria-pressed="true"] .bite { translate: 3px -2.5px; }
@@ -102,13 +119,10 @@ a.reply-button:focus-visible { border-radius: 999px; }
 h1, h2 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 h1 { font-size: clamp(36px, 4.7vw, 72px); line-height: 1.1; }
 h2 { font-size: clamp(34px, 4.3vw, 64px); line-height: 1.1; }
-/* The page's h2 is for its own headings: here the library's size and spacing come back. */
-.reply-dialog__title { margin: revert-layer; font-size: revert-layer; line-height: revert-layer; }
 .lead { text-wrap: balance; max-width: 33em; margin: 18px 0 0; font: 400 clamp(19px, 1.6vw, 24px)/1.4 var(--text); }
 .lead a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .statement { max-width: 13.5em; margin: 0 auto; font: 400 clamp(34px, 4vw, 58px)/1.12 var(--display); letter-spacing: -0.02em; text-align: center; text-wrap: balance; }
 strong { font-weight: 700; }
-:is(.reply-label, .reply-tabs__tab, .reply-accordion__trigger, .reply-like-button) { font-weight: 700; }
 /* Illustration, drawn by bits.js */
 .art { stroke: var(--deep); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .art .ground { fill: var(--deep); stroke: none; }
@@ -117,8 +131,8 @@ strong { font-weight: 700; }
 .bit .b { fill: var(--b); }
 .bit .dot { fill: var(--deep); scale: 0.6; }
 .bit .mark { stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.bit :is(.turn, .turn45, .swing, .press, .dot, .mark) { transition: translate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring), rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring), scale calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring), stroke-dashoffset calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-out); }
-.bit :is(.a, .b) { transition: fill var(--reply-duration-base) var(--reply-ease-out), translate calc(var(--reply-duration-base) * var(--reply-move)) var(--reply-ease-spring), rotate calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring), scale calc(var(--reply-duration-slow) * var(--reply-move)) var(--reply-ease-spring); }
+.bit :is(.turn, .turn45, .swing, .press, .dot, .mark) { transition: translate calc(var(--time-base) * var(--move)) var(--ease-spring), rotate calc(var(--time-slow) * var(--move)) var(--ease-spring), scale calc(var(--time-base) * var(--move)) var(--ease-spring), stroke-dashoffset calc(var(--time-base) * var(--move)) var(--ease-out); }
+.bit :is(.a, .b) { transition: fill var(--time-base) var(--ease-out), translate calc(var(--time-base) * var(--move)) var(--ease-spring), rotate calc(var(--time-slow) * var(--move)) var(--ease-spring), scale calc(var(--time-slow) * var(--move)) var(--ease-spring); }
 .bit.on .a { fill: var(--b); }
 .bit.on .b { fill: var(--a); }
 .bit.on .mark { stroke-dashoffset: 0; }
@@ -137,27 +151,17 @@ strong { font-weight: 700; }
 /* The copy button is an icon in the upper right. The clear border on pre is its column: code scrolls
    and clips beside the button, never under it. */
 @media (forced-colors: active) { pre { border-color: Canvas !important; } }
-/* A failed copy adds its message in a row below the code. */
 .code { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.code pre, .code .reply-copy-button { grid-area: 2 / 1; }
-pre { margin: 0; padding: 24px 12px 24px 24px; overflow: auto; border: 0 solid transparent; border-inline-end-width: 64px; border-radius: 18px; scrollbar-width: thin; scrollbar-color: var(--reply-color-border) transparent; background: var(--tint); color: var(--strong); font: 14px/1.7 var(--code); }
+.code pre, .code .copy { grid-area: 1 / 1; }
+pre { margin: 0; padding: 24px 12px 24px 24px; overflow: auto; border: 0 solid transparent; border-inline-end-width: 64px; border-radius: 18px; scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; background: var(--tint); color: var(--strong); font: 14px/1.7 var(--code); }
 pre code { font: inherit; } /* browsers give code its own font */
 pre:focus-visible { outline-offset: -4px; border-radius: 18px; }
-.code .reply-copy-button { position: relative; place-self: start end; justify-content: center; width: 44px; margin: 14px; padding: 0; background: var(--page); }
-.code .reply-copy-button:hover { background: var(--reply-color-surface); }
-
-/* Visible answers from the examples (replies.js) */
-.answer { margin: 0; color: var(--strong); font-size: 16px; line-height: 1.35; }
-.reply-error { font-size: 16px; }
-.answer button { min-height: 32px; padding: 0 4px; border: 0; background: none; color: inherit; font: 700 1em/1 var(--text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; }
-.answer button:focus-visible { outline: 2px solid var(--reply-color-focus); outline-offset: 1px; border-radius: 4px; }
-.code .reply-error { grid-row: 3; margin: 10px 0 0; }
-#tasks:not(:has(li))::before { content: 'No tasks left. Add one below.'; display: block; padding-block: 10px; }
-.toasts { position: absolute; }
+.code .copy { position: relative; place-self: start end; justify-content: center; width: 44px; margin: 14px; padding: 0; background: var(--page); }
+.code .copy:hover { background: var(--color-surface); }
 
 /* Footer */
 .foot { margin-block-start: clamp(96px, 11vw, 176px); text-align: center; }
-.foot .reply-button { margin-block-start: 28px; }
+.foot .button { margin-block-start: 28px; }
 .foot__links { display: flex; justify-content: center; gap: 24px; margin: 24px 0 0; }
 .foot__links a { padding-block: 8px; color: inherit; font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .foot svg { display: block; width: 100%; margin-block-start: 20px; }
@@ -183,4 +187,12 @@ pre:focus-visible { outline-offset: -4px; border-radius: 18px; }
   .nav nav a { padding-inline: 6px; font-size: 14px; }
   .nav nav { margin-inline: -6px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  :root { --travel: 0; --move: 0; }
+  html { scroll-behavior: auto; }
+}
+
+.copy svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.copy .done, .copy.copied .ready { display: none; }
+.copy.copied .done { display: block; }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

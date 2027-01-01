@@ -1,15 +1,21 @@
 {
   "name": "small-replies",
-  "version": "0.7.0",
-  "description": "Accessible micro-interactions in CSS and vanilla JavaScript, with React wrappers.",
+  "version": "0.8.0",
+  "description": "Small web components with careful motion: a button that shows its work, tabs with a sliding line, a field for verification codes, a list to drag into order, and a drop zone for files. Accessible, and built with Lit.",
   "keywords": [
+    "button",
+    "loading-button",
+    "spinner",
+    "tabs",
+    "verification-code",
+    "otp",
+    "drag-and-drop",
+    "sortable",
+    "dropzone",
+    "file-upload",
     "micro-interactions",
     "accessibility",
     "animation",
-    "css",
-    "react",
-    "vue",
-    "svelte",
     "web-components",
     "lit",
     "ui"
@@ -22,113 +28,69 @@
   "homepage": "https://kelseythejackson.github.io/small-replies/",
   "bugs": "https://github.com/kelseythejackson/small-replies/issues",
   "type": "module",
-  "types": "./types/index.d.ts",
+  "types": "./dist/index.d.ts",
   "customElements": "./dist/custom-elements.json",
   "files": [
     "dist",
-    "index.css",
-    "index.js",
-    "interactions",
-    "react",
-    "shared",
-    "tokens",
-    "types",
     "CHANGELOG.md",
     "UPGRADING.md"
   ],
   "sideEffects": [
-    "**/*.css",
-    "./dist/elements/*.js"
+    "./dist/*.js"
   ],
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./index.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
-    "./react": {
-      "types": "./types/react.d.ts",
-      "default": "./dist/react.js"
+    "./complete-button": {
+      "types": "./dist/complete-button.d.ts",
+      "default": "./dist/complete-button.js"
     },
-    "./elements": {
-      "types": "./dist/elements/index.d.ts",
-      "default": "./dist/elements/index.js"
+    "./dropzone": {
+      "types": "./dist/dropzone.d.ts",
+      "default": "./dist/dropzone.js"
     },
-    "./elements/react-jsx": {
-      "types": "./dist/elements/react-jsx.d.ts"
+    "./otp-input": {
+      "types": "./dist/otp-input.d.ts",
+      "default": "./dist/otp-input.js"
     },
-    "./elements/svelte": {
-      "types": "./dist/elements/svelte.d.ts"
+    "./reorder-list": {
+      "types": "./dist/reorder-list.d.ts",
+      "default": "./dist/reorder-list.js"
+    },
+    "./tab-group": {
+      "types": "./dist/tab-group.d.ts",
+      "default": "./dist/tab-group.js"
+    },
+    "./react-jsx": {
+      "types": "./dist/react-jsx.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts"
     },
     "./custom-elements.json": "./dist/custom-elements.json",
-    "./elements/*.js": {
-      "types": "./dist/elements/*.d.ts",
-      "default": "./dist/elements/*.js"
-    },
-    "./styles.css": {
-      "types": "./types/styles.d.ts",
-      "default": "./index.css"
-    },
-    "./interactions/*.js": {
-      "types": "./dist/interactions/*.d.ts",
-      "default": "./interactions/*.js"
-    },
-    "./interactions/*.css": {
-      "types": "./types/styles.d.ts",
-      "default": "./interactions/*.css"
-    },
-    "./shared/base.css": {
-      "types": "./types/styles.d.ts",
-      "default": "./shared/base.css"
-    },
-    "./tokens/tokens.css": {
-      "types": "./types/styles.d.ts",
-      "default": "./tokens/tokens.css"
-    },
     "./package.json": "./package.json"
   },
   "scripts": {
-    "demo": "python3 -m http.server 5199",
-    "docs": "node scripts/build-docs.mjs",
-    "share": "node scripts/build-share.mjs",
+    "demo": "node scripts/demo.mjs",
     "build": "node scripts/build.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm test",
-    "build:test": "node scripts/build-test.mjs",
-    "check:types": "node scripts/check-types.mjs",
     "check:size": "node scripts/check-size.mjs",
-    "test:examples": "node scripts/test-examples.mjs",
-    "screenshots": "node scripts/screenshots.mjs",
-    "pretest": "npm ci --prefix test/react-18 --no-audit --no-fund && npm run build:test",
-    "test": "npm run check:types && node scripts/test.mjs"
+    "test": "npm run build && tsc -p test && node scripts/test.mjs"
   },
-  "peerDependencies": {
-    "lit": "^3.3.0",
-    "react": ">=18",
-    "react-dom": ">=18"
-  },
-  "peerDependenciesMeta": {
-    "lit": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "react-dom": {
-      "optional": true
-    }
+  "dependencies": {
+    "lit": "^3.3.0"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@lit-labs/ssr": "^4.1.0",
     "@lit-labs/ssr-client": "^1.1.8",
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
-    "lit": "^3.3.3",
     "playwright-core": "^1.66.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "svelte": "^5.64.0",
     "typescript": "^7.1.2"
   }

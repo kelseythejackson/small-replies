@@ -31,7 +31,7 @@ Semantic versioning. Motion and behavior are public API, just like code.
 
 [CHANGELOG.md](CHANGELOG.md) uses the headings "Check before you upgrade", "Added", "Deprecated" and "Fixed". An entry that changes behavior says:
 
-- which interactions, tokens and frameworks it affects
+- which attributes, events and frameworks it affects
 - what happened before and what happens now, with exact values
 - how to migrate, or that nothing is needed
 - the accessibility impact: keyboard, focus, announcements or reduced motion
@@ -45,16 +45,12 @@ Breaking changes also get an "Upgrading from" section in [UPGRADING.md](UPGRADIN
 
 CI runs these on every pull request:
 
-- types, and all tests in Chrome, WebKit (Safari's engine) and Firefox. React 18 runs in Chrome only.
-- every interaction with reduced motion: nothing moves, and it still completes
-- the web components, in all three browsers: with a bundler, from a CDN without the CSS, and rendered on a server first
-- the size of Button, Toggle and each web component when imported alone, and of the three CDN files
-- the apps in [examples/](examples), with the packed library installed
-- that the READMEs and framework guides match [catalog.js](catalog.js) and the examples
+- types, and all tests in Chrome, WebKit (Safari's engine) and Firefox, with and without reduced motion
+- rendering on a server first
+- the landing page and every page of the docs
+- the size of the button, and of the file for CDNs
 
-The `screenshots` check compares six interactions with `main`: button, loading button, menu, toast, skeleton and character counter, in light, dark and right to left. It turns red when one looks different, or moves differently, but does not block the merge. Download the pictures from the run page and open `index.html`. If you meant the change, merge and describe it in the changelog.
-
-Check these by hand for each interaction that changed:
+Check these by hand after a change to the button:
 
 - keyboard only
 - reduced motion: whether what is left still feels clear, which CI cannot judge
@@ -63,16 +59,16 @@ Check these by hand for each interaction that changed:
 
 ### Size budgets
 
-Minified and gzipped. CI checks the last three, and the CDN files `small-replies.min.css` (8 kB), `small-replies.min.js` (21 kB) and `small-replies-elements.min.js` (26.5 kB). The others are targets.
+Minified and gzipped. CI checks both.
 
-| Bundle | At 0.7.0 | Budget |
+| File | Size | Budget |
 | --- | --- | --- |
-| All plain JavaScript | 17.9 kB | 20 kB |
-| All React components, with the plain JavaScript they use | 22.0 kB | 24 kB |
-| All CSS | 7.3 kB | 8 kB |
-| Button alone (React) | 0.64 kB | 0.8 kB |
-| Toggle alone (React) | 2.3 kB | 3 kB |
-| `<reply-button>` alone, without Lit | 2.9 kB | 3.2 kB |
+| The button, without Lit | 3.5 kB | 3.7 kB |
+| The OTP input, without Lit | 3.5 kB | 3.6 kB |
+| The drop zone, without Lit | 4.3 kB | 4.7 kB |
+| The reorder list, without Lit | 4.2 kB | 4.5 kB |
+| The tabs, without Lit | 2.8 kB | 3 kB |
+| `small-replies.min.js`, with Lit | 19.9 kB | 21 kB |
 
 ## Trying a release first
 
@@ -87,10 +83,10 @@ To let others try it, release a version such as `0.6.0-beta.1` in the usual way:
 - [ ] The version level matches the table above
 - [ ] The changelog has the date, and says what changed, how to migrate and any accessibility impact
 - [ ] The sizes under [Size budgets](#size-budgets) are up to date
-- [ ] CI is green, or only `screenshots` is red and you meant every change in it
-- [ ] Changed interactions tried with the keyboard, reduced motion and a real phone
+- [ ] CI is green
+- [ ] The button tried with the keyboard, reduced motion and a real phone
 - [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
-- [ ] CDN links in `README.md`, `index.html` and `examples/html/` changed to the new version, and the version in the `package.json` of the other examples. `git grep -E 'small-replies(@|": "\^)'` finds them. Then run `npm run docs`. Leave them as they are for a beta.
+- [ ] CDN links in `README.md`, `index.html`, `landing/landing.js` and `docs/content.js` changed to the new version. `git grep small-replies@` finds them. Leave them as they are for a beta.
 - [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `main`
 - [ ] Tag, such as `v0.6.0`, pushed from `main`
 - [ ] A clean install from npm works
@@ -131,7 +127,7 @@ Both commands need an npm login with 2FA. Keep the recovery codes somewhere safe
 ## Distribution
 
 - npm is the source of truth, as one package.
-- jsDelivr and unpkg serve it from npm. Use exact versions in those URLs, never `@latest`. `dist/small-replies.min.css` and `dist/small-replies.min.js` hold everything except React, in one file each. The tests run against them too.
+- jsDelivr and unpkg serve it from npm. Use exact versions in those URLs, never `@latest`. `dist/small-replies.min.js` holds the button and Lit.
 - People who copy the source get no updates. They should note the version they copied and follow [UPGRADING.md](UPGRADING.md).
 
 ## Safeguards to add
@@ -140,6 +136,5 @@ In order of priority:
 
 - [x] Protect `main`: require a pull request and passing tests, with zero required approvals
 - [x] Make `publish.yml` reject tags that are not on `main`
-- [x] Test reduced motion for every interaction
+- [x] Test reduced motion
 - [x] Run the full test suite in WebKit and Firefox in CI
-- [x] Add screenshot tests, starting with the interactions that change most. Add others in [test/screenshots.js](test/screenshots.js) when you work on them.

@@ -2,6 +2,7 @@
 
 What to check and change, for each version. The [changelog](CHANGELOG.md) also lists what was added and fixed.
 
+- [From 0.7](#upgrading-from-07)
 - [From 0.6](#upgrading-from-06)
 - [From 0.5](#upgrading-from-05)
 - [From 0.4](#upgrading-from-04)
@@ -11,13 +12,17 @@ What to check and change, for each version. The [changelog](CHANGELOG.md) also l
 
 Coming from an older version, start at yours and work up to the newest.
 
+## Upgrading from 0.7
+
+Only the new [complete button, tabs, OTP input, reorder list and drop zone](README.md) are left. If you use anything else, stay on 0.7: `npm install small-replies@0.7.0`. It will not get fixes.
+
 ## Upgrading from 0.6
 
-There is nothing to change for 0.7. The button and the like button are now also [web components](README.md#web-components), if you want them.
+There is nothing to change for 0.7. The button and the like button are now also [web components](https://github.com/kelseythejackson/small-replies/blob/v0.7.0/README.md#web-components), if you want them.
 
 ## Upgrading from 0.5
 
-There is nothing to change for 0.6. If you load the library from a CDN, you can now use [one file for the CSS and one for the JavaScript](README.md#html).
+There is nothing to change for 0.6. If you load the library from a CDN, you can now use [one file for the CSS and one for the JavaScript](https://github.com/kelseythejackson/small-replies/blob/v0.7.0/README.md#html).
 
 ## Upgrading from 0.4
 
@@ -48,7 +53,7 @@ Check these first. The [changelog](CHANGELOG.md#040) has the rest:
 
 - A loading button that submits a validated form no longer runs its own `action`. Move that work to the form's `onSubmit`.
 - A validated form whose `onSubmit` returns a promise ignores further submits until it settles.
-- The library is in a cascade layer, so your resets and element rules now win over it. See [your own CSS](README.md#your-own-css).
+- The library is in a cascade layer, so your resets and element rules now win over it. See [your own CSS](https://github.com/kelseythejackson/small-replies/blob/v0.7.0/README.md#your-own-css).
 - Some options have new names. The old ones do nothing, and TypeScript reports them:
 
 | Interaction | 0.3 | 0.4 |

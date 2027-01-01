@@ -1,6 +1,6 @@
-// Writes what is made from the source of the web components:
+// Writes what is made from the comments and types in src/:
 // - dist/custom-elements.json, the manifest that editors and tools read
-// - dist/elements/react-jsx.d.ts and svelte.d.ts, the types for using them there
+// - dist/react-jsx.d.ts and svelte.d.ts, the types for using them there
 // It stops when something public has no type, so nothing is left out quietly.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -8,33 +8,12 @@ import { create, ts } from '@custom-elements-manifest/analyzer';
 import { litPlugin } from '@custom-elements-manifest/analyzer/src/features/framework-plugins/lit/lit.js';
 
 const root = new URL('../', import.meta.url);
-/** Elements that people import together with their parent. */
-const within = { 'menu-item': 'menu-button' };
-
-/** Reads the tags from the calls of define(), which the analyzer does not know. */
-function tagsPlugin() {
-  const tags = new Map();
-  return {
-    name: 'tags',
-    analyzePhase({ node }) {
-      if (!ts.isCallExpression(node) || node.expression.getText() !== 'define') return;
-      const [tag, element] = node.arguments;
-      tags.set(element.getText(), tag.text);
-    },
-    packageLinkPhase({ customElementsManifest: { modules } }) {
-      for (const declaration of modules.flatMap((module) => module.declarations ?? [])) {
-        if (tags.has(declaration.name)) declaration.tagName = tags.get(declaration.name);
-      }
-    },
-  };
-}
-
-const files = (await readdir(new URL('elements/', root))).filter((name) => name.endsWith('.ts') && !name.endsWith('.d.ts')).sort();
+const files = (await readdir(new URL('src/', root))).filter((name) => name.endsWith('.ts') && !name.endsWith('.d.ts')).sort();
 const { modules } = create({
   modules: await Promise.all(files.map(async (name) => (
-    ts.createSourceFile(`elements/${name}`, await readFile(new URL(`elements/${name}`, root), 'utf8'), ts.ScriptTarget.ES2022, true)
+    ts.createSourceFile(`src/${name}`, await readFile(new URL(`src/${name}`, root), 'utf8'), ts.ScriptTarget.ES2022, true)
   ))),
-  plugins: [...litPlugin(), tagsPlugin()],
+  plugins: litPlugin(),
   context: { dev: false },
 });
 
@@ -42,7 +21,7 @@ const { modules } = create({
 const isPublic = ({ name, privacy, static: isStatic }) => !privacy && !isStatic && !name.endsWith('Callback');
 
 function describe({ name, tagName, description, members = [], attributes = [], events = [], slots, cssParts, cssProperties }) {
-  const missing = (what) => { throw new Error(`<${tagName}>: ${what} needs a type in elements/`); };
+  const missing = (what) => { throw new Error(`<${tagName}>: ${what} needs a type in src/`); };
   const own = members.filter(isPublic).map(({ inheritedFrom, privacy, ...member }) => member);
   own.forEach((member) => { if (member.kind === 'field' && !member.type) missing(member.name); });
   events.forEach((event) => { if (!event.type || event.type.text === 'CustomEvent') missing(`the event ${event.name}`); });
@@ -57,7 +36,7 @@ function describe({ name, tagName, description, members = [], attributes = [], e
 const paths = new Map(); // the file people import -> its elements
 for (const { path, declarations = [] } of modules) {
   const id = path.match(/([\w-]+)\.ts$/)[1];
-  const file = `dist/elements/${within[id] ?? id}.js`;
+  const file = `dist/${id}.js`;
   const elements = declarations.filter((declaration) => declaration.tagName).map(describe);
   if (elements.length) paths.set(file, [...(paths.get(file) ?? []), ...elements]);
 }
@@ -104,8 +83,8 @@ const list = (wrap, indent) => elements.map((element) => (
 )).join('\n');
 const table = `interface Props {\n${elements.map((element) => `  '${element.tagName}': {\n${props(element)}\n  };`.replace('{\n\n  }', '{}')).join('\n')}\n}\n`;
 
-await writeFile(new URL('dist/elements/react-jsx.d.ts', root), `// Made by scripts/build-manifest.mjs. Types for the web components in JSX, for React 19:
-//   import type {} from 'small-replies/elements/react-jsx';
+await writeFile(new URL('dist/react-jsx.d.ts', root), `// Made by scripts/build-manifest.mjs. Types for the web components in JSX, for React 19:
+//   import type {} from 'small-replies/react-jsx';
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 ${shared}/** React leaves out an attribute that is false, so turning one off takes the text. */
 type Attribute<T> = (T extends boolean ? true | 'false' : T) | undefined;
@@ -120,8 +99,8 @@ ${list('Tag', '      ')}
   }
 }
 `);
-await writeFile(new URL('dist/elements/svelte.d.ts', root), `// Made by scripts/build-manifest.mjs. Types for the web components in Svelte 5, for src/app.d.ts:
-//   import 'small-replies/elements/svelte';
+await writeFile(new URL('dist/svelte.d.ts', root), `// Made by scripts/build-manifest.mjs. Types for the web components in Svelte 5, for src/app.d.ts:
+//   import 'small-replies/svelte';
 import type { HTMLAttributes } from 'svelte/elements';
 ${shared}type Attribute<T> = T | undefined;
 type Tag<T extends HTMLElement, P> = Omit<HTMLAttributes<T>, keyof P> & P;

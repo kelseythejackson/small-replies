@@ -1,23 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
-Nothing to change in your code.
+Released 2026-12-31.
+
+### Check before you upgrade
+
+- **Every other component is gone,** with its CSS, JavaScript, React version and types. So are `small-replies/react`, `small-replies/elements`, `small-replies/styles.css` and the files for CDNs. To keep using them, stay on 0.7.0. See [Upgrading](UPGRADING.md#upgrading-from-07).
 
 ### Added
 
-- **Web components:** `<reply-loading-button>`, `<reply-copy-button>`, `<reply-progress-bar>`, `<reply-notification-badge>` and `<reply-animated-number>`. They use the same JavaScript, styles, announcements and reduced motion as the interactions they are named after. The [README](README.md#web-components) lists their attributes and events.
-- **Web components with children:** tabs (`<reply-tabs>`, `<reply-tab>`, `<reply-tab-panel>`), accordion (`<reply-accordion>`, `<reply-accordion-item>`), segmented control (`<reply-segmented-control>`, `<reply-segment>`), menu (`<reply-menu-button>`, `<reply-menu-item>`) and `<reply-dialog>`. A parent holds an element for each part, so there are no class names to write. `<reply-tooltip>` goes around a button.
-- **Web components in React 19 and Svelte 5:** types for their attributes, properties and events, from `small-replies/elements/react-jsx` and `small-replies/elements/svelte`. The [README](README.md#typescript) says where to import them.
-- **Framework guides:** for [HTML](docs/frameworks/html.md), [React](docs/frameworks/react.md), [Express](docs/frameworks/express.md) and [Svelte](docs/frameworks/svelte.md), each with an example you can run.
-- **Custom elements manifest:** `small-replies/custom-elements.json` describes every web component, for editors and tools.
-- **Rendering on a server:** all web components work with `@lit-labs/ssr`. The [README](README.md#web-components) says what the browser needs.
-
-### Fixed
-
-- `<reply-like-button>`: `focus()` and `click()` did nothing. They now reach the native button inside.
-- `<reply-like-button>`: `messages` had no effect when set after the element was on the page. It now applies right away.
-- **Web components from a CDN:** `dist/small-replies-elements.min.js` needed `index.css` for its colors and timing. It now brings the styles it needs when the page has none. Your own tokens still win.
+- **Complete button:** `<reply-complete-button>` shows its work is running, then draws a check. Its `appearance` can be `circle`, `checkbox`, `fill`, `underline` or `key`. A web component, for any framework. Lit comes with the package, so there is nothing else to install.
+- **Tabs:** `<reply-tab-group>`, with `<reply-tab>` and `<reply-tab-panel>`, has a line that stretches as it slides to the chosen tab.
+- **OTP input:** `<reply-otp-input>` takes a one-time code, also in forms. When the code is right, its cells move together into one bar.
+- **Reorder list:** `<reply-reorder-list>`, with `<reply-reorder-item>`, is put in order by dragging, with the arrow keys, or with buttons. A slot shows where a row will land.
+- **Drop zone:** `<reply-dropzone>` takes a file that people drop or choose, also in forms. Its corners close around the file, and it fills up while the file uploads.
 
 ## 0.7.0
 
@@ -96,7 +93,7 @@ Released 2026-12-30.
 ### Check before you upgrade
 
 - **Names:** callbacks for a new state are all `onChange`, and texts are all in `messages`. Tabs and accordion report a value first, and the position after it. The [upgrade guide](UPGRADING.md#upgrading-from-03) lists every old and new name.
-- **CSS:** the library is in the cascade layer `reply`, so any CSS of yours outside a layer wins over it, including resets and rules for plain elements. See [your own CSS](README.md#your-own-css).
+- **CSS:** the library is in the cascade layer `reply`, so any CSS of yours outside a layer wins over it, including resets and rules for plain elements. See [your own CSS](https://github.com/kelseythejackson/small-replies/blob/v0.7.0/README.md#your-own-css).
 - **Tokens:** `--reply-move-fast`, `-base` and `-slow` are gone. Multiply a duration by `--reply-move` instead.
 - **Loading button:** as the submit button of a validated form, it no longer runs its own `action`, and the console shows a warning. The form's `onSubmit` drives it instead.
 - **Validated form:** when `onSubmit` returns a promise, further submits are ignored until it settles.
