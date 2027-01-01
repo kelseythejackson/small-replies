@@ -518,4 +518,66 @@ await test('drop zone: long names fit, and with reduced motion nothing moves', a
   if (reduced) { eq(moves(), '', 'moves'); el.progress = 40; await el.updateComplete; eq(moves(), '', 'moves'); all[0].resolve(); await soon(() => eq(zoneState(el), 'success', 'state')); eq(moves(), '', 'moves'); }
 });
 
+const showSwitch = async (attributes = '', wrap = '') => {
+  fixture.innerHTML = `<form ${wrap}><reply-switch name="news" ${attributes}>Send me news</reply-switch></form>`;
+  const el = fixture.querySelector('reply-switch'); await el.updateComplete; return el;
+};
+const thumb = (el) => { // its place from the left of the track, and its width
+  const [box, track] = ['.thumb', '.track'].map((one) => part(el, one).getBoundingClientRect());
+  return [Math.round(box.left - track.left), Math.round(box.width)].join();
+};
+const centerOf = (element) => { const { x, y, width: w, height } = element.getBoundingClientRect(); return [x + w / 2, y + height / 2]; };
+
+await test('switch: from a server, it is on and works', async () => {
+  const el = document.querySelector('#server reply-switch'); await el.updateComplete;
+  eq(el.shadowRoot.querySelectorAll('input').length, 1, 'inputs'); eq(part(el, 'input').checked, true, 'on'); el.click(); eq(el.checked, false, 'off');
+});
+
+await test('switch: the track, the label and Space flip it, with one event each', async () => {
+  const el = await showSwitch(); await accessible(el); const heard = [];
+  for (const type of ['input', 'change']) fixture.addEventListener(type, function hear(event) { if (!el.isConnected) fixture.removeEventListener(type, hear); else heard.push(`${type} ${event.target.localName} ${event.target.checked} ${new FormData(el.closest('form')).get('news')}`); });
+  const flips = async (act, on) => { heard.length = 0; await act(); const end = `reply-switch ${on} ${on ? 'on' : null}`; await soon(() => eq(heard.join(), `input ${end},change ${end}`, 'events')); await el.updateComplete; eq(part(el, 'input').checked, on, 'the checkbox'); };
+  el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  await flips(() => window.mouse('click', ...centerOf(part(el, '.track'))), true); await sleep(300); await accessible(el);
+  await flips(() => window.mouse('click', ...centerOf(part(el, '.label'))), false);
+  el.focus(); // Safari does not, when people click
+  await flips(() => window.pressKey('Space'), true); ok(document.activeElement === el, 'focus');
+  await flips(() => el.click(), false);
+  heard.length = 0; el.checked = true; await el.updateComplete; eq(part(el, 'input').checked, true, 'set by the page'); eq(heard.length, 0, 'events');
+  el.addEventListener('change', () => { el.checked = true; }, { once: true }); el.click(); await el.updateComplete; eq(part(el, 'input').checked, true, 'the page can turn it back');
+});
+
+await test('switch: stretches toward where it will go', async () => {
+  for (const [attributes, wrap, rest, held, after] of [['', '', '3,24', '3,30', '25,24'], ['checked', '', '25,24', '19,30', '3,24'], ['', 'dir="rtl"', '25,24', '19,30', '3,24']]) {
+    const el = await showSwitch(attributes, wrap); const name = `${attributes} ${wrap}`; el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    eq(thumb(el), rest, `${name} at rest`); eq(part(el, '.thumb').getAnimations().length, 0, 'no motion at first');
+    await window.mouse('move', ...centerOf(part(el, '.track'))); await window.mouse('down');
+    await soon(() => eq(thumb(el), reduced ? rest : held, `${name} held`)); eq(el.checked, attributes === 'checked', 'waits for the release');
+    await window.mouse('up'); await el.updateComplete;
+    if (reduced) { eq(thumb(el), after, 'jumps'); eq(part(el, '.thumb').getAnimations().length, 0, 'moves'); }
+    await soon(() => eq(thumb(el), after, `${name} after`));
+  }
+});
+
+await test('switch: also stretches while Space is held', async () => {
+  const el = await showSwitch(); el.focus();
+  await window.keyboard('down', 'Space'); await soon(() => eq(thumb(el), reduced ? '3,24' : '3,30', 'held'));
+  await window.keyboard('up', 'Space'); await soon(() => eq(thumb(el), '25,24', 'after')); eq(el.checked, true, 'on');
+});
+
+await test('switch: works in a form', async () => {
+  const el = await showSwitch('checked'); const form = el.closest('form'); const sent = () => new FormData(form).get('news');
+  eq(sent(), 'on', 'on'); el.click(); eq(sent(), null, 'off'); eq(el.hasAttribute('checked'), true, 'the attribute stays');
+  form.reset(); await el.updateComplete; eq(el.checked, true, 'reset'); eq(sent(), 'on', 'sent again');
+  el.disabled = true; await el.updateComplete; el.click(); eq(el.checked, true, 'disabled'); eq(sent(), null, 'not sent'); await accessible(el);
+  form.innerHTML = '<fieldset disabled><reply-switch name="news" checked>News</reply-switch></fieldset>'; await sleep(60);
+  eq(part(form.querySelector('reply-switch'), 'input').disabled, true, 'disabled by the fieldset'); eq(sent(), null, 'not sent');
+});
+
+await test('switch: fits, and follows its size', async () => {
+  const el = await showSwitch('style="width: 300px; --reply-size: 104px"'); const track = () => part(el, '.track').getBoundingClientRect();
+  eq([track().width, Math.round(track().height)].join(), '104,60', 'size'); eq(Math.round(track().right), Math.round(el.getBoundingClientRect().right), 'at the other end');
+  el.textContent = 'A very long label that needs more than one line '.repeat(3); el.style.width = '200px'; eq(track().width, 104, 'keeps its size'); ok(el.scrollWidth <= 200, 'wraps');
+});
+
 window.results = results;

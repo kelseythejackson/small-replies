@@ -12,7 +12,7 @@ const shared = {
 };
 
 await rm(at('dist'), { recursive: true, force: true });
-const entryPoints = ['index', 'complete-button', 'dropzone', 'otp-input', 'reorder-list', 'tab-group'].map((name) => at(`src/${name}.ts`));
+const entryPoints = ['index', 'complete-button', 'dropzone', 'otp-input', 'reorder-list', 'switch', 'tab-group'].map((name) => at(`src/${name}.ts`));
 await build({ ...shared, entryPoints, outdir: at('dist'), splitting: true, chunkNames: 'shared-[hash]', external: ['lit', 'lit/*'] });
 await build({ ...shared, entryPoints: [at('src/index.ts')], outfile: at('dist/small-replies.min.js'), minify: true, banner: { js: `/*! small-replies ${version} | MIT */` } });
 

@@ -46,6 +46,7 @@ async function open(name, context, path, check) {
     page.on('pageerror', (error) => fail(`${name}: ${error.message}`));
     await page.exposeFunction('pressKey', (key) => page.keyboard.press(key)); // a real key, which a page cannot send itself
     await page.exposeFunction('mouse', (action, ...at) => page.mouse[action](...at));
+    await page.exposeFunction('keyboard', (action, key) => page.keyboard[action](key));
     await page.goto(server.origin + path);
     await check(page);
   } catch (error) {
@@ -177,6 +178,15 @@ const docs = {
   'dropzone/': async (page) => {
     await page.locator('.play reply-dropzone input').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.alloc(2000) });
     await page.getByText('photo.png is uploaded').waitFor({ state: 'attached' });
+  },
+  'switch/': async (page) => {
+    const play = page.locator('.play');
+    const toggle = play.getByRole('switch');
+    await play.locator('reply-switch').click();
+    await page.waitForFunction(() => document.querySelector('.play reply-switch').checked);
+    if (!await toggle.isChecked()) throw new Error('The switch is not on for screen readers');
+    await play.getByLabel('Disabled').check();
+    await play.locator('pre').filter({ hasText: '<reply-switch disabled>' }).waitFor();
   },
 };
 const tryDocs = (name) => open(name, {}, '/docs/', async (page) => {

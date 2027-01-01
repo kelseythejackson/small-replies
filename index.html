@@ -6,7 +6,7 @@
     <title>Small Replies: accessible web components with careful motion</title>
     <meta
       name="description"
-      content="A button, tabs, an OTP input, a reorder list and a drop zone that answer every press. Web components for plain HTML and any framework."
+      content="A button, tabs, an OTP input, a reorder list, a drop zone and a switch that answer every press. Web components for plain HTML and any framework."
     />
     <script>
       // Before first paint, so a saved choice never flashes the other colors.
@@ -35,7 +35,7 @@
     />
     <meta
       property="og:description"
-      content="A button, tabs, an OTP input, a reorder list and a drop zone that answer every press. Web components for plain HTML and any framework."
+      content="A button, tabs, an OTP input, a reorder list, a drop zone and a switch that answer every press. Web components for plain HTML and any framework."
     />
     <meta
       property="og:image"
@@ -283,7 +283,7 @@
               <a href="docs/dropzone/">See the drop zone’s code</a>
             </p>
           </article>
-          <article class="field field--lime field--row">
+          <article class="field field--lime">
             <h3>
               <strong>Sliding tabs.</strong> The line stretches as it slides to
               the next tab, and fits any word.
@@ -312,6 +312,22 @@
               <a href="docs/tab-group/">See the tabs’ code</a>
             </p>
           </article>
+          <article class="field field--lilac">
+            <h3>
+              <strong>Switch.</strong> Hold it, and the thumb stretches toward
+              where it is about to go.
+            </h3>
+            <div class="field__stage">
+              <div class="piece piece--rows">
+                <reply-switch checked>Email notifications</reply-switch>
+                <reply-switch>Sounds</reply-switch>
+                <reply-switch>Weekly summary</reply-switch>
+              </div>
+            </div>
+            <p class="field__more">
+              <a href="docs/switch/">See the switch’s code</a>
+            </p>
+          </article>
         </div>
       </section>
 
@@ -332,7 +348,7 @@
           <form class="tuner" id="tuner">
             <div>
               <div class="tuner__line">
-                <label for="size">Size of the button and the OTP input</label
+                <label for="size">Size of the button, the OTP input and the switch</label
                 ><output for="size" id="size-out">52px</output>
               </div>
               <input
