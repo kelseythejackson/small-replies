@@ -15,6 +15,8 @@ async function soon(check) {
     await sleep(15);
   }
 }
+/** Waits for the motion of elements to end, however late a busy machine starts it. */
+const still = (...elements) => Promise.all(elements.flatMap((el) => el.getAnimations()).map((one) => one.finished.catch(() => {})));
 async function test(name, fn) {
   try { await fn(); results.push({ name, pass: true }); }
   catch (error) { results.push({ name, pass: false, error: error.message }); }
@@ -379,7 +381,7 @@ await test('list: a drag shows a slot, and moves the row', async () => {
 await test('list: rows of different heights land where the slot is', async () => {
   const el = await showList(['One', '<div style="height: 90px">Two</div>', 'Three']); const [one, two] = el.children;
   const [x, y] = await grab(one); await window.mouse('move', x, y + 90, { steps: 5 });
-  await sleep(320); const slot = part(el, '.slot').getBoundingClientRect(); const other = rowOf(two);
+  await still(part(el, '.slot'), part(two, '.row')); const slot = part(el, '.slot').getBoundingClientRect(); const other = rowOf(two);
   await window.mouse('up'); eq(order(el), 'Two,One,Three', 'order'); await soon(() => inPlace(el));
   ok(Math.abs(rowOf(one).top - slot.top) < 1 && Math.abs(rowOf(one).height - slot.height) < 1, 'the row is in the slot'); ok(Math.abs(rowOf(two).top - other.top) < 1, 'the other one had moved enough');
 });
@@ -407,7 +409,7 @@ await test('list: buttons move a row without dragging', async () => {
   const el = await showList(['One', 'Two', 'Three']); const [one, two] = el.children;
   await grab(one); await window.mouse('up'); await one.updateComplete; eq(part(one, '.steps').hidden, false, 'a click shows them'); await accessible(el);
   const [up, down] = one.shadowRoot.querySelectorAll('.steps button'); eq(up.getAttribute('aria-label'), 'Move One up', 'label'); eq(up.getAttribute('aria-disabled'), 'true', 'already first');
-  const press = async (button) => { const { left, top } = button.getBoundingClientRect(); await window.mouse('click', left + 20, top + 20); await sleep(400); };
+  const press = async (button) => { const { left, top } = button.getBoundingClientRect(); await window.mouse('click', left + 20, top + 20); await soon(() => inPlace(el)); };
   await press(down); eq(order(el), 'Two,One,Three', 'down'); eq(part(one, '.steps').hidden, false, 'still there');
   await press(down); eq(order(el), 'Two,Three,One', 'down again'); await press(down); eq(order(el), 'Two,Three,One', 'already last');
   await press(up); eq(order(el), 'Two,One,Three', 'up');
