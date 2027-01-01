@@ -117,6 +117,9 @@ const landing = (name) => open(name, {}, '/', async (page) => {
   if (!color.includes('#1f7048')) throw new Error(`The button did not get the color: ${color}`);
   await page.getByRole('tab', { name: 'Vue' }).click();
   await page.getByText('isCustomElement').waitFor();
+  await page.setViewportSize({ width: 2400, height: 900 });
+  await page.waitForFunction(() => [...document.querySelectorAll('#backdrop .bit')].some((bit) => bit.getBoundingClientRect().right > 2300)); // also after the window grows
+  await page.setViewportSize({ width: 1280, height: 720 });
   await sound(page);
   await page.locator('#night').click();
   await page.waitForFunction(() => getComputedStyle(document.documentElement).colorScheme === 'dark');
