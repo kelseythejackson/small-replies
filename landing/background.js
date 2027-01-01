@@ -78,7 +78,9 @@ export function setupBackground(svg, hero, pause) {
   // The text has to have its own font before its lines can be measured.
   document.fonts.ready.then(() => {
     draw();
-    new ResizeObserver(draw).observe(hero);
+    const resized = new ResizeObserver(draw);
+    resized.observe(hero);
+    resized.observe(document.body); // the hero stops growing on wide windows, but the pattern does not
     setTimeout(() => svg.classList.remove('backdrop--new'), 1500);
   });
 

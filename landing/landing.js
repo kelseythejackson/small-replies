@@ -1,6 +1,6 @@
 import { setupNight } from './night.js';
 import { setupFavicon } from './favicon.js';
-import { setupBackground } from './background.js';
+import { setupBackground } from './background.js?v=2';
 import { drawHeap, drawWord, playable, shapes, wave } from './bits.js?v=2';
 import { prefersReducedMotion } from './motion.js';
 
