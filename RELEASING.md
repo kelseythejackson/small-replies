@@ -6,18 +6,32 @@ How this library is versioned, checked and released. To run and change it, see [
 
 Semantic versioning. Motion and behavior are public API, just like code.
 
-| Change | Major | Minor | Patch |
-| --- | --- | --- | --- |
-| **Timing and easing** | A shared token's default moves more than 20%, or its curve changes character | Smaller token change, or one interaction is retuned | Restores the documented timing |
-| **Variants and options** | Removed, renamed, or a default changes | New variant, option, token or interaction | An existing option now works as documented |
-| **Markup and CSS** | Required markup, a `reply-*` class or a `data-reply` value changes, or a tag, attribute, event, slot or part of a web component is renamed or removed | New optional part | Visual bug fix with no markup change |
-| **Behavior** | Trigger, keyboard, focus or callback timing changes | New opt-in behavior | Race condition or cleanup fix |
-| **Accessibility** | The fix requires consumers to change code | New opt-in support | The fix needs no consumer changes, including removing unsafe motion |
-| **Platform** | Higher browser or React minimum | New framework or browser support | Compatibility fix |
+| Change                   | Major                                                                                                                                                 | Minor                                               | Patch                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
+| **Timing and easing**    | A shared token's default moves more than 20%, or its curve changes character                                                                          | Smaller token change, or one interaction is retuned | Restores the documented timing                                      |
+| **Variants and options** | Removed, renamed, or a default changes                                                                                                                | New variant, option, token or interaction           | An existing option now works as documented                          |
+| **Markup and CSS**       | Required markup, a `reply-*` class or a `data-reply` value changes, or a tag, attribute, event, slot or part of a web component is renamed or removed | New optional part                                   | Visual bug fix with no markup change                                |
+| **Behavior**             | Trigger, keyboard, focus or callback timing changes                                                                                                   | New opt-in behavior                                 | Race condition or cleanup fix                                       |
+| **Accessibility**        | The fix requires consumers to change code                                                                                                             | New opt-in support                                  | The fix needs no consumer changes, including removing unsafe motion |
+| **Platform**             | Higher browser or React minimum                                                                                                                       | New framework or browser support                    | Compatibility fix                                                   |
 
 - **Before 1.0:** anything in the "Major" column goes in a minor, such as `0.6.0`. `^0.5.0` only accepts `0.5.x`, so nobody gets it automatically. Patches must always be safe.
 - **When unsure:** if someone could notice the change without reading the notes, choose the higher level.
 - **1.0:** after two minors in a row without breaking changes, and once the safeguards below are in place.
+
+## Branches
+
+`main` is the last release. Every push to it updates the live site, so only releases and hotfixes go there. CI rejects pull requests into `main` from any other branch.
+
+| Branch                                        | Starts from                           | Merges into                             | How          |
+| --------------------------------------------- | ------------------------------------- | --------------------------------------- | ------------ |
+| `feature/*`, `fix/*`, `chore/*`               | `develop`                             | `develop`                               | Squash       |
+| `develop`                                     | `main`                                | `main`, as a release                    | Merge commit |
+| `release/*`, only if `develop` has to move on | `develop`                             | `main`, then `develop` through `sync/*` | Merge commit |
+| `hotfix/*`                                    | `main`                                | `main`, then `develop` through `sync/*` | Merge commit |
+| `sync/*`                                      | `develop`, with `main` merged into it | `develop`                               | Merge commit |
+
+After a hotfix, sync `develop` the same day, or the next release may conflict or lose the fix. A hotfix to only the website needs no new version or tag.
 
 ## When to release
 
@@ -61,14 +75,14 @@ Check these by hand after a change to the button:
 
 Minified and gzipped. CI checks both.
 
-| File | Size | Budget |
-| --- | --- | --- |
-| The button, without Lit | 3.5 kB | 3.7 kB |
-| The OTP input, without Lit | 3.5 kB | 3.6 kB |
-| The drop zone, without Lit | 4.3 kB | 4.7 kB |
-| The reorder list, without Lit | 4.2 kB | 4.5 kB |
-| The tabs, without Lit | 2.8 kB | 3 kB |
-| `small-replies.min.js`, with Lit | 19.9 kB | 21 kB |
+| File                             | Size    | Budget |
+| -------------------------------- | ------- | ------ |
+| The button, without Lit          | 3.5 kB  | 3.7 kB |
+| The OTP input, without Lit       | 3.5 kB  | 3.6 kB |
+| The drop zone, without Lit       | 4.3 kB  | 4.7 kB |
+| The reorder list, without Lit    | 4.2 kB  | 4.5 kB |
+| The tabs, without Lit            | 2.8 kB  | 3 kB   |
+| `small-replies.min.js`, with Lit | 19.9 kB | 21 kB  |
 
 ## Trying a release first
 
@@ -87,8 +101,9 @@ To let others try it, release a version such as `0.6.0-beta.1` in the usual way:
 - [ ] The button tried with the keyboard, reduced motion and a real phone
 - [ ] Used in a real project for 2–3 days, if the change is breaking or alters motion
 - [ ] CDN links in `README.md`, `index.html`, `landing/landing.js` and `docs/content.js` changed to the new version. `git grep small-replies@` finds them. Leave them as they are for a beta.
-- [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `main`
-- [ ] Tag, such as `v0.6.0`, pushed from `main`
+- [ ] Version changed with `npm version [version] --no-git-tag-version` and merged to `develop`
+- [ ] `develop` merged to `main` with a merge commit, not a squash
+- [ ] Tag, such as `v0.6.0`, pushed from `main` straight after, since the new CDN links on the site work only once npm has the version
 - [ ] A clean install from npm works
 - [ ] [GitHub Release](https://github.com/kelseythejackson/small-replies/releases/new) published for the tag, with its changelog entry as the text. For a beta, tick "Set as a pre-release".
 
@@ -108,7 +123,7 @@ For a broken interaction, an accessibility regression or a crash in someone's ap
    npm deprecate small-replies@[bad version] "[reason]. Use [good version]."
    ```
 
-3. Revert the change on `main` and release a new patch. Moving the tag does not help lockfiles that already have the bad version.
+3. Revert the change on a `hotfix/*` branch, merge it to `main`, and release a new patch. Then sync `develop`. Moving the tag does not help lockfiles that already have the bad version.
 4. Note it in the changelog, and add a test that would have caught it.
 
 Do not unpublish. It can break installs, and a version number can never be used again.

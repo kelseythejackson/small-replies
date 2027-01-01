@@ -2,8 +2,9 @@ name: Test
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited] # edited: the target branch changed
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -37,11 +38,21 @@ jobs:
         if: matrix.browser == 'chrome'
         run: npm run check:size
 
-  # The one check that main requires. It passes only when every browser did.
+  # The one check that main requires. It passes only when every browser did,
+  # and, for main, when the pull request comes from a branch that may go there.
   test:
     needs: browser
     if: always() # GitHub counts a skipped check as passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Only releases and hotfixes go into main
+        if: github.base_ref == 'main'
+        env:
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.head_ref }}
+        run: |
+          case "$SOURCE" in
+            "$GITHUB_REPOSITORY":develop|"$GITHUB_REPOSITORY":release/*|"$GITHUB_REPOSITORY":hotfix/*) ;;
+            *) echo "::error::Open this pull request into develop instead."; exit 1 ;;
+          esac
       - run: test "${{ needs.browser.result }}" = success
