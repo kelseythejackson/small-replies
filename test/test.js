@@ -580,4 +580,72 @@ await test('switch: fits, and follows its size', async () => {
   el.textContent = 'A very long label that needs more than one line '.repeat(3); el.style.width = '200px'; eq(track().width, 104, 'keeps its size'); ok(el.scrollWidth <= 200, 'wraps');
 });
 
+const showWords = async (markup) => {
+  await window.mouse('move', 0, 0);
+  fixture.innerHTML = markup;
+  const el = fixture.querySelector('reply-text-swap'); await el.updateComplete;
+  el.scrollIntoView({ block: 'center', behavior: 'instant' }); return el;
+};
+const letters = (el) => [...el.shadowRoot.querySelectorAll('.letter')];
+const spelled = (el) => letters(el).map((one) => one.querySelector('.next').textContent).join('');
+const isSwapped = (el) => part(el, '.letters').classList.contains('swapped');
+const point = (el) => window.mouse('move', ...centerOf(el));
+const swaps = (el, text, when) => (reduced ? sleep(120).then(() => eq(spelled(el), '', `${when}, reduced`)) : soon(() => { eq(spelled(el), text, when); eq(isSwapped(el), true, when); }));
+const rests = (el, when) => soon(() => eq(letters(el).length, 0, when));
+
+await test('text swap: from a server, it shows its text and works', async () => {
+  const el = document.querySelector('#server reply-text-swap'); await el.updateComplete;
+  eq(el.shadowRoot.querySelectorAll('slot').length, 1, 'slots'); eq(el.innerText, 'Server text', 'text');
+  el.scrollIntoView({ block: 'center', behavior: 'instant' }); await point(el); await swaps(el, 'Servertext', 'pointed at'); await window.mouse('move', 0, 0); await rests(el, 'after');
+});
+
+await test('text swap: the padding of the button sets it off, and it comes back', async () => {
+  const el = await showWords('<button style="padding: 30px"><reply-text-swap>Our work</reply-text-swap></button>'); const button = el.parentElement;
+  await accessible(button); const size = button.getBoundingClientRect().width; const { x, y } = button.getBoundingClientRect();
+  await window.mouse('move', x + 8, y + 8); await swaps(el, 'Ourwork', 'pointed at'); await accessible(button);
+  eq(button.getBoundingClientRect().width, size, 'keeps its width');
+  if (!reduced) {
+    await still(...el.shadowRoot.querySelectorAll('.now, .next'));
+    const [box, now, next] = [letters(el)[0], part(el, '.now'), part(el, '.next')].map((one) => one.getBoundingClientRect());
+    ok(Math.abs(centerOf(letters(el)[0])[1] - centerOf(part(el, '.next'))[1]) < 1, 'the copy is in place');
+    ok(next.top > box.top && now.bottom < box.top - 1, 'the first letter is out of sight, also the parts that reach out of its line');
+  }
+  await window.mouse('move', 0, 0); await rests(el, 'after');
+});
+
+await test('text swap: the letters lie exactly over the text, on every line', async () => {
+  const el = await showWords('<a href="#a" style="display: block; width: 110px; font-size: 24px"><reply-text-swap>AVATAR types jogging, fine</reply-text-swap></a>');
+  await point(el.parentElement); await swaps(el, 'AVATARtypesjogging,fine', 'pointed at'); if (reduced) return;
+  const range = document.createRange(); const { data } = el.firstChild; const places = [...data].flatMap((text, i) => { if (text === ' ') return []; range.setStart(el.firstChild, i); range.setEnd(el.firstChild, i + 1); return [range.getBoundingClientRect()]; });
+  letters(el).forEach((one, i) => { const box = one.getBoundingClientRect(); ok(Math.abs(box.left - places[i].left) < 1 && Math.abs(box.top + box.height / 2 - places[i].top - places[i].height / 2) < 1, `letter ${i}: ${box.left}, ${box.top} and not ${places[i].left}, ${places[i].top}`); });
+  ok(new Set(places.map(({ top }) => Math.round(top))).size > 1, 'more than one line');
+});
+
+await test('text swap: keyboard focus sets it off, also in the Complete button', async () => {
+  for (const [open, close] of [['<button>', '</button>'], ['<reply-complete-button>', '</reply-complete-button>']]) {
+    const el = await showWords(`${open}<reply-text-swap>Go on</reply-text-swap>${close}`); const control = el.parentElement; await control.updateComplete;
+    await window.pressKey('Shift'); control.focus({ focusVisible: true }); await swaps(el, 'Goon', open); control.blur(); await rests(el, `${open} after`);
+  }
+});
+
+await test('text swap: works by itself, and stays still for touch, disabled buttons and joined letters', async () => {
+  let el = await showWords('<p><reply-text-swap>Alone</reply-text-swap></p>'); await point(el); await swaps(el, 'Alone', 'by itself');
+  el = await showWords('<button><reply-text-swap>Touch</reply-text-swap></button>'); el.parentElement.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' })); await sleep(80); eq(letters(el).length, 0, 'touch');
+  el = await showWords('<button disabled><reply-text-swap>Off</reply-text-swap></button>'); await point(el); await sleep(80); eq(letters(el).length, 0, 'disabled');
+  el = await showWords('<button><reply-text-swap>مرحبا</reply-text-swap></button>'); await point(el); await sleep(80); eq(letters(el).length, 0, 'Arabic');
+});
+
+await test('text swap: a button that gets disabled while it is pointed at does not stay swapped', async () => {
+  const el = await showWords('<button><reply-text-swap>Send</reply-text-swap></button>'); await point(el); await swaps(el, 'Send', 'pointed at');
+  el.parentElement.disabled = true; await window.mouse('move', 0, 0); await rests(el, 'after');
+});
+
+await test('text swap: whole characters, a limit to the delay, and new text at once', async () => {
+  const el = await showWords('<button style="text-transform: capitalize"><reply-text-swap>né 👩‍🚀 go</reply-text-swap></button>'); await point(el);
+  if (reduced) { await swaps(el, '', 'pointed at'); return; }
+  await soon(() => eq(letters(el).length, 5, 'characters')); eq(letters(el).map((one) => getComputedStyle(one).textTransform).join(), 'capitalize,none,capitalize,capitalize,none', 'capitals');
+  el.textContent = 'x'.repeat(60); await rests(el, 'new text'); await window.mouse('move', 0, 0); await sleep(50); await point(el);
+  await soon(() => eq(letters(el).at(-1)?.style.getPropertyValue('--delay'), '400ms', 'the last letter')); el.remove(); eq(el.isConnected, false, 'removed');
+});
+
 window.results = results;

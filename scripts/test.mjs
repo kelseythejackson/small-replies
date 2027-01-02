@@ -188,6 +188,16 @@ const docs = {
     await play.getByLabel('Disabled').check();
     await play.locator('pre').filter({ hasText: '<reply-switch disabled>' }).waitFor();
   },
+  'text-swap/': async (page) => {
+    const swapped = (count) => page.waitForFunction((letters) => document.querySelector('.play reply-text-swap').shadowRoot.querySelectorAll('.swapped .letter').length === letters, count);
+    await page.locator('.play .preview a').hover();
+    await swapped(10);
+    await page.locator('.play').getByLabel('button', { exact: true }).check();
+    await page.locator('.play').getByLabel('Text').fill('A & B');
+    await page.locator('.play pre').filter({ hasText: '<button type="button"><reply-text-swap>A &amp; B</reply-text-swap></button>' }).waitFor();
+    await page.locator('.play .preview button').hover();
+    await swapped(3);
+  },
 };
 const tryDocs = (name) => open(name, {}, '/docs/', async (page) => {
   for (const [path, check] of Object.entries(docs)) {

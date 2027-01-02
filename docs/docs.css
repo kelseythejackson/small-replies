@@ -37,7 +37,7 @@ main .lead { max-width: 32em; margin-block-start: 14px; }
 .preview { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; min-height: 150px; padding: clamp(20px, 2.6vw, 36px); background: var(--color-surface); color: light-dark(#1f1b2d, #f3eefc); }
 .preview > :is(reply-tab-group, reply-reorder-list, reply-dropzone) { flex: 1 1 100%; max-width: 440px; }
 .preview form { display: grid; gap: 16px; justify-items: start; width: min(100%, 440px); }
-.preview form button { min-height: 44px; padding: 0 20px; border: 1px solid currentColor; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.preview > button, .preview form button { min-height: 44px; padding: 0 20px; border: 1px solid currentColor; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .preview .sent { margin: 0; font-size: 15px; }
 .preview .sent:empty { display: none; }
 .example summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-block-start: 1px solid var(--line); font-weight: 700; list-style: none; cursor: pointer; }
@@ -74,6 +74,7 @@ main { max-width: 780px; }
 /* The playground */
 .play { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); margin-block-start: 32px; overflow: hidden; border-radius: clamp(24px, 2.8vw, 40px); background: var(--tint); }
 .play .preview { min-height: 340px; justify-content: center; }
+.play .preview > a { font: 700 clamp(28px, 3.4vw, 44px)/1.2 var(--display); text-align: center; text-decoration: none; }
 .play__side { display: grid; align-content: start; gap: 20px; padding: clamp(20px, 2.4vw, 32px); }
 .play__side h2 { margin: 0; font-size: 22px; }
 .play .code { grid-column: 1 / -1; }

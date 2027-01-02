@@ -10,6 +10,7 @@ Small web components, built with [Lit](https://lit.dev), so they work in plain H
 - **[Reorder list](#reorder-list):** people drag its rows into order, and a slot shows where a row will land.
 - **[Drop zone](#drop-zone):** its corners close around a file, and it fills up while the file uploads.
 - **[Switch](#switch):** its thumb stretches toward where it is about to go while it is pressed.
+- **[Text swap](#text-swap):** the letters of a link or button roll up one after another when people point at it.
 
 **[See it](https://kelseythejackson.github.io/small-replies/)** or **[read the docs](https://kelseythejackson.github.io/small-replies/docs/)**
 
@@ -262,9 +263,25 @@ toggle.addEventListener("change", () => save(toggle.checked));
 - **More styles:** `::part(label)`, `::part(track)` and `::part(thumb)`.
 - **Reduced motion:** the thumb jumps, and the color fades.
 
+## Text swap
+
+```html
+<a href="/work"><reply-text-swap>Our work</reply-text-swap></a>
+```
+
+Put it in your own link or button, around the text. When people point at that link or button, or reach it with the keyboard, the letters roll up one after another, each followed by its copy. It has no attributes, and there is no script to write. It only moves: what a press does is up to your link or button.
+
+- **What is in it:** only text. Put an icon beside it.
+- **Without a link or button:** pointing at the text itself sets it off.
+- **Color:** the font and color are those around it. `::part(next)` is the letters that roll in.
+- **Screen readers:** they read your text once, and never the letters that move.
+- **Touch:** it stays still, as a finger cannot point without pressing.
+- **Scripts:** where letters join, such as in Arabic, the text stays still.
+- **Reduced motion:** nothing moves.
+
 ## Load only one
 
-Use `small-replies/complete-button`, `small-replies/tab-group`, `small-replies/otp-input`, `small-replies/reorder-list`, `small-replies/dropzone` or `small-replies/switch` instead of `small-replies`.
+Use `small-replies/complete-button`, `small-replies/tab-group`, `small-replies/otp-input`, `small-replies/reorder-list`, `small-replies/dropzone`, `small-replies/switch` or `small-replies/text-swap` instead of `small-replies`.
 
 ## Frameworks
 

@@ -1,7 +1,7 @@
 // Only checked, never run: the types as people get them from the package.
 import type { JSX } from 'react';
 import type { SvelteHTMLElements } from 'svelte/elements';
-import type { ReplyOtpInput, ReplyCompleteButton, ReplyDropzone, ReplyReorderList, ReplySwitch, ReplyTabGroup, ReplyTabPanel } from 'small-replies';
+import type { ReplyOtpInput, ReplyCompleteButton, ReplyDropzone, ReplyReorderList, ReplySwitch, ReplyTabGroup, ReplyTabPanel, ReplyTextSwap } from 'small-replies';
 import type {} from 'small-replies/react-jsx';
 import type {} from 'small-replies/svelte';
 
@@ -42,6 +42,11 @@ const toggle: ReplySwitch = document.createElement('reply-switch');
 toggle.addEventListener('change', () => { const on: boolean = toggle.checked; console.log(on); });
 export const toggleInReact: JSX.Element = <reply-switch name="news" checked onChange={(event) => { const on: boolean = event.currentTarget.checked; console.log(on); }}>News</reply-switch>;
 export const toggleInSvelte: SvelteHTMLElements['reply-switch'] = { checked: true, onchange: (event) => console.log(event.currentTarget.checked) };
+
+const words: ReplyTextSwap = document.createElement('reply-text-swap');
+words.textContent = 'Our work';
+export const wordsInReact: JSX.Element = <a href="/work"><reply-text-swap className="big">Our work</reply-text-swap></a>;
+export const wordsInSvelte: SvelteHTMLElements['reply-text-swap'] = { class: 'big' };
 
 export const inReact: JSX.Element = (
   <reply-complete-button className="wide" appearance="fill" onreply-action={(event) => event.detail.waitUntil(fetch('/'))}>Complete</reply-complete-button>

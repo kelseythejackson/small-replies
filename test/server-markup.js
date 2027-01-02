@@ -8,4 +8,5 @@ export const markup = html`<reply-complete-button>Complete</reply-complete-butto
   <reply-otp-input value="12"></reply-otp-input>
   <reply-reorder-list label="Server list"><reply-reorder-item>One</reply-reorder-item><reply-reorder-item>Two</reply-reorder-item></reply-reorder-list>
   <reply-dropzone accept=".txt">A text file</reply-dropzone>
-  <reply-switch checked>Server switch</reply-switch>`;
+  <reply-switch checked>Server switch</reply-switch>
+  <button><reply-text-swap>Server text</reply-text-swap></button>`;

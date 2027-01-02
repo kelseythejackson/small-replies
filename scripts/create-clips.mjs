@@ -250,6 +250,29 @@ const TAKES = {
       await take.wait(700);
     },
   },
+  'text-swap': {
+    name: 'Text swap', docs: 'text-swap',
+    hook: 'Every letter takes its turn.',
+    problem: ['You point at a link.', 'It just sits there.'],
+    states: ['At rest', 'Rolling up', 'The last ones land', 'All in place'],
+    detail: { state: '2', title: 'Each letter rolls up. Its copy follows.', text: 'It starts 34 milliseconds after the one before it.' },
+    code: '<a href="/work">\n  <reply-text-swap>\n    See our work\n  </reply-text-swap>\n</a>',
+    html: '<a class="words" href="#work"><reply-text-swap>See our work</reply-text-swap></a>',
+    async play(take) {
+      await take.wait(500);
+      await take.mark('1');
+      const { x, y } = await take.middle('.words');
+      await take.move({ x: x + 40, y: y + 52 }, 550); // in the padding, so the pointer does not cover the letters
+      await take.mark('2');
+      await take.mark('cover');
+      await take.wait(200);
+      await take.mark('3');
+      await take.wait(1100);
+      await take.mark('4');
+      await take.leave(450);
+      await take.wait(1300);
+    },
+  },
 };
 
 /* The page that is recorded. */
@@ -272,6 +295,7 @@ ${FONTS}
   reply-complete-button { --reply-size: ${width > 600 ? 84 : 72}px; font-size: ${width > 600 ? 28 : 24}px; }
   reply-otp-input { --reply-size: ${width > 600 ? 52 : 43}px; }
   reply-switch { --reply-size: ${width > 600 ? 112 : 96}px; font-size: ${width > 600 ? 28 : 24}px; }
+  .words { padding: 60px 20px; color: #4b2f9e; font: 700 ${width > 600 ? 64 : 42}px/1.2 Gabarito, system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
   form { height: ${width > 600 ? 86 : 77}px; } /* so the message does not move the field */
   .pointer { position: fixed; z-index: 9; left: 0; top: 0; pointer-events: none; }
   .pointer > svg { display: block; width: 24px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); transform-origin: 3px 2px; }
