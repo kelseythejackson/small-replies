@@ -333,6 +333,9 @@ main,
   background: var(--card-lime);
   --name: var(--name-lime);
 }
+.field--row {
+  grid-column: 1 / -1;
+} /* the last card has a row to itself */
 .field h3 {
   max-width: 19em;
   margin: 0;
@@ -364,6 +367,21 @@ main,
 .piece--rows {
   display: grid;
   gap: 20px;
+}
+.field--row .piece {
+  max-width: none;
+}
+.piece--links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 16px 40px;
+  padding-block: 36px;
+}
+.piece--links a {
+  color: inherit;
+  font: 700 clamp(28px, 3vw, 44px)/1.2 var(--display);
+  text-decoration: none;
 }
 .field__more {
   margin: 0;

@@ -105,6 +105,23 @@ export const components = {
     knobs: [{ id: 'label', name: 'Label', text: 'Email notifications' }, { id: 'checked', name: 'Start on', check: true }, { id: 'disabled', name: 'Disabled', check: true }],
     play: ({ label, checked, disabled }) => `<reply-switch${attribute('checked', checked)}${attribute('disabled', disabled)}>${escape(label || 'Email notifications')}</reply-switch>`,
   },
+  'text-swap': {
+    name: 'Text swap', tags: ['reply-text-swap'],
+    lead: 'The letters of a link or button roll up one after another, each followed by its copy, when people point at it.',
+    examples: [
+      { title: 'In a link', text: 'Put it in your own link or button, around the text. All of that link or button sets it off, also its padding.', html: '<a href="#examples"><reply-text-swap>See our latest work</reply-text-swap></a>' },
+      { title: 'In a button', text: 'It only moves the text. What a press does is up to your button.', html: '<button type="button"><reply-text-swap>Get started</reply-text-swap></button>' },
+      { title: 'In the Complete button', text: 'It also works in the button of this library.', html: button('', '<reply-text-swap>Send invite</reply-text-swap>') },
+      { title: 'Beside an icon', text: 'It takes only text. Put an icon next to it, and the icon stays still.', html: '<a href="#examples"><reply-text-swap>Read the story</reply-text-swap> <span aria-hidden="true">→</span></a>' },
+      { title: 'Another color', text: 'Style the letters that roll in with `::part(next)`. The underline of a link keeps its own color.', html: '<style>\n  .story::part(next) { color: light-dark(#b5276f, #ffb9da); }\n</style>\n<a href="#examples"><reply-text-swap class="story">Read the whole story</reply-text-swap></a>' },
+    ],
+    access: ['Keyboard focus sets it off too.', 'Screen readers read your text once, and never the letters that move.', 'On a touch screen it stays still, as a finger cannot point without pressing.', 'In scripts where letters join, such as Arabic, the text stays still.', 'With reduced motion, nothing moves.'],
+    knobs: [{ id: 'inside', name: 'Inside', choices: ['link', 'button'] }, { id: 'label', name: 'Text', text: 'See our work' }],
+    play: ({ inside, label }) => {
+      const words = `<reply-text-swap>${escape(label || 'See our work')}</reply-text-swap>`;
+      return inside === 'button' ? `<button type="button">${words}</button>` : `<a href="#examples">${words}</a>`;
+    },
+  },
 };
 export const guides = {
   '': {

@@ -120,7 +120,7 @@ ${page.sections.map(({ title, text, codes }) => `${heading(2, title)}\n<p>${pros
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Gabarito:wght@400..800&display=swap">
 <link rel="stylesheet" href="${up}landing/theme.css?v=6">
 <link rel="stylesheet" href="${up}docs/docs.css">
-<script type="module" src="${up}dist/small-replies.min.js?v=10"></script>
+<script type="module" src="${up}dist/small-replies.min.js?v=11"></script>
 <script type="module" src="${up}docs/docs.js"></script>
 </head>
 <body>

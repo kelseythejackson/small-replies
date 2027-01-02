@@ -5,6 +5,7 @@
 ### Added
 
 - **Switch:** `<reply-switch>` turns something on or off, also in forms. While it is pressed, its thumb stretches toward where it is about to go.
+- **Text swap:** `<reply-text-swap>` goes around the text of a link or button. When people point at it, or reach it with the keyboard, its letters roll up one after another, each followed by its copy.
 
 ## 0.8.0
 

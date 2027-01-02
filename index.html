@@ -6,7 +6,7 @@
     <title>Small Replies: accessible web components with careful motion</title>
     <meta
       name="description"
-      content="A button, tabs, an OTP input, a reorder list, a drop zone and a switch that answer every press. Web components for plain HTML and any framework."
+      content="A button, tabs, an OTP input, a reorder list, a drop zone, a switch and rolling text that answer every press. Web components for plain HTML and any framework."
     />
     <script>
       // Before first paint, so a saved choice never flashes the other colors.
@@ -35,7 +35,7 @@
     />
     <meta
       property="og:description"
-      content="A button, tabs, an OTP input, a reorder list, a drop zone and a switch that answer every press. Web components for plain HTML and any framework."
+      content="A button, tabs, an OTP input, a reorder list, a drop zone, a switch and rolling text that answer every press. Web components for plain HTML and any framework."
     />
     <meta
       property="og:image"
@@ -65,8 +65,8 @@
     />
     <!-- Raise ?v= when these files change, so browsers do not mix old and new copies. -->
     <link rel="stylesheet" href="landing/theme.css?v=6" />
-    <link rel="stylesheet" href="landing/landing.css?v=8" />
-    <script type="module" src="dist/small-replies.min.js?v=10"></script>
+    <link rel="stylesheet" href="landing/landing.css?v=9" />
+    <script type="module" src="dist/small-replies.min.js?v=11"></script>
   </head>
   <body>
     <svg
@@ -326,6 +326,22 @@
             </div>
             <p class="field__more">
               <a href="docs/switch/">See the switch’s code</a>
+            </p>
+          </article>
+          <article class="field field--pink field--row">
+            <h3>
+              <strong>Text swap.</strong> Point at a link, and its letters roll
+              up one after another.
+            </h3>
+            <div class="field__stage">
+              <div class="piece piece--links">
+                <a href="#color"><reply-text-swap>Pick a color</reply-text-swap></a>
+                <a href="#install"><reply-text-swap>Get the code</reply-text-swap></a>
+                <a href="docs/"><reply-text-swap>Read the docs</reply-text-swap></a>
+              </div>
+            </div>
+            <p class="field__more">
+              <a href="docs/text-swap/">See the text swap’s code</a>
             </p>
           </article>
         </div>
